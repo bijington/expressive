@@ -1,5 +1,7 @@
 # Expressive performance measurements
 
+For ongoing pull request checks, see the [BenchmarkDotNet suite](../../Source/Expressive.Benchmarks/README.md) for .NET 10 and .NET 11.
+
 ## Parsing and tokenisation
 
 Run `sh Documentation/Performance/parsing.sh` from the repository root with Git and the .NET 11 SDK. It compiles the same [harness](Program.cs) against merged main at `a2477fe` and the working source in separate temporary directories. The older experiments below use a different baseline.

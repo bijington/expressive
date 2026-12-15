@@ -1,0 +1,67 @@
+name: Performance regression checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [net10.0, net11.0]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Run the same benchmarks on the base and candidate
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+        run: |
+          run_benchmarks() {
+            (cd "$1/Source/Expressive.Benchmarks" &&
+              dotnet run -c Release -f "$FRAMEWORK" -- --filter '*' --job short \
+                --iterationTime 100 --exporters json --artifacts "$GITHUB_WORKSPACE/reports/$1")
+          }
+          if [ -d base ]; then
+            if [ -d base/Source/Expressive.Benchmarks ]; then
+              mv base/Source/Expressive.Benchmarks "$RUNNER_TEMP/previous-benchmarks"
+            fi
+            cp -R candidate/Source/Expressive.Benchmarks base/Source/
+            run_benchmarks base
+          fi
+          run_benchmarks candidate
+      - name: Check allocation limits and report timing changes
+        run: |
+          echo "## ${{ matrix.framework }}" >> "$GITHUB_STEP_SUMMARY"
+          args=()
+          if [ -d base ]; then args+=(--base reports/base); fi
+          python3 candidate/Source/Expressive.Benchmarks/compare.py reports/candidate "${args[@]}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmarks-${{ matrix.framework }}
+          path: reports/
+          if-no-files-found: error
