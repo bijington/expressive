@@ -2,7 +2,7 @@
 
 namespace Expressive.Expressions.Unary
 {
-    internal abstract class UnaryExpressionBase : IExpression
+    internal abstract class UnaryExpressionBase : ITypedExpression
     {
         #region Fields
 
@@ -17,7 +17,9 @@ namespace Expressive.Expressions.Unary
 
         #region IExpression Members
 
-        public abstract object Evaluate(IDictionary<string, object> variables);
+        public object Evaluate(IDictionary<string, object> variables) => this.EvaluateValue(variables).ToObject();
+
+        public abstract EvaluationValue EvaluateValue(IDictionary<string, object> variables);
 
         #endregion
     }

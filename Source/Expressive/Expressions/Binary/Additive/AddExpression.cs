@@ -3,7 +3,7 @@ using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Additive
 {
-    internal class AddExpression : BinaryExpressionBase
+    internal class AddExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,19 +13,17 @@ namespace Expressive.Expressions.Binary.Additive
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        /// <inheritdoc />
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables)
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
         {
-            if (lhsResult is string stringValue)
-            {
-                return stringValue + rightHandSide.Evaluate(variables);
-            }
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (left.IsNumeric && value.IsNumeric)
+                return left.Calculate(EvaluationValue.Operation.Add, value);
 
-            return EvaluateAggregates(lhsResult, rightHandSide, variables, Numbers.Add);
+            var lhs = left.ToObject();
+            if (lhs is string text)
+                return EvaluationValue.FromObject(text + value.ToObject());
+
+            return EvaluationValue.FromObject(EvaluateAggregateValues(lhs, value.ToObject(), Numbers.Add));
         }
-
-        #endregion
     }
 }

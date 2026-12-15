@@ -1,19 +1,20 @@
 ﻿using Expressive.Expressions;
 using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class LogFunction : FunctionBase
+    internal class LogFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name { get { return "Log"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            return Math.Log(Convert.ToDouble(parameters[0].Evaluate(Variables)), Convert.ToDouble(parameters[1].Evaluate(Variables)));
+            return EvaluationValue.From(Math.Log(EvaluationValue.Evaluate(parameters[0], variables).AsDouble(), EvaluationValue.Evaluate(parameters[1], variables).AsDouble()));
         }
 
         #endregion

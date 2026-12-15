@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Expressive.Expressions
 {
-    internal class VariableExpression : IExpression
+    internal class VariableExpression : ITypedExpression
     {
         private readonly string variableName;
 
@@ -15,7 +15,9 @@ namespace Expressive.Expressions
         #region IExpression Members
 
         /// <inheritdoc />
-        public object Evaluate(IDictionary<string, object> variables)
+        public object Evaluate(IDictionary<string, object> variables) => this.EvaluateValue(variables).ToObject();
+
+        public EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
             if (variables is null ||
                 !variables.TryGetValue(this.variableName, out var variableValue))
@@ -26,10 +28,10 @@ namespace Expressive.Expressions
             // Check to see if we have to referred to another expression.
             if (variableValue is IExpression expression)
             {
-                return expression.Evaluate(variables);
+                return EvaluationValue.Evaluate(expression, variables);
             }
 
-            return variableValue;
+            return EvaluationValue.FromObject(variableValue);
         }
 
         #endregion

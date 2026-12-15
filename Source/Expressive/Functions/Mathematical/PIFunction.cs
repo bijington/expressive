@@ -1,18 +1,17 @@
 ﻿using Expressive.Expressions;
-using Expressive.Helpers;
 using System;
-
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class PIFunction : FunctionBase
+    internal class PIFunction : TypedFunction
     {
         public override string Name { get { return "PI"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 0, 0);
-            return Math.PI;
+            return EvaluationValue.From(Math.PI);
         }
     }
 }

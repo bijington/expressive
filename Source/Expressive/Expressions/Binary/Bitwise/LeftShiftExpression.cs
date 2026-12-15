@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Expressive.Expressions.Binary.Bitwise
 {
-    internal class LeftShiftExpression : BinaryExpressionBase
+    internal class LeftShiftExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,12 +13,13 @@ namespace Expressive.Expressions.Binary.Bitwise
 
         #endregion
 
-        #region BinaryExpressionBase Members
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (!left.IsCollection && !value.IsCollection)
+                return EvaluationValue.From(left.ToUInt16() << value.ToUInt16());
 
-        /// <inheritdoc />
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) =>
-            EvaluateAggregates(lhsResult, rightHandSide, variables, (l, r) => Convert.ToUInt16(l) << Convert.ToUInt16(r));
-
-        #endregion
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) => Convert.ToUInt16(l) << Convert.ToUInt16(r)));
+        }
     }
 }

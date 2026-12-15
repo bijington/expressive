@@ -1,37 +1,38 @@
 ﻿using Expressive.Expressions;
 using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class RandomFunction : FunctionBase
+    internal class RandomFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name { get { return "Random"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            object min = parameters[0].Evaluate(Variables);
-            object max = parameters[1].Evaluate(Variables);
+            var min = EvaluationValue.Evaluate(parameters[0], variables);
+            var max = EvaluationValue.Evaluate(parameters[1], variables);
             
             var random = new Random(DateTime.UtcNow.Millisecond);
 
-            if (min is int && max is int)
+            if (min.IsInt32 && max.IsInt32)
             {
-                return random.Next((int)min, (int)max);
+                return EvaluationValue.From(random.Next(min.ToInt32(), max.ToInt32()));
             }
-            else if (min is double || max is double)
+            else if (min.IsDouble || max.IsDouble)
             {
                 var value = random.NextDouble();
-                var typedMin = Convert.ToDouble(min);
-                var scale = Convert.ToDouble(max) - typedMin;
+                var typedMin = min.AsDouble();
+                var scale = max.AsDouble() - typedMin;
 
-                return typedMin + (scale * value);
+                return EvaluationValue.From(typedMin + (scale * value));
             }
 
-            return null;
+            return default;
         }
 
         #endregion

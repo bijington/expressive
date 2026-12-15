@@ -1,4 +1,34 @@
-# Strongly typed integer evaluation
+# Typed evaluation in Expressive
+
+Run `sh Documentation/Performance/Typed/integrated.sh` from the repository root with Git, tar and the .NET 11 SDK. The script compares source at 81b2b93 with the working tree. Both are compiled into the benchmark program in Release mode with tiered compilation. The printed temporary directory is retained for inspection.
+
+## Integrated results
+
+[Full measurements](integrated.txt) on .NET 11.0.1 Arm64. The harness reuses cached expressions and a dictionary with preboxed inputs. It times seven batches after warm-up and reports the median and current-thread managed allocations. Setup, parsing, input updates and first-use generic initialisation are excluded.
+
+| Cached call | Baseline ns | Typed ns | Baseline bytes | Typed bytes |
+|---|---:|---:|---:|---:|
+| Integer literal | 5.5 | 8.3 | 0 | 0 |
+| Integer arithmetic with variables | 102.9 | 81.0 | 264 | 0 |
+| 32 integer terms | 1108.2 | 805.4 | 2728 | 0 |
+| Long | 108.1 | 68.6 | 176 | 0 |
+| Decimal | 117.3 | 84.5 | 192 | 0 |
+| Double | 124.7 | 73.3 | 200 | 0 |
+| Boolean | 114.4 | 83.9 | 248 | 0 |
+| If and Abs | 84.1 | 77.4 | 136 | 0 |
+| Integer arithmetic returned as object | 111.7 | 85.2 | 264 | 24 |
+
+The literal case regressed by 2.8 ns. Timings vary by runtime and workload. The allocation regression tests also exercise the library via the test project's project reference.
+
+## How to use it
+
+Use `expression.Evaluate<int>(variables)` or the matching result type. Generic evaluation retains cast semantics, so use `Evaluate<double>()` for integral division. Variables can change type between calls. The evaluator carries int, long, decimal, double and bool in a tagged struct through built-in operators, numeric conversions, mathematical functions, logical functions and Min/Max. A cached reader extracts the requested scalar type directly.
+
+The public object API still needs a box for computed value-type results. Input dictionaries and providers still accept objects. Custom functions, non-typed built-ins, collections, other scalar types and fallback conversions can still box. Provider adapters, comparer changes and uncached parsing can allocate independently.
+
+## Original integer prototype
+
+The following experiment uses the historical source at 81b2b93. Its measurements describe the earlier integer-only design.
 
 Run from the repository root with Python 3 and .NET 11 installed.
 
@@ -27,7 +57,7 @@ The generic API currently casts an object after evaluating the entire tree. Inst
 
 [Tiered run](tiered.txt) adds 700 ms of warm-up per case. Timing depends on JIT behaviour. The test compiles sources into the harness assembly and does not measure the published target frameworks.
 
-## Recommendation
+## Prototype recommendation
 
 Keep the scalar list fix independent. For repeated integer arithmetic, consider selecting a typed implementation at compile time for supported root nodes. This could avoid extra dispatch on literals and keep operator semantics near the existing implementations. The prototype still uses object dictionaries, function boundaries and a generic cast whose boxing elimination depends on the JIT.
 

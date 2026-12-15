@@ -1,19 +1,20 @@
 ﻿using Expressive.Expressions;
 using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class SinFunction : FunctionBase
+    internal class SinFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name { get { return "Sin"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 1, 1);
 
-            return Math.Sin(Convert.ToDouble(parameters[0].Evaluate(Variables)));
+            return EvaluationValue.From(Math.Sin(EvaluationValue.Evaluate(parameters[0], variables).AsDouble()));
         }
 
         #endregion

@@ -63,7 +63,7 @@ namespace Expressive.Tokenisation
             }
 
             // No more exponential or decimal chars after our first exponential.
-            if (!numberStyles.HasFlag(NumberStyles.AllowExponent))
+            if ((numberStyles & NumberStyles.AllowExponent) == 0)
             {
                 return false;
             }
@@ -83,7 +83,7 @@ namespace Expressive.Tokenisation
                 }
             }
 
-            if (numberStyles.HasFlag(NumberStyles.AllowDecimalPoint) && character == context.DecimalSeparator)
+            if ((numberStyles & NumberStyles.AllowDecimalPoint) != 0 && character == context.DecimalSeparator)
             {
                 numberStyles &= ~NumberStyles.AllowDecimalPoint;
                 return true;
@@ -96,8 +96,8 @@ namespace Expressive.Tokenisation
 
         private static bool IsValidStart(char character, Context context, NumberStyles numberStyles) =>
             char.IsDigit(character) ||
-            numberStyles.HasFlag(NumberStyles.AllowLeadingSign) && IsSignCharacter(character) ||
-            numberStyles.HasFlag(NumberStyles.AllowDecimalPoint) && character == context.DecimalSeparator;
+            (numberStyles & NumberStyles.AllowLeadingSign) != 0 && IsSignCharacter(character) ||
+            (numberStyles & NumberStyles.AllowDecimalPoint) != 0 && character == context.DecimalSeparator;
 
         private class Location
         {

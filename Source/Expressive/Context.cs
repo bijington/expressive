@@ -35,7 +35,19 @@ namespace Expressive
         #region Fields
 
         // TODO: Perhaps this knowledge is better held under specific expression compilers? Or is that a level too far?
-        private readonly IDictionary<string, Func<IExpression[], IDictionary<string, object>, object>> registeredFunctions;
+        private readonly struct FunctionRegistration
+        {
+            internal readonly Func<IExpression[], IDictionary<string, object>, object> Invoke;
+            internal readonly TypedFunction Typed;
+
+            internal FunctionRegistration(Func<IExpression[], IDictionary<string, object>, object> invoke, TypedFunction typed = null)
+            {
+                this.Invoke = invoke;
+                this.Typed = typed;
+            }
+        }
+
+        private readonly IDictionary<string, FunctionRegistration> registeredFunctions;
         private readonly IDictionary<string, IOperator> registeredOperators;
 
         #endregion
@@ -66,7 +78,7 @@ namespace Expressive
 
         private bool IsCaseInsensitiveEqualityEnabled => 
 #pragma warning disable 618 // As it is our own warning this is safe enough until we actually get rid
-            Options.HasFlag(ExpressiveOptions.IgnoreCase) || Options.HasFlag(ExpressiveOptions.IgnoreCaseForEquality);
+            (Options & (ExpressiveOptions.IgnoreCase | ExpressiveOptions.IgnoreCaseForEquality)) != 0;
 #pragma warning restore 618
 
         internal StringComparison EqualityStringComparison => IsCaseInsensitiveEqualityEnabled
@@ -75,7 +87,7 @@ namespace Expressive
 
         internal bool IsCaseInsensitiveParsingEnabled =>
 #pragma warning disable 618 // As it is our own warning this is safe enough until we actually get rid
-            Options.HasFlag(ExpressiveOptions.IgnoreCase) || Options.HasFlag(ExpressiveOptions.IgnoreCaseForParsing);
+            (Options & (ExpressiveOptions.IgnoreCase | ExpressiveOptions.IgnoreCaseForParsing)) != 0;
 #pragma warning restore 618
 
         internal IEqualityComparer<string> ParsingStringComparer => IsCaseInsensitiveParsingEnabled
@@ -113,7 +125,7 @@ namespace Expressive
             this.DecimalCurrentCulture = decimalCurrentCulture ?? throw new ArgumentNullException(nameof(decimalCurrentCulture));
 
             DecimalSeparator = Convert.ToChar(this.DecimalCurrentCulture.NumberFormat.NumberDecimalSeparator, this.DecimalCurrentCulture);
-            this.registeredFunctions = new Dictionary<string, Func<IExpression[], IDictionary<string, object>, object>>(this.ParsingStringComparer);
+            this.registeredFunctions = new Dictionary<string, FunctionRegistration>(this.ParsingStringComparer);
             this.registeredOperators = new Dictionary<string, IOperator>(this.ParsingStringComparer);
 
             #region Operators
@@ -241,7 +253,7 @@ namespace Expressive
         {
             this.CheckForExistingFunctionName(functionName, force);
 
-            this.registeredFunctions[functionName] = function;
+            this.registeredFunctions[functionName] = new FunctionRegistration(function);
         }
 
         /// <summary>
@@ -256,15 +268,16 @@ namespace Expressive
                 throw new ArgumentNullException(nameof(function));
             }
 
-            this.RegisterFunction(
-                function.Name,
+            var name = function.Name;
+            this.CheckForExistingFunctionName(name, force);
+            this.registeredFunctions[name] = new FunctionRegistration(
                 (p, a) =>
                 {
                     function.Variables = a;
 
                     return function.Evaluate(p, this);
                 },
-                force);
+                function as TypedFunction);
         }
 
         /// <summary>
@@ -328,7 +341,15 @@ namespace Expressive
 
         internal bool TryGetFunction(string functionName, out Func<IExpression[], IDictionary<string, object>, object> value)
         {
-            return this.registeredFunctions.TryGetValue(functionName, out value);
+            return this.TryGetFunction(functionName, out value, out _);
+        }
+
+        internal bool TryGetFunction(string functionName, out Func<IExpression[], IDictionary<string, object>, object> value, out TypedFunction typed)
+        {
+            var found = this.registeredFunctions.TryGetValue(functionName, out var registration);
+            value = registration.Invoke;
+            typed = registration.Typed;
+            return found;
         }
 
         internal bool TryGetOperator(string operatorName, out IOperator value)

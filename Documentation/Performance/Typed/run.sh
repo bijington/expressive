@@ -4,7 +4,8 @@ cd "$(dirname "$0")"
 work=$(mktemp -d)
 echo "Temporary benchmark directory $work"
 cp Program.cs "$work"
-cp -R ../../../Source/Expressive "$work/lib"
+git -C ../../.. archive 81b2b93 Source/Expressive | tar -x -C "$work"
+mv "$work/Source/Expressive" "$work/lib"
 cp IntegerEvaluation.cs "$work/experiment.txt"
 cd "$work"
 cat > Bench.csproj <<'PROJECT'

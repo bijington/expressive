@@ -18,6 +18,22 @@ foreach (var (label, input) in new[] {
     if (expr.Evaluate<int>(vars) != expected) throw new Exception(input);
     Measure(label, () => expr.Evaluate<int>(vars));
 }
+vars["l"] = 5L;
+vars["m"] = 2.5m;
+vars["d"] = 2.5;
+Benchmark("long", "[l]*[x]+1", 6171L);
+Benchmark("decimal", "[m]*2+1", 6m);
+Benchmark("double", "[d]*[x]/2", 1542.5);
+Benchmark("boolean", "[x]+1 > 5 && [y]*2 < 20", true);
+Benchmark("conditional", "If([x]>0, Abs(1-[x]), 0)", 1233);
+Benchmark<object>("object result", "[x]*[y]+[x]-7", 7397);
+
+void Benchmark<T>(string name, string input, T expected) {
+    var expression = new Expression(input, context);
+    if (!Equals(expected, expression.Evaluate<T>(vars))) throw new Exception(input);
+    Measure(name, () => expression.Evaluate<T>(vars));
+}
+
 var changing = new Expression("1+[x]+3", context);
 foreach (var value in new object[] { 5, int.MaxValue, 1m, 2.0, null, "4", new[]{1,2}, 9 }) {
     vars["x"] = value;

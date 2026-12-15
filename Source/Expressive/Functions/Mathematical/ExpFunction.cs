@@ -1,19 +1,20 @@
 ﻿using Expressive.Expressions;
 using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class ExpFunction : FunctionBase
+    internal class ExpFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name { get { return "Exp"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 1, 1);
 
-            return Math.Exp(Convert.ToDouble(parameters[0].Evaluate(Variables)));
+            return EvaluationValue.From(Math.Exp(EvaluationValue.Evaluate(parameters[0], variables).AsDouble()));
         }
 
         #endregion

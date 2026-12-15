@@ -1,0 +1,28 @@
+Source/Expressive
+11.0.1 Arm64 | ns/op, B/op
+literal                               5.5          0
+add                                  28.7         88
+variables                           102.9        264
+function                             52.3        112
+32 terms                           1108.2       2728
+long                                108.1        176
+decimal                             117.3        192
+double                              124.7        200
+boolean                             114.4        248
+conditional                          84.1        136
+object result                       111.7        264
+Checks passed
+current
+11.0.1 Arm64 | ns/op, B/op
+literal                               8.3          0
+add                                  26.0          0
+variables                            81.0          0
+function                             44.9          0
+32 terms                            805.4          0
+long                                 68.6          0
+decimal                              84.5          0
+double                               73.3          0
+boolean                              83.9          0
+conditional                          77.4          0
+object result                        85.2         24
+Checks passed

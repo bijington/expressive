@@ -1,9 +1,9 @@
 ﻿using Expressive.Expressions;
-using System.Collections;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class CountFunction : FunctionBase
+    internal class CountFunction : TypedFunction
     {
         #region FunctionBase Members
 
@@ -11,7 +11,7 @@ namespace Expressive.Functions.Mathematical
         public override string Name => "Count";
 
         /// <inheritdoc />
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
@@ -19,18 +19,11 @@ namespace Expressive.Functions.Mathematical
 
             foreach (var value in parameters)
             {
-                var increment = 1;
-                var evaluatedValue = value.Evaluate(Variables);
-
-                if (evaluatedValue is ICollection collection)
-                {
-                    increment = collection.Count;
-                }
-
-                count += increment;
+                var collection = EvaluationValue.Evaluate(value, variables).Collection;
+                count += collection?.Count ?? 1;
             }
 
-            return count;
+            return EvaluationValue.From(count);
         }
 
         #endregion

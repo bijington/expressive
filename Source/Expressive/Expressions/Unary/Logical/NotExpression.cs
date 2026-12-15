@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Expressive.Expressions.Unary.Logical
 {
@@ -13,23 +12,10 @@ namespace Expressive.Expressions.Unary.Logical
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        public override object Evaluate(IDictionary<string, object> variables)
+        public override EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
-            var value = this.expression.Evaluate(variables);
-
-            switch (value)
-            {
-                case null:
-                    return null;
-                case bool boolValue:
-                    return !boolValue;
-                default:
-                    return !Convert.ToBoolean(value);
-            }
+            var value = EvaluationValue.Evaluate(this.expression, variables);
+            return value.IsNull ? value : EvaluationValue.From(!value.ToBoolean());
         }
-
-        #endregion
     }
 }
