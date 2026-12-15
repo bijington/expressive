@@ -1,9 +1,9 @@
 using BenchmarkDotNet.Attributes;
 using Expressive.Expressions;
-using Expressive.Typed;
 using System.Reflection;
 
-namespace Expressive.Benchmarks;
+// CI also compiles these benchmarks against the pre-namespace library.
+namespace Expressive.Typed.Benchmarks;
 
 [ExpressiveModel]
 internal readonly partial record struct Order(decimal Price, int Quantity, bool Discounted);
