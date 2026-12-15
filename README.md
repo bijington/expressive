@@ -17,7 +17,7 @@ For further detail of usage please see the ([Usage wiki page](https://github.com
 
 ## Playground
 
-A full playground can be found at: https://bijington.github.io/expressive-playground/ (Currently under development so be gentle :))
+Try the [interactive MAUI playground](Source/Expressive.Playground/README.md) or the online playground at https://bijington.github.io/expressive-playground/ (Currently under development so be gentle :))
 
 ## C# formatting
 

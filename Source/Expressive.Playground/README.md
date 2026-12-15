@@ -1,6 +1,8 @@
 # Expressive Playground
 
-The .NET 11 MAUI app has a single **Run evaluation checks** button. It exercises scalar dictionaries, a [source-generated](../Expressive.Generators/README.md) order model, short-circuiting, missing variables, numeric operations and the legacy API. The old WPF editor is available in Git history.
+The .NET 11 MAUI app lets you edit a formula, unit price, quantity and discount flag. Select **Evaluate** to inspect the result, scalar type and referenced variables. Try `[Price] * [Quantity]`, `[Quantity] > 2` or `[Ordered]`. Prices use the device number format. **Reset example** restores the discounted order.
+
+**Run evaluation checks** exercises scalar dictionaries, a [source-generated](../Expressive.Generators/README.md) order model, short-circuiting, missing variables, numeric operations and the legacy API. The old WPF editor is available in Git history.
 
 ## Headless verification
 

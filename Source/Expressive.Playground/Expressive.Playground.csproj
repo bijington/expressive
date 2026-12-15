@@ -18,7 +18,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup Condition="'$(Headless)' == 'true'">
-    <Compile Include="Headless.cs;PlaygroundChecks.cs" />
+    <Compile Include="Headless.cs;PlaygroundChecks.cs;OrderEditor.cs" />
     <!-- Analyse every library member in the AOT build. The trimmed build exercises normal reachability. -->
     <TrimmerRootAssembly Include="Expressive" Condition="'$(PublishAot)' == 'true'" />
   </ItemGroup>
