@@ -14,6 +14,28 @@ namespace Expressive.Tests
     public static class ContextTests
     {
         [Test]
+        public static void RegisteredMetadataTracksChangesAndListsEachOperatorOnce()
+        {
+            var context = new Context(ExpressiveOptions.None);
+            var functions = context.RegisteredFunctions.Select(f => f.Name);
+            var operators = context.RegisteredOperators;
+            Assert.That(functions, Does.Contain("Abs"));
+            Assert.AreEqual(1, operators.Count(op => op.Tags.Contains("-")));
+
+            context.RegisterFunction("Legacy", (args, variables) => 1);
+            context.RegisterTypedFunction("Typed", args => 2);
+            context.RegisterTypedOperator("**", OperatorPrecedence.Multiply, args => 3);
+            Assert.That(functions, Does.Contain("Legacy"));
+            Assert.That(functions, Does.Contain("Typed"));
+            Assert.IsTrue(operators.Any(op => op.Tags.Contains("**")));
+
+            context.UnregisterFunction("Typed");
+            context.UnregisterOperator("**");
+            Assert.That(functions, Does.Not.Contain("Typed"));
+            Assert.IsFalse(operators.Any(op => op.Tags.Contains("**")));
+        }
+
+        [Test]
         public static void TestOperatorNamesAreOrderedDescendingByLength()
         {
             var context = new Context(ExpressiveOptions.None);

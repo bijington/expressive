@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Expressive.Exceptions;
 using Expressive.Operators;
 
@@ -40,6 +41,8 @@ namespace Expressive.Playground
             });
             context.RegisterTypedOperator("**", OperatorPrecedence.Multiply,
                 args => args.Evaluate<decimal>(0) * args.Evaluate<int>(1));
+            Check(context.RegisteredFunctions.Any(f => f.Name == "Choose"), "Function metadata");
+            Check(context.RegisteredOperators.Any(op => op.Tags.Contains("**")), "Operator metadata");
             var selected = new Expression<Order, decimal>("Choose([Discounted], [Missing], [Price] ** [Quantity])", context);
             Check(selected.Evaluate(order) == 40m, "Lazy typed function with a custom operator");
 

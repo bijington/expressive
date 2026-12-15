@@ -8,7 +8,10 @@
   <!-- CI can publish the same checks without installing the MAUI workloads. -->
   <PropertyGroup Condition="'$(Headless)' == 'true'">
     <TargetFramework>net10.0</TargetFramework>
-    <PublishAot>true</PublishAot>
+    <PublishAot Condition="'$(TrimmedPlayground)' != 'true'">true</PublishAot>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
@@ -16,7 +19,8 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(Headless)' == 'true'">
     <Compile Include="Headless.cs;PlaygroundChecks.cs" />
-    <TrimmerRootAssembly Include="Expressive" />
+    <!-- Analyse every library member in the AOT build. The trimmed build exercises normal reachability. -->
+    <TrimmerRootAssembly Include="Expressive" Condition="'$(PublishAot)' == 'true'" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Headless)' != 'true'">
