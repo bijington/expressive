@@ -4,7 +4,7 @@ using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Multiplicative
 {
-    internal class ExponentExpression : BinaryExpressionBase
+    internal class ExponentExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -14,12 +14,13 @@ namespace Expressive.Expressions.Binary.Multiplicative
 
         #endregion
 
-        #region BinaryExpressionBase Members
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (!left.IsCollection && !value.IsCollection)
+                return EvaluationValue.From(Math.Pow(left.AsDouble(), value.AsDouble()));
 
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) =>
-            EvaluateAggregates(lhsResult, rightHandSide, variables, (l, r) =>
-                Math.Pow(Convert.ToDouble(l), Convert.ToDouble(r)));
-
-        #endregion
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) => Math.Pow(Convert.ToDouble(l), Convert.ToDouble(r))));
+        }
     }
 }

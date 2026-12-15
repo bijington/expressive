@@ -1,45 +1,25 @@
 ﻿using Expressive.Expressions;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
-    internal class SubstringFunction : FunctionBase
+    internal class SubstringFunction : TypedFunction
     {
         #region FunctionBase Members
 
-        public override string Name
-        {
-            get
-            {
-                return "Substring";
-            }
-        }
+        public override string Name => "Substring";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 3, 3);
 
-            object value = parameters[0].Evaluate(Variables);
+            var value = EvaluationValue.Evaluate(parameters[0], variables);
+            if (value.IsNull) return default;
 
-            if (value is null)
-            {
-                return null;
-            }
-
-            // Safely handle the text input, if not text then call ToString.
-            string text = null;
-            if (value is string)
-            {
-                text = (string)value;
-            }
-            else
-            {
-                text = value.ToString();
-            }
-
-            int startIndex = (int)parameters[1].Evaluate(Variables);
-            int length = (int)parameters[2].Evaluate(Variables);
-            
-            return text?.Substring(startIndex, length);
+            var text = value.Format();
+            var start = EvaluationValue.Evaluate(parameters[1], variables).Get<int>();
+            var length = EvaluationValue.Evaluate(parameters[2], variables).Get<int>();
+            return EvaluationValue.FromObject(text?.Substring(start, length));
         }
 
         #endregion

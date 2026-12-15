@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System.Collections.Generic;
 using Expressive.Helpers;
 
 namespace Expressive.Expressions.Unary.Additive
@@ -16,11 +13,12 @@ namespace Expressive.Expressions.Unary.Additive
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        public override object Evaluate(IDictionary<string, object> variables) =>
-            Numbers.Subtract(0, this.expression.Evaluate(variables));
-
-        #endregion
+        public override EvaluationValue EvaluateValue(IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(this.expression, variables);
+            return value.IsNumeric
+                ? EvaluationValue.From(0).Calculate(EvaluationValue.Operation.Subtract, value)
+                : EvaluationValue.FromObject(Numbers.Subtract(0, value.ToObject()));
+        }
     }
 }

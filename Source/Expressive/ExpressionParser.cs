@@ -97,7 +97,10 @@ namespace Expressive
                 {
                     var precedence = op.GetPrecedence(previousToken);
 
-                    if (precedence > minimumPrecedence)
+                    // A prefix operator can start an operand even when the enclosing operator
+                    // has the same precedence, as in two consecutive negations.
+                    if (precedence > minimumPrecedence ||
+                        (leftHandSide is null && op is CallbackOperator prefix && prefix.IsPrefix))
                     {
                         tokens.Dequeue();
 
@@ -133,7 +136,7 @@ namespace Expressive
                         break;
                     }
                 }
-                else if (this.context.TryGetFunction(currentToken.CurrentToken, out var function)) // or an IFunction?
+                else if (this.context.TryGetFunction(currentToken.CurrentToken, out var function, out var typedFunction)) // or an IFunction?
                 {
                     CheckForExistingParticipant(leftHandSide, currentToken, isWithinFunction);
 
@@ -181,7 +184,7 @@ namespace Expressive
                         }
                     }
 
-                    leftHandSide = new FunctionExpression(currentToken.CurrentToken, function, expressions.ToArray());
+                    leftHandSide = new FunctionExpression(currentToken.CurrentToken, function, expressions.ToArray(), typedFunction, this.context);
                 }
                 else if (currentToken.CurrentToken.IsNumeric(this.context.DecimalCurrentCulture)) // Or a number
                 {
@@ -191,15 +194,15 @@ namespace Expressive
 
                     if (int.TryParse(currentToken.CurrentToken, NumberStyles.Any, this.context.DecimalCurrentCulture, out var intValue))
                     {
-                        leftHandSide = new ConstantValueExpression(intValue);
+                        leftHandSide = new ConstantValueExpression(EvaluationValue.From(intValue));
                     }
                     else if (decimal.TryParse(currentToken.CurrentToken, NumberStyles.Any, this.context.DecimalCurrentCulture, out var decimalValue))
                     {
-                        leftHandSide = new ConstantValueExpression(decimalValue);
+                        leftHandSide = new ConstantValueExpression(EvaluationValue.From(decimalValue));
                     }
                     else if (double.TryParse(currentToken.CurrentToken, NumberStyles.Any, this.context.DecimalCurrentCulture, out var doubleValue))
                     {
-                        leftHandSide = new ConstantValueExpression(doubleValue);
+                        leftHandSide = new ConstantValueExpression(EvaluationValue.From(doubleValue));
                     }
                     else if (float.TryParse(currentToken.CurrentToken, NumberStyles.Any, this.context.DecimalCurrentCulture, out var floatValue))
                     {
@@ -207,7 +210,7 @@ namespace Expressive
                     }
                     else if (long.TryParse(currentToken.CurrentToken, NumberStyles.Any, this.context.DecimalCurrentCulture, out var longValue))
                     {
-                        leftHandSide = new ConstantValueExpression(longValue);
+                        leftHandSide = new ConstantValueExpression(EvaluationValue.From(longValue));
                     }
                 }
                 else if (currentToken.CurrentToken.StartsWith("[") && currentToken.CurrentToken.EndsWith("]")) // or a variable?
@@ -228,14 +231,14 @@ namespace Expressive
                     CheckForExistingParticipant(leftHandSide, currentToken, isWithinFunction);
 
                     tokens.Dequeue();
-                    leftHandSide = new ConstantValueExpression(true);
+                    leftHandSide = new ConstantValueExpression(EvaluationValue.From(true));
                 }
                 else if (string.Equals(currentToken.CurrentToken, "false", StringComparison.OrdinalIgnoreCase))
                 {
                     CheckForExistingParticipant(leftHandSide, currentToken, isWithinFunction);
 
                     tokens.Dequeue();
-                    leftHandSide = new ConstantValueExpression(false);
+                    leftHandSide = new ConstantValueExpression(EvaluationValue.From(false));
                 }
                 else if (string.Equals(currentToken.CurrentToken, "null", StringComparison.OrdinalIgnoreCase)) // or a null?
                 {

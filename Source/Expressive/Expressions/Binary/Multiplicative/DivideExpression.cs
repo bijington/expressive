@@ -4,7 +4,7 @@ using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Multiplicative
 {
-    internal class DivideExpression : BinaryExpressionBase
+    internal class DivideExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -14,16 +14,20 @@ namespace Expressive.Expressions.Binary.Multiplicative
 
         #endregion
 
-        #region BinaryExpressionBase Members
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (left.IsNumeric && value.IsNumeric)
+                return left.Calculate(EvaluationValue.Operation.Divide, value);
 
-        /// <inheritdoc />
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) =>
-            EvaluateAggregates(lhsResult, rightHandSide, variables, (l, r) => 
+            if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+                return default;
+
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) =>
                 l is null || r is null || IsReal(l) || IsReal(r)
                     ? Numbers.Divide(l, r)
-                    : Numbers.Divide(Convert.ToDouble(l), r));
-
-        #endregion
+                    : Numbers.Divide(Convert.ToDouble(l), r)));
+        }
 
         private static bool IsReal(object value)
         {

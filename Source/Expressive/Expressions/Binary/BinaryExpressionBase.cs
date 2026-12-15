@@ -43,7 +43,10 @@ namespace Expressive.Expressions.Binary
         #region IExpression Members
 
         /// <inheritdoc />
-        public object Evaluate(IDictionary<string, object> variables)
+        public object Evaluate(IDictionary<string, object> variables) =>
+            this.EvaluateValue(variables).ToObject();
+
+        internal EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
             if (this.leftHandSide is null)
             {
@@ -55,11 +58,12 @@ namespace Expressive.Expressions.Binary
                 throw new MissingParticipantException("The right hand side of the operation is missing.");
             }
 
-            // We will evaluate the left hand side but hold off on the right hand side as it may not be necessary
-            var lhsResult = this.leftHandSide.Evaluate(variables);
-
-            return this.EvaluateImpl(lhsResult, this.rightHandSide, variables);
+            var left = EvaluationValue.Evaluate(this.leftHandSide, variables);
+            return this.EvaluateCore(left, this.rightHandSide, variables);
         }
+
+        internal virtual EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables) =>
+            EvaluationValue.FromObject(this.EvaluateImpl(left.ToObject(), right, variables));
 
         #endregion
 
@@ -97,15 +101,18 @@ namespace Expressive.Expressions.Binary
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            IList<object> lhsParticipants = new List<object>();
-            IList<object> rhsParticipants = new List<object>();
+            return EvaluateAggregateValues(lhsResult, rhs.Evaluate(variables), resultSelector);
+        }
 
-            var rhsResult = rhs.Evaluate(variables);
-
+        internal static object EvaluateAggregateValues(object lhsResult, object rhsResult, Func<object, object, object> resultSelector)
+        {
             if (!(lhsResult is ICollection) && !(rhsResult is ICollection))
             {
                 return resultSelector(lhsResult, rhsResult);
             }
+
+            IList<object> lhsParticipants = new List<object>();
+            IList<object> rhsParticipants = new List<object>();
 
             if (lhsResult is ICollection leftCollection)
             {

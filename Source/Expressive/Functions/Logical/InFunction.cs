@@ -1,51 +1,37 @@
 ﻿using Expressive.Expressions;
-using Expressive.Helpers;
 using System.Collections;
-using System.Linq;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Logical
 {
-    internal class InFunction : FunctionBase
+    internal class InFunction : TypedFunction
     {
-        #region FunctionBase Members
 
         public override string Name { get { return "In"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 2);
 
-            var found = false;
-
-            var parameter = parameters[0].Evaluate(Variables);
-
-            // Goes through any values, and stop whe one is found
+            var parameter = EvaluationValue.Evaluate(parameters[0], variables);
             for (var i = 1; i < parameters.Length; i++)
             {
-                var value = parameters[i].Evaluate(Variables);
-
-                if (value is ICollection values)
+                var value = EvaluationValue.Evaluate(parameters[i], variables);
+                if (value.Collection is ICollection items)
                 {
-                    if (values.Cast<object>().Any(innerValue => Comparison.CompareUsingMostPreciseType(parameter, innerValue, context) == 0))
+                    foreach (var item in items)
                     {
-                        found = true;
-                        break;
+                        if (parameter.Compare(EvaluationValue.FromObject(item), context) == 0)
+                            return EvaluationValue.From(true);
                     }
                 }
-                else
+                else if (parameter.Compare(value, context) == 0)
                 {
-                    found = Comparison.CompareUsingMostPreciseType(parameter, value, context) == 0;
-                    
-                    if (found)
-                    {
-                        break;
-                    }
+                    return EvaluationValue.From(true);
                 }
             }
 
-            return found;
+            return EvaluationValue.From(false);
         }
-
-        #endregion
     }
 }

@@ -1,0 +1,100 @@
+baseline
+11.0.1 Arm64 | ns/op, B/op
+context                            4762.5      16160
+short scan                        57200.0      23776
+short compile incl scan           58421.1      24656
+short first shared context        58745.0      25617
+short cached                        151.9        176
+spaces scan                      107954.8      48600
+spaces compile incl scan         107554.4      49480
+spaces first shared context      108476.9      50441
+spaces cached                       151.7        176
+nested scan                      135753.9      62976
+nested compile incl scan         138849.0      64424
+nested first shared context      138778.7      65443
+nested cached                       249.4        200
+chain scan                       736276.0     339720
+chain compile incl scan          739785.2     365560
+chain first shared context       747145.8     369082
+chain cached                       1987.6       2728
+short first fresh context         63258.8      41825
+Numbers.Add                          15.1         24
+unbox add box                         6.5         24
+unbox add                             2.1          0
+cached object                        75.2         88
+cached int                           80.9         88
+snapshot
+11.0.1 Arm64 | ns/op, B/op
+context                            4746.2      16160
+short scan                         7070.3      13576
+short compile incl scan            8109.1      14456
+short first shared context        19499.3      18344
+short cached                        140.4        176
+spaces scan                       15356.7      30240
+spaces compile incl scan          16323.3      31120
+spaces first shared context       27071.8      35009
+spaces cached                       141.8        176
+nested scan                       19111.0      39240
+nested compile incl scan          20719.6      40688
+nested first shared context       31228.5      44633
+nested cached                       248.8        200
+chain scan                        94117.5     211200
+chain compile incl scan          108398.4     237040
+chain first shared context       120113.6     243487
+chain cached                       2035.6       2728
+short first fresh context         23547.0      34553
+Numbers.Add                          15.1         24
+unbox add box                         6.8         24
+unbox add                             2.1          0
+cached object                        78.7         88
+cached int                           81.6         88
+snapshot + indexed comparisons + deferred lists
+11.0.1 Arm64 | ns/op, B/op
+context                            4699.6      16160
+short scan                         3801.0       1312
+short compile incl scan            4822.6       2192
+short first shared context        15357.0       5952
+short cached                        121.8         48
+spaces scan                        9156.5       4096
+spaces compile incl scan          10198.7       4976
+spaces first shared context       20748.4       8736
+spaces cached                       122.2         48
+nested scan                       11737.5       4632
+nested compile incl scan          13330.2       6080
+nested first shared context       24010.7       9896
+nested cached                       229.0         72
+chain scan                        61470.4      14112
+chain compile incl scan           74400.7      39952
+chain first shared context        86788.1      44409
+chain cached                       1716.0        744
+short first fresh context         20334.5      22161
+Numbers.Add                          15.0         24
+unbox add box                         6.4         24
+unbox add                             2.1          0
+cached object                        68.3         24
+cached int                           72.8         24
+previous changes + no additive queue copies
+11.0.1 Arm64 | ns/op, B/op
+context                            4729.0      16160
+short scan                         3653.6       1312
+short compile incl scan            4488.8       2024
+short first shared context        15049.7       5784
+short cached                        135.6         48
+spaces scan                        9271.1       4096
+spaces compile incl scan          10114.7       4808
+spaces first shared context       20771.6       8568
+spaces cached                       137.3         48
+nested scan                       11544.7       4632
+nested compile incl scan          12862.8       5808
+nested first shared context       23863.6       9624
+nested cached                       231.0         72
+chain scan                        60752.9      14112
+chain compile incl scan           67714.8      20856
+chain first shared context        81182.0      25313
+chain cached                       1740.5        744
+short first fresh context         20040.2      21993
+Numbers.Add                          15.3         24
+unbox add box                         6.5         24
+unbox add                             2.1          0
+cached object                        69.7         24
+cached int                           74.0         24

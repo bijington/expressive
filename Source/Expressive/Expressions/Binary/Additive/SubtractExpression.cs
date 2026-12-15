@@ -3,7 +3,7 @@ using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Additive
 {
-    internal class SubtractExpression : BinaryExpressionBase
+    internal class SubtractExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,12 +13,16 @@ namespace Expressive.Expressions.Binary.Additive
 
         #endregion
 
-        #region BinaryExpressionBase Members
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (left.IsNumeric && value.IsNumeric)
+                return left.Calculate(EvaluationValue.Operation.Subtract, value);
 
-        /// <inheritdoc />
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) =>
-            EvaluateAggregates(lhsResult, rightHandSide, variables, Numbers.Subtract);
+            if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+                return default;
 
-        #endregion
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Subtract));
+        }
     }
 }

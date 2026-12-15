@@ -1,42 +1,44 @@
 ﻿using Expressive.Expressions;
 using Expressive.Helpers;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class SumFunction : FunctionBase
+    internal class SumFunction : TypedFunction
     {
         #region IFunction Members
 
         public override string Name { get { return "Sum"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            object result = 0;
-
-            foreach (var value in parameters)
+            var result = EvaluationValue.From(0);
+            foreach (var parameter in parameters)
             {
-                object evaluatedValue = value.Evaluate(Variables);
-                IEnumerable enumerable = evaluatedValue as IEnumerable;
-
-                if (enumerable != null)
+                var value = EvaluationValue.Evaluate(parameter, variables);
+                if (value.Enumerable is IEnumerable items)
                 {
-                    object enumerableSum = 0;
-                    foreach (var item in enumerable)
+                    value = EvaluationValue.From(0);
+                    foreach (var item in items)
                     {
-                        // When summing we don't want to bail out early with a null value.
-                        enumerableSum = Numbers.Add(enumerableSum ?? 0, item ?? 0);
+                        value = Add(value, EvaluationValue.FromObject(item));
                     }
-                    evaluatedValue = enumerableSum;
                 }
-
-                // When summing we don't want to bail out early with a null value.
-                result = Numbers.Add(result ?? 0, evaluatedValue ?? 0);
+                result = Add(result, value);
             }
-
             return result;
+        }
+
+        internal static EvaluationValue Add(EvaluationValue left, EvaluationValue right)
+        {
+            if (left.IsNull) left = EvaluationValue.From(0);
+            if (right.IsNull) right = EvaluationValue.From(0);
+            return left.IsNumeric && right.IsNumeric
+                ? left.Calculate(EvaluationValue.Operation.Add, right)
+                : EvaluationValue.FromObject(Numbers.Add(left.ToObject(), right.ToObject()));
         }
 
         #endregion

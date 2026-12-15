@@ -3,7 +3,7 @@ using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Multiplicative
 {
-    internal class MultiplyExpression : BinaryExpressionBase
+    internal class MultiplyExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,12 +13,16 @@ namespace Expressive.Expressions.Binary.Multiplicative
 
         #endregion
 
-        #region BinaryExpressionBase Members
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (left.IsNumeric && value.IsNumeric)
+                return left.Calculate(EvaluationValue.Operation.Multiply, value);
 
-        /// <inheritdoc />
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) =>
-            EvaluateAggregates(lhsResult, rightHandSide, variables, Numbers.Multiply);
+            if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+                return default;
 
-        #endregion
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Multiply));
+        }
     }
 }

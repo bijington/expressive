@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Expressive.Expressions
 {
-    internal class VariableExpression : IExpression
+    internal class VariableExpression : ITypedExpression
     {
         private readonly string variableName;
 
@@ -15,21 +15,28 @@ namespace Expressive.Expressions
         #region IExpression Members
 
         /// <inheritdoc />
-        public object Evaluate(IDictionary<string, object> variables)
+        public object Evaluate(IDictionary<string, object> variables) => this.EvaluateValue(variables).ToObject();
+
+        public EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
-            if (variables is null ||
-                !variables.TryGetValue(this.variableName, out var variableValue))
+            if (TryRead(variables, this.variableName, out var value)) return value.Value;
+            throw new ArgumentException("The variable '" + this.variableName + "' has not been supplied.");
+        }
+
+        internal static bool TryRead(IDictionary<string, object> variables, string name, out ExpressiveValue value)
+        {
+            if (variables is TypedVariables typed) return typed.TryRead(name, out value);
+
+            if (variables is null || !variables.TryGetValue(name, out var item))
             {
-                throw new ArgumentException("The variable '" + this.variableName + "' has not been supplied.");
+                value = default;
+                return false;
             }
 
-            // Check to see if we have to referred to another expression.
-            if (variableValue is IExpression expression)
-            {
-                return expression.Evaluate(variables);
-            }
-
-            return variableValue;
+            value = new ExpressiveValue(item is IExpression expression
+                ? EvaluationValue.Evaluate(expression, variables)
+                : EvaluationValue.FromObject(item));
+            return true;
         }
 
         #endregion

@@ -1,18 +1,17 @@
 ﻿using Expressive.Expressions;
-using Expressive.Helpers;
 using System;
-
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
-    internal class EFunction : FunctionBase
+    internal class EFunction : TypedFunction
     {
         public override string Name { get { return "E"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 0, 0);
-            return Math.E;
+            return EvaluationValue.From(Math.E);
         }
     }
 }

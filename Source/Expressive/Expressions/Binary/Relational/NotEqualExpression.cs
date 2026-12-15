@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using Expressive.Helpers;
+﻿using System.Collections.Generic;
 
 namespace Expressive.Expressions.Binary.Relational
 {
-    internal class NotEqualExpression : BinaryExpressionBase
+    internal class NotEqualExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -16,27 +12,11 @@ namespace Expressive.Expressions.Binary.Relational
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables)
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
         {
-            // Use the type of the left operand to make the comparison
-            if (lhsResult is null)
-            {
-                return rightHandSide.Evaluate(variables) != null;
-            }
-
-            var rhsResult = rightHandSide.Evaluate(variables);
-
-            // If we got here then the lhsResult is not null.
-            if (rhsResult is null)
-            {
-                return true;
-            }
-
-            return Comparison.CompareUsingMostPreciseType(lhsResult, rhsResult, this.Context) != 0;
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (left.IsNull || value.IsNull) return EvaluationValue.From(left.IsNull != value.IsNull);
+            return EvaluationValue.From(left.Compare(value, this.Context) != 0);
         }
-
-        #endregion
     }
 }

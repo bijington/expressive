@@ -1,51 +1,51 @@
 ﻿using Expressive.Expressions;
 using Expressive.Helpers;
 using System.Collections;
-using System.Linq;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Relational
 {
-    internal class MinFunction : FunctionBase
+    internal class MinFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "Min";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            var result = parameters[0].Evaluate(this.Variables);
+            var result = EvaluationValue.Evaluate(parameters[0], variables);
 
-            if (result is IEnumerable enumerableResult)
+            if (result.Enumerable is IEnumerable enumerableResult)
             {
-                result = Min(enumerableResult, context);
+                result = EvaluationValue.FromObject(Min(enumerableResult, context));
             }
 
             // Null means we should bail out.
-            if (result is null)
+            if (result.IsNull)
             {
-                return null;
+                return default;
             }
 
             // Skip the first item in the list as it has already been evaluated.
-            foreach (var value in parameters.Skip(1))
+            for (int i = 1; i < parameters.Length; i++)
             {
-                var evaluatedValue = value.Evaluate(this.Variables);
+                var evaluatedValue = EvaluationValue.Evaluate(parameters[i], variables);
 
-                if (evaluatedValue is IEnumerable enumerable)
+                if (evaluatedValue.Enumerable is IEnumerable enumerable)
                 {
-                    evaluatedValue = Min(enumerable, context);
+                    evaluatedValue = EvaluationValue.FromObject(Min(enumerable, context));
                 }
 
-                result = Comparison.CompareUsingMostPreciseType(result, evaluatedValue, context) < 0
+                result = result.Compare(evaluatedValue, context) < 0
                     ? result
                     : evaluatedValue;
 
                 // Null means we should bail out.
-                if (result is null)
+                if (result.IsNull)
                 {
-                    return null;
+                    return default;
                 }
             }
 

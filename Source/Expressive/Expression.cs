@@ -104,13 +104,17 @@ namespace Expressive
         /// <exception cref="Exceptions.ExpressiveException">Thrown when there is a break in the evaluation process, check the InnerException for further information.</exception>
         /// <param name="variables">The variables to be used in the evaluation.</param>
         /// <returns>The result of the evaluation.</returns>
-        public object Evaluate(IDictionary<string, object> variables = null)
+        public object Evaluate(IDictionary<string, object> variables = null) =>
+            this.EvaluateValue(variables).ToObject();
+
+        private EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
             try
             {
                 this.CompileExpression();
 
-                return this.compiledExpression?.Evaluate(ApplyStringComparerSettings(variables, this.context.ParsingStringComparer));
+                var values = ApplyStringComparerSettings(variables, this.context.ParsingStringComparer);
+                return EvaluationValue.Evaluate(this.compiledExpression, values);
             }
             catch (Exception ex)
             {
@@ -128,7 +132,7 @@ namespace Expressive
         {
             try
             {
-                return (T)this.Evaluate(variables);
+                return this.EvaluateValue(variables).Get<T>();
             }
             catch (ExpressiveException)
             {
@@ -173,7 +177,7 @@ namespace Expressive
 
             try
             {
-                return (T)this.Evaluate(variableProvider);
+                return this.Evaluate<T>(new VariableProviderDictionary(variableProvider));
             }
             catch (ExpressiveException)
             {
@@ -277,7 +281,7 @@ namespace Expressive
         private void CompileExpression()
         {
             // Cache the expression to save us having to recompile.
-            if (!(this.compiledExpression is null) && !this.context.Options.HasFlag(ExpressiveOptions.NoCache))
+            if (!(this.compiledExpression is null) && (this.context.Options & ExpressiveOptions.NoCache) == 0)
             {
                 return;
             }

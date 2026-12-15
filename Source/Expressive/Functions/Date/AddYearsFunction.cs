@@ -1,27 +1,27 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
-    internal sealed class AddYearsFunction : FunctionBase
+    internal sealed class AddYearsFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "AddYears";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            var dateObject = parameters[0].Evaluate(this.Variables);
-            var yearsObject = parameters[1].Evaluate(this.Variables);
+            var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
+            var yearsObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (dateObject is null || yearsObject is null) { return null; }
+            if (dateObject.IsNull || yearsObject.IsNull) { return default; }
 
-            var date = Convert.ToDateTime(dateObject, context.CurrentCulture);
-            var years = Convert.ToInt32(yearsObject, context.CurrentCulture);
+            var date = dateObject.AsDateTime(context.CurrentCulture);
+            var years = yearsObject.ToInt32(context.CurrentCulture);
 
-            return date.AddYears(years);
+            return EvaluationValue.From(date.AddYears(years));
         }
 
         #endregion

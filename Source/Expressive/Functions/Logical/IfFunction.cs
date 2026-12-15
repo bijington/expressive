@@ -1,21 +1,21 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Logical
 {
-    internal class IfFunction : FunctionBase
+    internal class IfFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name { get { return "If"; } }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 3, 3);
 
-            bool condition = Convert.ToBoolean(parameters[0].Evaluate(Variables));
+            bool condition = EvaluationValue.Evaluate(parameters[0], variables).ToBoolean();
 
-            return condition ? parameters[1].Evaluate(Variables) : parameters[2].Evaluate(Variables);
+            return EvaluationValue.Evaluate(parameters[condition ? 1 : 2], variables);
         }
 
         #endregion

@@ -1,25 +1,25 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
-    internal sealed class SecondOfFunction : FunctionBase
+    internal sealed class SecondOfFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "SecondOf";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 1, 1);
 
-            var dateObject = parameters[0].Evaluate(this.Variables);
+            var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
 
-            if (dateObject is null) { return null; }
+            if (dateObject.IsNull) { return default; }
 
-            var date = Convert.ToDateTime(dateObject, context.CurrentCulture);
+            var date = dateObject.AsDateTime(context.CurrentCulture);
 
-            return date.Second;
+            return EvaluationValue.From(date.Second);
         }
 
         #endregion

@@ -1,34 +1,23 @@
 ﻿using Expressive.Expressions;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Conversion
 {
-    internal sealed class StringFunction : FunctionBase
+    internal sealed class StringFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "String";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            var objectToConvert = parameters[0].Evaluate(this.Variables);
+            var value = EvaluationValue.Evaluate(parameters[0], variables);
+            if (value.IsNull) return default;
 
-            // No point converting if there is nothing to convert.
-            if (objectToConvert is null) { return null; }
-            
-            // Safely check for a format parameter.
-            if (parameters.Length > 1)
-            {
-                var format = parameters[1].Evaluate(this.Variables);
-
-                if (format is string formatString)
-                {
-                    return string.Format(context.CurrentCulture, $"{{0:{formatString}}}", objectToConvert);
-                }
-            }
-
-            return objectToConvert.ToString();
+            var format = parameters.Length > 1 ? EvaluationValue.Evaluate(parameters[1], variables).Text : null;
+            return EvaluationValue.FromObject(format == null ? value.Format() : value.Format(format, context.CurrentCulture));
         }
 
         #endregion

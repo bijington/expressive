@@ -13,11 +13,12 @@ namespace Expressive.Expressions.Unary.Additive
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        public override object Evaluate(IDictionary<string, object> variables) =>
-            Numbers.Add(0, this.expression.Evaluate(variables));
-
-        #endregion
+        public override EvaluationValue EvaluateValue(IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(this.expression, variables);
+            return value.IsNumeric
+                ? EvaluationValue.From(0).Calculate(EvaluationValue.Operation.Add, value)
+                : EvaluationValue.FromObject(Numbers.Add(0, value.ToObject()));
+        }
     }
 }

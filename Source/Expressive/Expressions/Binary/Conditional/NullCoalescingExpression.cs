@@ -2,7 +2,7 @@
 
 namespace Expressive.Expressions.Binary.Conditional
 {
-    internal class NullCoalescingExpression : BinaryExpressionBase
+    internal class NullCoalescingExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -12,12 +12,13 @@ namespace Expressive.Expressions.Binary.Conditional
 
         #endregion
 
-        #region BinaryExpressionBase Members
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (!left.IsCollection && !value.IsCollection)
+                return left.IsNull ? value : left;
 
-        /// <inheritdoc />
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) =>
-            EvaluateAggregates(lhsResult, rightHandSide, variables, (l, r) => l ?? r);
-
-        #endregion
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) => l ?? r));
+        }
     }
 }

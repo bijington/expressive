@@ -1,9 +1,8 @@
 ﻿using System.Collections.Generic;
-using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Relational
 {
-    internal class GreaterThanExpression : BinaryExpressionBase
+    internal class GreaterThanExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,11 +12,10 @@ namespace Expressive.Expressions.Binary.Relational
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) => 
-            Comparison.CompareUsingMostPreciseType(lhsResult, rightHandSide.Evaluate(variables), this.Context) > 0;
-
-        #endregion
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
+        {
+            var value = EvaluationValue.Evaluate(right, variables);
+            return EvaluationValue.From(left.Compare(value, this.Context) > 0);
+        }
     }
 }

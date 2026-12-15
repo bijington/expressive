@@ -1,27 +1,27 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
-    internal sealed class AddSecondsFunction : FunctionBase
+    internal sealed class AddSecondsFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "AddSeconds";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            var dateObject = parameters[0].Evaluate(this.Variables);
-            var secondsObject = parameters[1].Evaluate(this.Variables);
+            var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
+            var secondsObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (dateObject is null || secondsObject is null) { return null; }
+            if (dateObject.IsNull || secondsObject.IsNull) { return default; }
 
-            var date = Convert.ToDateTime(dateObject, context.CurrentCulture);
-            var seconds = Convert.ToDouble(secondsObject, context.CurrentCulture);
+            var date = dateObject.AsDateTime(context.CurrentCulture);
+            var seconds = secondsObject.AsDouble(context.CurrentCulture);
 
-            return date.AddSeconds(seconds);
+            return EvaluationValue.From(date.AddSeconds(seconds));
         }
 
         #endregion

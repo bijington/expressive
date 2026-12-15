@@ -1,9 +1,8 @@
 ﻿using System.Collections.Generic;
-using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Relational
 {
-    internal class EqualExpression : BinaryExpressionBase
+    internal class EqualExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,27 +12,11 @@ namespace Expressive.Expressions.Binary.Relational
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables)
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
         {
-            // Use the type of the left operand to make the comparison
-            if (lhsResult is null)
-            {
-                return rightHandSide.Evaluate(variables) is null;
-            }
-
-            var rhsResult = rightHandSide.Evaluate(variables);
-
-            // If we got here then the lhsResult is not null.
-            if (rhsResult is null)
-            {
-                return false;
-            }
-
-            return Comparison.CompareUsingMostPreciseType(lhsResult, rhsResult, this.Context) == 0;
+            var value = EvaluationValue.Evaluate(right, variables);
+            if (left.IsNull || value.IsNull) return EvaluationValue.From(left.IsNull == value.IsNull);
+            return EvaluationValue.From(left.Compare(value, this.Context) == 0);
         }
-
-        #endregion
     }
 }

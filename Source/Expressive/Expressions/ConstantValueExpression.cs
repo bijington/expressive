@@ -2,20 +2,27 @@
 
 namespace Expressive.Expressions
 {
-    internal class ConstantValueExpression : IExpression
+    internal class ConstantValueExpression : ITypedExpression
     {
-        private readonly object value;
+        private EvaluationValue Value { get; }
+
+        internal ConstantValueExpression(EvaluationValue value)
+        {
+            this.Value = value;
+        }
 
         internal ConstantValueExpression(object value)
         {
-            this.value = value;
+            this.Value = EvaluationValue.FromObject(value);
         }
+
+        public EvaluationValue EvaluateValue(IDictionary<string, object> variables) => this.Value;
 
         #region IExpression Members
 
         public object Evaluate(IDictionary<string, object> variables)
         {
-            return this.value;
+            return this.Value.ToObject();
         }
 
         #endregion

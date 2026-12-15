@@ -1,0 +1,14 @@
+# Expressive performance measurements
+
+Run `sh Documentation/Performance/run.sh` with Python 3 and the .NET 11 SDK. The script prints the temporary directory it leaves for inspection. It compiles the library source with the harness in Release mode so internal stages are accessible. See [results](results.txt) for the run on Arm64, .NET 11.0.1, revision 81b2b93. These figures depend on runtime, compiler and workload. The packaged target frameworks were not measured.
+
+Each row reports the median time of seven warmed batches and the corresponding managed bytes per operation on the current thread. Tiered compilation was disabled. Small timing differences can reflect noise. Scan and compile reuse a parser. Compile includes scanning. First evaluation constructs an expression each time. Cached evaluation reuses its compiled tree. Inputs and expected values are in [Program.cs](Program.cs).
+
+## Findings in order of impact
+
+1. Context.FunctionNames and OperatorNames use deferred sorting. KeywordTokenExtractor enumerates these at each position and allocates a substring for each candidate. For 1+2*3, sorting once per extractor reduced scanning from 57.2 to 7.1 µs. Comparing in place brought it to 3.8 µs and cut allocations from 23,776 to 1,312 bytes. Four spaces nearly doubled baseline scan time because whitespace reaches the extractors. Consider skipping whitespace early if custom names allow it. Cache ordered names in Context with invalidation on registration and removal. The experimental snapshot misses later changes and charges sorting to each new parser.
+2. PlusOperator and SubtractOperator copy the remaining queue for a check that currently always succeeds in OperatorBase. Repeating this across a chain copies a quadratic number of references. Removing those checks after the other experiments lowered compile allocations for 32 terms from 39,952 to 20,856 bytes, with identical scan allocations. Verify unary signs and invalid expressions before shipping.
+3. BinaryExpressionBase.EvaluateAggregates creates two lists before the scalar return. Deferring both saved 64 bytes per cached integer addition. The remaining 24 bytes match the boxed result from Numbers.Add with preboxed operands. Unboxing alone allocated zero. Evaluate<int> casts the object result and retained the same allocations. Consider typed arithmetic only if cached evaluation still dominates after deferring lists.
+4. Reuse compiled expressions when possible. Constructing a default Context alone allocated 16,160 bytes. Shared contexts must have compatible options and registrations.
+
+Experiments are cumulative. Indexed comparisons affect scanning and deferred lists affect evaluation. The harness checks token text reconstruction and numeric results for four examples only. It does not establish compatibility for dynamic registration, culture, error paths, collections or custom operators.

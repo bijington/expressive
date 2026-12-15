@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using Expressive.Exceptions;
+using Expressive.Operators;
+
+namespace Expressive.Playground
+{
+    // Both the MAUI app and the headless target run this code.
+    internal static partial class PlaygroundChecks
+    {
+        private const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
+
+        [ExpressiveModel]
+        private readonly partial record struct Order(
+            [property: ExpressiveName("Price")] decimal UnitPrice, int Quantity, bool Discounted)
+        {
+            public DateTime Ordered => new DateTime(2024, 2, 28);
+
+            [ExpressiveIgnore]
+            public DateTime Created => throw new InvalidOperationException("Ignored property was read.");
+        }
+
+        internal static string Run()
+        {
+            var total = new Expression<Order, decimal>(Total);
+            var order = new Order(10m, 3, true);
+            Check(total.Evaluate(order) == 27m, "Discounted model total");
+            order = order with { Discounted = false, Quantity = 4 };
+            Check(total.Evaluate(order) == 40m, "Updated model total");
+
+            Check(new Expression<Order, int>("DayOf(AddDays([Ordered], 1))").Evaluate(order) == 29, "Generated date");
+            Check(new Expression<decimal>("Median(1, Mode(4, 4, 3), 9)").Evaluate() == 4m, "Typed statistics");
+            Check(new Expression<int>("IndexOf('abc', 'b')").Evaluate() == 1, "String lookup");
+
+            var context = new Context(ExpressiveOptions.None);
+            context.RegisterTypedFunction("Choose", args =>
+            {
+                args.RequireCount(3);
+                return args.Evaluate(args.Evaluate<bool>(0) ? 1 : 2);
+            });
+            context.RegisterTypedOperator("**", OperatorPrecedence.Multiply,
+                args => args.Evaluate<decimal>(0) * args.Evaluate<int>(1));
+            var selected = new Expression<Order, decimal>("Choose([Discounted], [Missing], [Price] ** [Quantity])", context);
+            Check(selected.Evaluate(order) == 40m, "Lazy typed function with a custom operator");
+
+            var variables = new Dictionary<string, ExpressiveValue>
+            {
+                { "Price", 10m }, { "Discounted", true }, { "Quantity", 3 }
+            };
+            Check(new Expression<decimal>(Total).Evaluate(variables) == 27m, "Dictionary total");
+            Check(new Expression<Order, bool>("[Quantity] > 0 || [Missing]").Evaluate(order), "Short circuit");
+            Check(new Expression<ExpressiveValue>("5/2").Evaluate().Get<double>() == 2.5, "Division");
+            Check(new Expression<long>("[n]+1").Evaluate(new Dictionary<string, ExpressiveValue> { { "n", 4L } }) == 5L, "Long addition");
+            Check(new Expression("Abs(2-5)").Evaluate<int>() == 3, "Legacy evaluation");
+
+            try
+            {
+                new Expression<Order, int>("[Missing]").Evaluate(order);
+            }
+            catch (ExpressiveException error) when (error.InnerException is ArgumentException)
+            {
+                return "All Playground checks passed.";
+            }
+            throw new InvalidOperationException("Expected an error for a missing model variable.");
+        }
+
+        private static void Check(bool passed, string name)
+        {
+            if (!passed) throw new InvalidOperationException(name + " failed.");
+        }
+    }
+}

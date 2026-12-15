@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Expressive.Expressions
 {
-    internal class ParenthesisedExpression : IExpression
+    internal class ParenthesisedExpression : ITypedExpression
     {
         private readonly IExpression innerExpression;
 
@@ -14,14 +14,16 @@ namespace Expressive.Expressions
 
         #region IExpression Members
 
-        public object Evaluate(IDictionary<string, object> variables)
+        public object Evaluate(IDictionary<string, object> variables) => this.EvaluateValue(variables).ToObject();
+
+        public EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
             if (this.innerExpression is null)
             {
                 throw new MissingParticipantException("Missing contents inside ().");
             }
 
-            return this.innerExpression.Evaluate(variables);
+            return EvaluationValue.Evaluate(this.innerExpression, variables);
         }
 
         #endregion

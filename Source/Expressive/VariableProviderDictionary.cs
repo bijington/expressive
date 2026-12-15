@@ -16,7 +16,7 @@ namespace Expressive
             this.variableProvider = variableProvider;
         }
 
-        public bool TryGetValue(string key, out object value)
+        public virtual bool TryGetValue(string key, out object value)
         {
             return this.variableProvider.TryGetValue(key, out value);
         }

@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Expressive.Expressions.Binary.Logical
 {
-    internal class AndExpression : BinaryExpressionBase
+    internal class AndExpression : TypedBinaryExpression
     {
         #region Constructors
 
@@ -13,12 +12,7 @@ namespace Expressive.Expressions.Binary.Logical
 
         #endregion
 
-        #region BinaryExpressionBase Members
-
-        protected override object EvaluateImpl(object lhsResult, IExpression rightHandSide, IDictionary<string, object> variables) => 
-            Convert.ToBoolean(lhsResult) &&
-            Convert.ToBoolean(rightHandSide.Evaluate(variables));
-
-        #endregion
+        internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables) =>
+            EvaluationValue.From(left.ToBoolean() && EvaluationValue.Evaluate(right, variables).ToBoolean());
     }
 }

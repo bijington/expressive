@@ -1,69 +1,41 @@
-﻿using System;
-using System.Collections;
+﻿using Expressive.Expressions;
+using System.Collections.Generic;
 using System.Text;
-using Expressive.Expressions;
 
 namespace Expressive.Functions.String
 {
-    internal class ConcatFunction : FunctionBase
+    internal class ConcatFunction : TypedFunction
     {
         #region FunctionBase Members
 
-        public override string Name
-        {
-            get
-            {
-                return "Concat";
-            }
-        }
+        public override string Name => "Concat";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             //We can accept 1 parameter that is an array
             this.ValidateParameterCount(parameters, -1, 1);
 
-            StringBuilder sb = new StringBuilder();
-
-            //Recursive method if some parameters are arrays
-            Evaluate(sb, parameters, context);
-
-            //return the final full string
-            return sb.ToString();
+            var builder = new StringBuilder();
+            foreach (var parameter in parameters)
+            {
+                Append(builder, EvaluationValue.Evaluate(parameter, variables), variables);
+            }
+            return EvaluationValue.FromObject(builder.ToString());
         }
 
-        protected virtual void Evaluate(StringBuilder sb, IEnumerable parameters, Context context)
+        private static void Append(StringBuilder builder, EvaluationValue value, IDictionary<string, object> variables)
         {
-            foreach (var p in parameters)
+            if (value.Text != null || value.Enumerable == null)
             {
-                object value;
+                builder.Append(value.Format());
+                return;
+            }
 
-                if (p is IExpression expression)
-                {
-                    value = expression.Evaluate(Variables);
-                }
-                else
-                {
-                    value = p;
-                }
-
-                if (null == value)
-                {
-                    continue;
-                }
-                else if(value is string)
-                {
-                    sb.Append(value);
-                }
-                else if(value is IEnumerable enumerate)
-                {
-                    Evaluate(sb, enumerate, context);
-                }
-                else
-                {
-                    string s = value.ToString();
-                    sb.Append(s);
-                }
-
+            foreach (var item in value.Enumerable)
+            {
+                Append(builder, item is IExpression expression
+                    ? EvaluationValue.Evaluate(expression, variables)
+                    : EvaluationValue.FromObject(item), variables);
             }
         }
 
