@@ -1,8 +1,5 @@
-using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
-using LinqExpression = System.Linq.Expressions.Expression;
 
 namespace Expressive
 {
@@ -28,48 +25,6 @@ namespace Expressive
         /// <summary>Evaluates using the current variable values.</summary>
         public TResult Evaluate(IReadOnlyDictionary<string, ExpressiveValue> variables = null) =>
             this.evaluator.Evaluate(variables);
-    }
-
-    /// <summary>Evaluates an expression against the public scalar properties of a model.</summary>
-    public sealed class Expression<TModel, TResult>
-    {
-        private readonly Dictionary<string, Func<TModel, ExpressiveValue>> getters;
-        private readonly TypedEvaluator<TModel, TResult> evaluator;
-
-        /// <summary>Compiles accessors for referenced properties without reading their values.</summary>
-        public Expression(string expression, ExpressiveOptions options = ExpressiveOptions.None)
-        {
-            var context = new Context(options);
-            var parsed = new Expression(expression, context);
-            this.getters = new Dictionary<string, Func<TModel, ExpressiveValue>>(context.ParsingStringComparer);
-            var names = new HashSet<string>(parsed.ReferencedVariables, context.ParsingStringComparer);
-            foreach (var property in typeof(TModel).GetRuntimeProperties())
-            {
-                var getter = property.GetMethod;
-                if (!names.Contains(property.Name) || getter == null || !getter.IsPublic ||
-                    getter.IsStatic || property.GetIndexParameters().Length != 0) continue;
-
-                var input = LinqExpression.Parameter(typeof(TModel), "model");
-                var read = LinqExpression.Property(input, property);
-                var value = LinqExpression.Convert(read, typeof(ExpressiveValue));
-                this.getters.Add(property.Name, LinqExpression.Lambda<Func<TModel, ExpressiveValue>>(value, input).Compile());
-            }
-            this.evaluator = new TypedEvaluator<TModel, TResult>(parsed, this.Lookup);
-        }
-
-        private bool Lookup(TModel model, string name, out ExpressiveValue value)
-        {
-            if (this.getters.TryGetValue(name, out var read))
-            {
-                value = read(model);
-                return true;
-            }
-            value = default;
-            return false;
-        }
-
-        /// <summary>Reads properties only when the expression needs them.</summary>
-        public TResult Evaluate(TModel model) => this.evaluator.Evaluate(model);
     }
 
     internal delegate bool VariableLookup<T>(T input, string name, out ExpressiveValue value);

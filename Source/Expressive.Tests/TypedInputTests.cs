@@ -1,6 +1,5 @@
 using Expressive.Exceptions;
 using NUnit.Framework;
-using System;
 using System.Collections.Generic;
 
 namespace Expressive.Tests
@@ -8,21 +7,6 @@ namespace Expressive.Tests
     [TestFixture]
     public class TypedInputTests
     {
-        private readonly struct Order
-        {
-            internal Order(decimal price, int quantity, bool discounted)
-            {
-                Price = price;
-                Quantity = quantity;
-                Discounted = discounted;
-            }
-
-            public decimal Price { get; }
-            public int Quantity { get; }
-            public bool Discounted { get; }
-            public int Unavailable => Discounted ? throw new InvalidOperationException() : Quantity;
-        }
-
         private const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
 
         [Test]
@@ -41,17 +25,6 @@ namespace Expressive.Tests
             Assert.Throws<ExpressiveException>(() => expression.Evaluate(input));
             input["Price"] = 2.5m;
             Assert.AreEqual(10m, expression.Evaluate(input));
-        }
-
-        [Test]
-        public void ReadsTheCurrentModelLazily()
-        {
-            var expression = new Expression<Order, decimal>(Total);
-            Assert.AreEqual(27m, expression.Evaluate(new Order(10, 3, true)));
-            Assert.AreEqual(6m, expression.Evaluate(new Order(3, 2, false)));
-            var lazy = new Expression<Order, int>("If([discounted], [quantity], [Unavailable])",
-                ExpressiveOptions.IgnoreCaseForParsing);
-            Assert.AreEqual(3, lazy.Evaluate(new Order(10, 3, true)));
         }
 
         [Test]
@@ -81,7 +54,6 @@ namespace Expressive.Tests
         [Test]
         public void UpdatedInputsAndResultsDoNotAllocateAfterWarmup()
         {
-            var model = new Expression<Order, decimal>(Total);
             var dictionary = new Expression<decimal>(Total);
             var values = new Dictionary<string, ExpressiveValue>
             {
@@ -91,12 +63,12 @@ namespace Expressive.Tests
             long start = 0;
             for (int i = 0; i < 1100; i++)
             {
-                if (i == 100) start = GC.GetAllocatedBytesForCurrentThread();
+                if (i == 100) start = System.GC.GetAllocatedBytesForCurrentThread();
                 values["Quantity"] = i;
-                result = dictionary.Evaluate(values) + model.Evaluate(new Order(10, i, true));
+                result = dictionary.Evaluate(values);
             }
-            long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
-            Assert.AreEqual(19782m, result);
+            long bytes = System.GC.GetAllocatedBytesForCurrentThread() - start;
+            Assert.AreEqual(9891m, result);
             Assert.AreEqual(0L, bytes);
         }
 #endif
