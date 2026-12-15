@@ -44,3 +44,5 @@ public readonly record struct Order(decimal Price, int Quantity) : IExpressiveMo
 ```
 
 Use the concrete model type as the generic argument to keep struct inputs unboxed. The evaluator calls the model directly and only reads values on branches it evaluates. Model lookup defines case sensitivity, independently of how the parser recognises operators and functions. No reflected property discovery or runtime code generation is required.
+
+See [Typed functions and operators](Extensions.md) for custom callbacks with dictionary or model inputs.

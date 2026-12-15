@@ -19,25 +19,24 @@ namespace Expressive.Expressions
 
         public EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
-            if (variables is TypedVariables typed)
+            if (TryRead(variables, this.variableName, out var value)) return value.Value;
+            throw new ArgumentException("The variable '" + this.variableName + "' has not been supplied.");
+        }
+
+        internal static bool TryRead(IDictionary<string, object> variables, string name, out ExpressiveValue value)
+        {
+            if (variables is TypedVariables typed) return typed.TryRead(name, out value);
+
+            if (variables is null || !variables.TryGetValue(name, out var item))
             {
-                if (typed.TryRead(this.variableName, out var scalar)) return scalar.Value;
-                throw new ArgumentException("The variable '" + this.variableName + "' has not been supplied.");
+                value = default;
+                return false;
             }
 
-            if (variables is null ||
-                !variables.TryGetValue(this.variableName, out var variableValue))
-            {
-                throw new ArgumentException("The variable '" + this.variableName + "' has not been supplied.");
-            }
-
-            // Check to see if we have to referred to another expression.
-            if (variableValue is IExpression expression)
-            {
-                return EvaluationValue.Evaluate(expression, variables);
-            }
-
-            return EvaluationValue.FromObject(variableValue);
+            value = new ExpressiveValue(item is IExpression expression
+                ? EvaluationValue.Evaluate(expression, variables)
+                : EvaluationValue.FromObject(item));
+            return true;
         }
 
         #endregion

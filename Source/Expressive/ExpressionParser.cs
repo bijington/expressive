@@ -97,7 +97,10 @@ namespace Expressive
                 {
                     var precedence = op.GetPrecedence(previousToken);
 
-                    if (precedence > minimumPrecedence)
+                    // A prefix operator can start an operand even when the enclosing operator
+                    // has the same precedence, as in two consecutive negations.
+                    if (precedence > minimumPrecedence ||
+                        (leftHandSide is null && op is CallbackOperator prefix && prefix.IsPrefix))
                     {
                         tokens.Dequeue();
 

@@ -14,8 +14,14 @@ namespace Expressive
 
         /// <summary>Creates an expression with lazy model lookups.</summary>
         public Expression(string expression, ExpressiveOptions options = ExpressiveOptions.None)
+            : this(expression, new Context(options))
         {
-            this.evaluator = new TypedEvaluator<TModel, TResult>(new Expression(expression, options), Lookup);
+        }
+
+        /// <summary>Creates an expression using the supplied context and its registered extensions.</summary>
+        public Expression(string expression, Context context)
+        {
+            this.evaluator = new TypedEvaluator<TModel, TResult>(new Expression(expression, context), Lookup);
         }
 
         // Keep the receiver generic. Converting a struct to IExpressiveModel here would box it.

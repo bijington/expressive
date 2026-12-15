@@ -243,6 +243,42 @@ namespace Expressive
 
         #region Public Methods
 
+        /// <summary>Registers a typed function. Set force to replace an existing registration.</summary>
+        public void RegisterTypedFunction(string name, ExpressionCallback evaluate, bool force = false)
+        {
+            if (name is null) throw new ArgumentNullException(nameof(name));
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A function name is required.", nameof(name));
+            if (evaluate is null) throw new ArgumentNullException(nameof(evaluate));
+            this.RegisterFunction(new CallbackFunction(name, evaluate), force);
+        }
+
+        /// <summary>Registers a reusable typed function.</summary>
+        public void RegisterTypedFunction(ITypedFunction function, bool force = false)
+        {
+            if (function is null) throw new ArgumentNullException(nameof(function));
+            this.RegisterTypedFunction(function.Name, function.Evaluate, force);
+        }
+
+        /// <summary>Registers an infix operator or, with operandCount set to one, a prefix operator.</summary>
+        public void RegisterTypedOperator(string tag, OperatorPrecedence precedence, ExpressionCallback evaluate,
+            int operandCount = 2, bool force = false)
+        {
+            if (tag is null) throw new ArgumentNullException(nameof(tag));
+            if (string.IsNullOrWhiteSpace(tag)) throw new ArgumentException("An operator tag is required.", nameof(tag));
+            if (precedence <= OperatorPrecedence.Minimum || precedence >= OperatorPrecedence.ParenthesisOpen)
+                throw new ArgumentOutOfRangeException(nameof(precedence));
+            if (evaluate is null) throw new ArgumentNullException(nameof(evaluate));
+            if (operandCount != 1 && operandCount != 2) throw new ArgumentOutOfRangeException(nameof(operandCount));
+            this.RegisterOperator(new CallbackOperator(tag, precedence, evaluate, operandCount), force);
+        }
+
+        /// <summary>Registers a reusable typed operator.</summary>
+        public void RegisterTypedOperator(ITypedOperator op, bool force = false)
+        {
+            if (op is null) throw new ArgumentNullException(nameof(op));
+            this.RegisterTypedOperator(op.Tag, op.Precedence, op.Evaluate, op.OperandCount, force);
+        }
+
         /// <summary>
         /// Registers the supplied <paramref name="function"/> for use within compiling and evaluating an <see cref="Expression"/>.
         /// </summary>

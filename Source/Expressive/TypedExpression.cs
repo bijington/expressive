@@ -10,9 +10,15 @@ namespace Expressive
 
         /// <summary>Creates an expression. Variable lookup uses the supplied dictionary's comparer.</summary>
         public Expression(string expression, ExpressiveOptions options = ExpressiveOptions.None)
+            : this(expression, new Context(options))
+        {
+        }
+
+        /// <summary>Creates an expression using the supplied context and its registered extensions.</summary>
+        public Expression(string expression, Context context)
         {
             this.evaluator = new TypedEvaluator<IReadOnlyDictionary<string, ExpressiveValue>, TResult>(
-                new Expression(expression, options), Lookup);
+                new Expression(expression, context), Lookup);
         }
 
         private static bool Lookup(IReadOnlyDictionary<string, ExpressiveValue> variables, string name, out ExpressiveValue value)

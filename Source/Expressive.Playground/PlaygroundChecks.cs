@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Expressive.Exceptions;
+using Expressive.Operators;
 
 namespace Expressive.Playground
 {
@@ -24,6 +25,17 @@ namespace Expressive.Playground
             Check(total.Evaluate(order) == 27m, "Discounted model total");
             order = order with { Discounted = false, Quantity = 4 };
             Check(total.Evaluate(order) == 40m, "Updated model total");
+
+            var context = new Context(ExpressiveOptions.None);
+            context.RegisterTypedFunction("Choose", args =>
+            {
+                args.RequireCount(3);
+                return args.Evaluate(args.Evaluate<bool>(0) ? 1 : 2);
+            });
+            context.RegisterTypedOperator("**", OperatorPrecedence.Multiply,
+                args => args.Evaluate<decimal>(0) * args.Evaluate<int>(1));
+            var selected = new Expression<Order, decimal>("Choose([Discounted], [Missing], [Price] ** [Quantity])", context);
+            Check(selected.Evaluate(order) == 40m, "Lazy typed function with a custom operator");
 
             var variables = new Dictionary<string, ExpressiveValue>
             {
