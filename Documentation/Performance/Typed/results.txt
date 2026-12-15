@@ -1,0 +1,24 @@
+baseline
+11.0.1 Arm64 | ns/op, B/op
+literal                              12.5          0
+add                                  84.2         88
+variables                           330.3        264
+function                            190.1        112
+32 terms                           3253.5       2728
+Checks passed
+deferred
+11.0.1 Arm64 | ns/op, B/op
+literal                              12.5          0
+add                                  82.5         24
+variables                           329.7         72
+function                            193.0         48
+32 terms                           3192.9        744
+Checks passed
+typed
+11.0.1 Arm64 | ns/op, B/op
+literal                              18.4          0
+add                                  32.2          0
+variables                           248.8          0
+function                            155.5         24
+32 terms                           2116.1          0
+Checks passed
