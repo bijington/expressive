@@ -19,6 +19,12 @@ namespace Expressive.Expressions
 
         public EvaluationValue EvaluateValue(IDictionary<string, object> variables)
         {
+            if (variables is TypedVariables typed)
+            {
+                if (typed.TryRead(this.variableName, out var scalar)) return scalar.Value;
+                throw new ArgumentException("The variable '" + this.variableName + "' has not been supplied.");
+            }
+
             if (variables is null ||
                 !variables.TryGetValue(this.variableName, out var variableValue))
             {

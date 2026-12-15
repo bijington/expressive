@@ -27,7 +27,7 @@ namespace Expressive.Expressions
 
         public object Evaluate(IDictionary<string, object> variables)
         {
-            return this.function(this.parameters, variables);
+            return this.function(this.parameters, TypedVariables.ForExtension(variables));
         }
 
         #endregion

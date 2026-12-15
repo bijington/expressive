@@ -59,7 +59,7 @@ namespace Expressive.Expressions
             // Binary chains dominate recursive dispatch. Call their shared implementation directly.
             if (node is Binary.TypedBinaryExpression binary) return binary.EvaluateValue(variables);
             if (node is ITypedExpression typed) return typed.EvaluateValue(variables);
-            return FromObject(node?.Evaluate(variables));
+            return FromObject(node?.Evaluate(TypedVariables.ForExtension(variables)));
         }
 
         internal object ToObject()
@@ -85,6 +85,7 @@ namespace Expressive.Expressions
 
             private static Func<EvaluationValue, T> Create()
             {
+                if (typeof(T) == typeof(ExpressiveValue)) return Bind<ExpressiveValue>(v => new ExpressiveValue(v));
                 if (typeof(T) == typeof(int)) return Bind<int>(v => v.kind == Kind.Int32 ? (int)v.data.Integer : (int)v.ToObject());
                 if (typeof(T) == typeof(long)) return Bind<long>(v => v.kind == Kind.Int64 ? v.data.Integer : (long)v.ToObject());
                 if (typeof(T) == typeof(double)) return Bind<double>(v => v.kind == Kind.Double ? v.data.Floating : (double)v.ToObject());
@@ -95,6 +96,29 @@ namespace Expressive.Expressions
 
             private static Func<EvaluationValue, T> Bind<TResult>(Func<EvaluationValue, TResult> reader) =>
                 (Func<EvaluationValue, T>)(object)reader;
+        }
+
+        internal bool SameValue(EvaluationValue other)
+        {
+            if (this.kind != other.kind) return false;
+            switch (this.kind)
+            {
+                case Kind.Other: return object.Equals(this.original, other.original);
+                case Kind.Double: return this.data.Floating.Equals(other.data.Floating);
+                case Kind.Decimal: return this.data.DecimalValue == other.data.DecimalValue;
+                default: return this.data.Integer == other.data.Integer;
+            }
+        }
+
+        internal int ValueHashCode()
+        {
+            switch (this.kind)
+            {
+                case Kind.Other: return this.original?.GetHashCode() ?? 0;
+                case Kind.Double: return this.data.Floating.GetHashCode();
+                case Kind.Decimal: return this.data.DecimalValue.GetHashCode();
+                default: return this.data.Integer.GetHashCode();
+            }
         }
 
         internal bool IsNull => this.kind == Kind.Other && this.original is null;
