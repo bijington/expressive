@@ -42,7 +42,8 @@ namespace Expressive.Tests
 
             object value = expression.Evaluate(new Dictionary<string, object> { { "var1", 9.2 } });
 
-            Assert.That(value, Is.EqualTo(11M));
+            // .NET 11 preserves more digits when converting binary floating-point values to decimal.
+            Assert.That(value, Is.EqualTo(1.8m + Convert.ToDecimal(9.2d)));
         }
 
         [Test]
@@ -614,7 +615,7 @@ namespace Expressive.Tests
             Assert.AreEqual(4M, (decimal)expression.Evaluate(arguments));
 
             expression = new Expression("Decimal([myDouble])");
-            Assert.AreEqual(4.4M, (decimal)expression.Evaluate(arguments));
+            Assert.AreEqual(Convert.ToDecimal(4.4d), (decimal)expression.Evaluate(arguments));
         }
 
         [Test]

@@ -1,6 +1,6 @@
 # Expressive
 
-Expressive is a cross-platform expression parsing and evaluation framework. The package includes assemblies for .NET Standard 2.0 and .NET 8. The .NET 8 assembly is analysed for trimming and Native AOT compatibility.
+Expressive is a cross-platform expression parsing and evaluation framework. The package includes assemblies for .NET Standard 2.0 and .NET 10. The .NET 10 assembly is analysed for trimming and Native AOT compatibility.
 
 For Native AOT, use typed dictionaries or implement `IExpressiveModel` to resolve variables without reflection. Publish and test your application with its custom functions and operators to check the compatibility of those extensions.
 

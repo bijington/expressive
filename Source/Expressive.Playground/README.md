@@ -24,7 +24,7 @@ dotnet publish Source/Expressive.Playground -c Release -r osx-arm64 \
 
 The managed build lets the linker remove unreachable code. The Native AOT build roots Expressive so analysis includes APIs outside the checks. Both builds treat linker and compiler warnings as errors. CI publishes and runs both on Linux x64.
 
-The library targets .NET Standard 2.0 and .NET 8. The .NET 8 build enables `IsAotCompatible` and treats trimming, single-file and Native AOT diagnostics as errors. Build both targets with `dotnet build Source/Expressive -c Release`.
+The library targets .NET Standard 2.0 and .NET 10. The .NET 10 build enables `IsAotCompatible` and treats trimming, single-file and Native AOT diagnostics as errors. Build both targets with `dotnet build Source/Expressive -c Release`.
 
 A failed check returns a nonzero exit code. Pass a quoted expression instead of `--verify` for a single evaluation, or omit arguments for an interactive prompt.
 

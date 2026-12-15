@@ -21,6 +21,10 @@ jobs:
         id: get_version
         uses: battila7/get-version-action@v2
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
       - name: Restore dependencies
         run: dotnet restore .\Source\Expressive\Expressive.csproj
 
