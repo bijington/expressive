@@ -1,5 +1,5 @@
-using Expressive.Typed;
 #if NETCOREAPP
+using Expressive.Typed;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -9,6 +9,30 @@ namespace Expressive.Tests
     [TestFixture]
     public class BuiltInAllocationTests
     {
+        [Test]
+        public void CachedResultProbesDoNotAllocateOnMatchOrMismatch()
+        {
+            var expression = new Expression<ExpressiveValue>("21 * 2");
+            var initial = expression.Evaluate();
+            Assert.IsFalse(initial.TryGet(out long _));
+            Assert.IsTrue(initial.TryGet(out int _));
+
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            int total = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                var result = expression.Evaluate();
+                if (!result.TryGet(out long _) && result.TryGet(out int value))
+                {
+                    total += value;
+                }
+            }
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+
+            Assert.AreEqual(42000, total);
+            Assert.AreEqual(0L, bytes);
+        }
+
         [Test]
         public void NestedStatisticsKeepIndependentState()
         {
