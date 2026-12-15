@@ -12,6 +12,7 @@ namespace Expressive.Expressions
 
         internal FunctionExpression(string name, Func<IExpression[], IDictionary<string, object>, object> function, IExpression[] parameters, Functions.TypedFunction typed = null, Context context = null)
         {
+            if (name is null) throw new ArgumentNullException(nameof(name));
             this.typed = typed;
             this.context = context;
             this.function = function;

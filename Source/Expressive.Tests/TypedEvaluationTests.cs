@@ -1,15 +1,15 @@
 using Expressive.Exceptions;
 using Expressive.Helpers;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 
 namespace Expressive.Tests
 {
-    [TestClass]
+    [TestFixture]
     public class TypedEvaluationTests
     {
-        [TestMethod]
+        [Test]
         public void CachedOperatorsFollowRuntimeTypes()
         {
             var variables = new Dictionary<string, object>();
@@ -19,7 +19,7 @@ namespace Expressive.Tests
                 { "+", Numbers.Add }, { "-", Numbers.Subtract }, { "*", Numbers.Multiply },
                 { "%", Numbers.Modulus },
                 { "/", (a, b) => a is decimal || b is decimal || a is double || b is double
-                    ? Numbers.Divide(a, b) : Numbers.Divide(Convert.ToDouble(a), b) }
+                    ? Numbers.Divide(a, b) : Numbers.Divide(Convert.ToDouble(a, System.Globalization.CultureInfo.InvariantCulture), b) }
             };
             foreach (var op in operations)
             {
@@ -41,7 +41,7 @@ namespace Expressive.Tests
             }
         }
 
-        [TestMethod]
+        [Test]
         public void LogicalAndConditionalBranchesStayLazy()
         {
             Assert.IsTrue(new Expression("true || [missing]").Evaluate<bool>());
@@ -50,7 +50,7 @@ namespace Expressive.Tests
             Assert.IsTrue(new Expression("!(3 < 2) && 5/2 == 2.5").Evaluate<bool>());
         }
 
-        [TestMethod]
+        [Test]
         public void MixedOperandsEvaluateOnceAndCustomFunctionsWin()
         {
             int calls = 0;
@@ -64,7 +64,7 @@ namespace Expressive.Tests
             Assert.AreEqual(1, calls);
         }
 
-        [TestMethod]
+        [Test]
         public void GenericResultsPreserveCastAndNullSemantics()
         {
             Assert.AreEqual(3, new Expression("1+2").Evaluate<int?>());
@@ -73,15 +73,15 @@ namespace Expressive.Tests
             try
             {
                 new Expression("5/2").Evaluate<int>();
-                Assert.Fail("An integer cast must not truncate a double.");
+                Assert.Fail();
             }
             catch (ExpressiveException ex)
             {
-                Assert.IsInstanceOfType(ex.InnerException, typeof(InvalidCastException));
+                Assert.IsInstanceOf<InvalidCastException>(ex.InnerException);
             }
         }
 
-        [TestMethod]
+        [Test]
         public void NonFiniteValuesAndOverflowFollowNumericHelpers()
         {
             var variables = new Dictionary<string, object> { { "x", double.NaN } };
@@ -91,7 +91,7 @@ namespace Expressive.Tests
             Assert.AreEqual(double.PositiveInfinity, new Expression("1/0").Evaluate<double>());
         }
 
-        [TestMethod]
+        [Test]
         public void ArraysAndStringsUseExistingRules()
         {
             var variables = new Dictionary<string, object> { { "x", new[] { 1, 2 } } };
@@ -106,7 +106,7 @@ namespace Expressive.Tests
         }
 
 #if NETCOREAPP
-        [TestMethod]
+        [Test]
         public void CachedScalarOperatorsDoNotAllocate()
         {
             var variables = new Dictionary<string, object>
