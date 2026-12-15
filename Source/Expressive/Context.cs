@@ -1,8 +1,4 @@
 ﻿
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Functions;
@@ -21,6 +17,10 @@ using Expressive.Operators.Grouping;
 using Expressive.Operators.Logical;
 using Expressive.Operators.Multiplicative;
 using Expressive.Operators.Relational;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace Expressive
 {
@@ -37,7 +37,10 @@ namespace Expressive
         // TODO: Perhaps this knowledge is better held under specific expression compilers? Or is that a level too far?
         private sealed class FunctionMetadata : IFunctionMetadata
         {
-            public string Name { get; }
+            public string Name
+            {
+                get;
+            }
 
             internal FunctionMetadata(string name) => this.Name = name;
         }
@@ -63,13 +66,25 @@ namespace Expressive
 
         #region Properties
 
-        internal ExpressiveOptions Options { get; }
+        internal ExpressiveOptions Options
+        {
+            get;
+        }
 
-        internal CultureInfo CurrentCulture { get; }
+        internal CultureInfo CurrentCulture
+        {
+            get;
+        }
 
-        internal CultureInfo DecimalCurrentCulture { get; }
+        internal CultureInfo DecimalCurrentCulture
+        {
+            get;
+        }
 
-        internal char DecimalSeparator { get; }
+        internal char DecimalSeparator
+        {
+            get;
+        }
 
         /// <summary>
         /// Gets the currently registered functions described by <see cref="IFunctionMetadata"/>.
@@ -87,7 +102,7 @@ namespace Expressive
         internal string[] OperatorNames =>
             this.operatorNames ?? (this.operatorNames = this.registeredOperators.Keys.OrderByDescending(k => k.Length).ToArray());
 
-        private bool IsCaseInsensitiveEqualityEnabled => 
+        private bool IsCaseInsensitiveEqualityEnabled =>
 #pragma warning disable 618 // As it is our own warning this is safe enough until we actually get rid
             (Options & (ExpressiveOptions.IgnoreCase | ExpressiveOptions.IgnoreCaseForEquality)) != 0;
 #pragma warning restore 618
@@ -257,16 +272,32 @@ namespace Expressive
         /// <summary>Registers a typed function. Set force to replace an existing registration.</summary>
         public void RegisterTypedFunction(string name, ExpressionCallback evaluate, bool force = false)
         {
-            if (name is null) throw new ArgumentNullException(nameof(name));
-            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A function name is required.", nameof(name));
-            if (evaluate is null) throw new ArgumentNullException(nameof(evaluate));
+            if (name is null)
+            {
+                throw new ArgumentNullException(nameof(name));
+            }
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("A function name is required.", nameof(name));
+            }
+
+            if (evaluate is null)
+            {
+                throw new ArgumentNullException(nameof(evaluate));
+            }
+
             this.RegisterFunction(new CallbackFunction(name, evaluate), force);
         }
 
         /// <summary>Registers a reusable typed function.</summary>
         public void RegisterTypedFunction(ITypedFunction function, bool force = false)
         {
-            if (function is null) throw new ArgumentNullException(nameof(function));
+            if (function is null)
+            {
+                throw new ArgumentNullException(nameof(function));
+            }
+
             this.RegisterTypedFunction(function.Name, function.Evaluate, force);
         }
 
@@ -274,19 +305,42 @@ namespace Expressive
         public void RegisterTypedOperator(string tag, OperatorPrecedence precedence, ExpressionCallback evaluate,
             int operandCount = 2, bool force = false)
         {
-            if (tag is null) throw new ArgumentNullException(nameof(tag));
-            if (string.IsNullOrWhiteSpace(tag)) throw new ArgumentException("An operator tag is required.", nameof(tag));
+            if (tag is null)
+            {
+                throw new ArgumentNullException(nameof(tag));
+            }
+
+            if (string.IsNullOrWhiteSpace(tag))
+            {
+                throw new ArgumentException("An operator tag is required.", nameof(tag));
+            }
+
             if (precedence <= OperatorPrecedence.Minimum || precedence >= OperatorPrecedence.ParenthesisOpen)
+            {
                 throw new ArgumentOutOfRangeException(nameof(precedence));
-            if (evaluate is null) throw new ArgumentNullException(nameof(evaluate));
-            if (operandCount != 1 && operandCount != 2) throw new ArgumentOutOfRangeException(nameof(operandCount));
+            }
+
+            if (evaluate is null)
+            {
+                throw new ArgumentNullException(nameof(evaluate));
+            }
+
+            if (operandCount != 1 && operandCount != 2)
+            {
+                throw new ArgumentOutOfRangeException(nameof(operandCount));
+            }
+
             this.RegisterOperator(new CallbackOperator(tag, precedence, evaluate, operandCount), force);
         }
 
         /// <summary>Registers a reusable typed operator.</summary>
         public void RegisterTypedOperator(ITypedOperator op, bool force = false)
         {
-            if (op is null) throw new ArgumentNullException(nameof(op));
+            if (op is null)
+            {
+                throw new ArgumentNullException(nameof(op));
+            }
+
             this.RegisterTypedOperator(op.Tag, op.Precedence, op.Evaluate, op.OperandCount, force);
         }
 
@@ -358,7 +412,7 @@ namespace Expressive
         }
 
         /// <summary>
-        /// Removes the function from the available set of functions when evaluating. 
+        /// Removes the function from the available set of functions when evaluating.
         /// </summary>
         /// <param name="functionName">The name of the function to remove.</param>
         public void UnregisterFunction(string functionName)
@@ -370,7 +424,7 @@ namespace Expressive
         }
 
         /// <summary>
-        /// Removes the operator from the available set of operators when evaluating. 
+        /// Removes the operator from the available set of operators when evaluating.
         /// </summary>
         /// <param name="tag">The tag of the operator to remove.</param>
         public void UnregisterOperator(string tag)

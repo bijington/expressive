@@ -17,10 +17,22 @@ For further detail of usage please see the ([Usage wiki page](https://github.com
 
 A full playground can be found at: https://bijington.github.io/expressive-playground/ (Currently under development so be gentle :))
 
+## C# formatting
+
+Use braces for control flow, even for a single statement. Place opening braces on a new line and indent with four spaces. The [repository EditorConfig](.editorconfig) also defines spacing, import order and line endings.
+
+Run these commands from the repository root with the .NET 11 SDK to apply the same rules as CI.
+
+```sh
+dotnet format style eng/Formatting.csproj --diagnostics IDE0011
+dotnet format whitespace eng/Formatting.csproj --no-restore
+```
+
+Append `--verify-no-changes` to each command to check without editing files. The formatting project covers C# in `Source` and `Documentation`, including all Playground platforms, without requiring MAUI workloads.
+
 ## Releases
 
 Expressive is available via:
 
 * [GitHub releases](https://github.com/bijington/expressive/releases/latest)
 * [NuGet package](https://www.nuget.org/packages/ExpressiveParser/)
-

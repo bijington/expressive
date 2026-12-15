@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
+using System.Collections.Generic;
 
 namespace Expressive.Operators.Grouping
 {

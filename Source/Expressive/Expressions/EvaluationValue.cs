@@ -22,7 +22,10 @@ namespace Expressive.Expressions
             [FieldOffset(0)] internal decimal DecimalValue;
         }
 
-        private enum Kind { Other, Date, Boolean, Int32, Int64, Double, Decimal }
+        private enum Kind
+        {
+            Other, Date, Boolean, Int32, Int64, Double, Decimal
+        }
 
         private readonly Kind kind;
         private readonly Payload data;
@@ -47,36 +50,62 @@ namespace Expressive.Expressions
             // Retain the original box for object callers, including variables and constants.
             switch (value)
             {
-                case DateTime date: return new EvaluationValue(Kind.Date, new Payload { Date = date }, value);
-                case int i: return new EvaluationValue(Kind.Int32, new Payload { Integer = i }, value);
-                case long l: return new EvaluationValue(Kind.Int64, new Payload { Integer = l }, value);
-                case double d: return new EvaluationValue(Kind.Double, new Payload { Floating = d }, value);
-                case decimal m: return new EvaluationValue(Kind.Decimal, new Payload { DecimalValue = m }, value);
-                case bool b: return new EvaluationValue(Kind.Boolean, new Payload { Integer = b ? 1 : 0 }, value);
-                default: return new EvaluationValue(Kind.Other, default, value);
+                case DateTime date:
+                    return new EvaluationValue(Kind.Date, new Payload { Date = date }, value);
+                case int i:
+                    return new EvaluationValue(Kind.Int32, new Payload { Integer = i }, value);
+                case long l:
+                    return new EvaluationValue(Kind.Int64, new Payload { Integer = l }, value);
+                case double d:
+                    return new EvaluationValue(Kind.Double, new Payload { Floating = d }, value);
+                case decimal m:
+                    return new EvaluationValue(Kind.Decimal, new Payload { DecimalValue = m }, value);
+                case bool b:
+                    return new EvaluationValue(Kind.Boolean, new Payload { Integer = b ? 1 : 0 }, value);
+                default:
+                    return new EvaluationValue(Kind.Other, default, value);
             }
         }
 
         internal static EvaluationValue Evaluate(IExpression node, IDictionary<string, object> variables)
         {
             // Binary chains dominate recursive dispatch. Call their shared implementation directly.
-            if (node is Binary.TypedBinaryExpression binary) return binary.EvaluateValue(variables);
-            if (node is ITypedExpression typed) return typed.EvaluateValue(variables);
+            if (node is Binary.TypedBinaryExpression binary)
+            {
+                return binary.EvaluateValue(variables);
+            }
+
+            if (node is ITypedExpression typed)
+            {
+                return typed.EvaluateValue(variables);
+            }
+
             return FromObject(node?.Evaluate(TypedVariables.ForExtension(variables)));
         }
 
         internal object ToObject()
         {
-            if (this.original != null) return this.original;
+            if (this.original != null)
+            {
+                return this.original;
+            }
+
             switch (this.kind)
             {
-                case Kind.Date: return this.data.Date;
-                case Kind.Int32: return (int)this.data.Integer;
-                case Kind.Int64: return this.data.Integer;
-                case Kind.Double: return this.data.Floating;
-                case Kind.Decimal: return this.data.DecimalValue;
-                case Kind.Boolean: return this.data.Integer != 0;
-                default: return null;
+                case Kind.Date:
+                    return this.data.Date;
+                case Kind.Int32:
+                    return (int)this.data.Integer;
+                case Kind.Int64:
+                    return this.data.Integer;
+                case Kind.Double:
+                    return this.data.Floating;
+                case Kind.Decimal:
+                    return this.data.DecimalValue;
+                case Kind.Boolean:
+                    return this.data.Integer != 0;
+                default:
+                    return null;
             }
         }
 
@@ -89,13 +118,41 @@ namespace Expressive.Expressions
 
             private static Func<EvaluationValue, T> Create()
             {
-                if (typeof(T) == typeof(ExpressiveValue)) return Bind<ExpressiveValue>(v => new ExpressiveValue(v));
-                if (typeof(T) == typeof(DateTime)) return Bind<DateTime>(v => v.kind == Kind.Date ? v.data.Date : (DateTime)v.ToObject());
-                if (typeof(T) == typeof(int)) return Bind<int>(v => v.kind == Kind.Int32 ? (int)v.data.Integer : (int)v.ToObject());
-                if (typeof(T) == typeof(long)) return Bind<long>(v => v.kind == Kind.Int64 ? v.data.Integer : (long)v.ToObject());
-                if (typeof(T) == typeof(double)) return Bind<double>(v => v.kind == Kind.Double ? v.data.Floating : (double)v.ToObject());
-                if (typeof(T) == typeof(decimal)) return Bind<decimal>(v => v.kind == Kind.Decimal ? v.data.DecimalValue : (decimal)v.ToObject());
-                if (typeof(T) == typeof(bool)) return Bind<bool>(v => v.kind == Kind.Boolean ? v.data.Integer != 0 : (bool)v.ToObject());
+                if (typeof(T) == typeof(ExpressiveValue))
+                {
+                    return Bind<ExpressiveValue>(v => new ExpressiveValue(v));
+                }
+
+                if (typeof(T) == typeof(DateTime))
+                {
+                    return Bind<DateTime>(v => v.kind == Kind.Date ? v.data.Date : (DateTime)v.ToObject());
+                }
+
+                if (typeof(T) == typeof(int))
+                {
+                    return Bind<int>(v => v.kind == Kind.Int32 ? (int)v.data.Integer : (int)v.ToObject());
+                }
+
+                if (typeof(T) == typeof(long))
+                {
+                    return Bind<long>(v => v.kind == Kind.Int64 ? v.data.Integer : (long)v.ToObject());
+                }
+
+                if (typeof(T) == typeof(double))
+                {
+                    return Bind<double>(v => v.kind == Kind.Double ? v.data.Floating : (double)v.ToObject());
+                }
+
+                if (typeof(T) == typeof(decimal))
+                {
+                    return Bind<decimal>(v => v.kind == Kind.Decimal ? v.data.DecimalValue : (decimal)v.ToObject());
+                }
+
+                if (typeof(T) == typeof(bool))
+                {
+                    return Bind<bool>(v => v.kind == Kind.Boolean ? v.data.Integer != 0 : (bool)v.ToObject());
+                }
+
                 return v => (T)v.ToObject();
             }
 
@@ -105,14 +162,23 @@ namespace Expressive.Expressions
 
         internal bool SameValue(EvaluationValue other)
         {
-            if (this.kind != other.kind) return false;
+            if (this.kind != other.kind)
+            {
+                return false;
+            }
+
             switch (this.kind)
             {
-                case Kind.Date: return this.data.Date == other.data.Date;
-                case Kind.Other: return object.Equals(this.original, other.original);
-                case Kind.Double: return this.data.Floating.Equals(other.data.Floating);
-                case Kind.Decimal: return this.data.DecimalValue == other.data.DecimalValue;
-                default: return this.data.Integer == other.data.Integer;
+                case Kind.Date:
+                    return this.data.Date == other.data.Date;
+                case Kind.Other:
+                    return object.Equals(this.original, other.original);
+                case Kind.Double:
+                    return this.data.Floating.Equals(other.data.Floating);
+                case Kind.Decimal:
+                    return this.data.DecimalValue == other.data.DecimalValue;
+                default:
+                    return this.data.Integer == other.data.Integer;
             }
         }
 
@@ -120,11 +186,16 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Date: return this.data.Date.GetHashCode();
-                case Kind.Other: return this.original?.GetHashCode() ?? 0;
-                case Kind.Double: return this.data.Floating.GetHashCode();
-                case Kind.Decimal: return this.data.DecimalValue.GetHashCode();
-                default: return this.data.Integer.GetHashCode();
+                case Kind.Date:
+                    return this.data.Date.GetHashCode();
+                case Kind.Other:
+                    return this.original?.GetHashCode() ?? 0;
+                case Kind.Double:
+                    return this.data.Floating.GetHashCode();
+                case Kind.Decimal:
+                    return this.data.DecimalValue.GetHashCode();
+                default:
+                    return this.data.Integer.GetHashCode();
             }
         }
 
@@ -143,7 +214,10 @@ namespace Expressive.Expressions
         internal bool MatchesExact(EvaluationValue other)
         {
             if (this.kind != Kind.Other && this.kind == other.kind)
+            {
                 return this.SameValue(other);
+            }
+
             return ((IComparable)this.ToObject()).CompareTo(other.ToObject()) == 0;
         }
 
@@ -157,17 +231,26 @@ namespace Expressive.Expressions
             // Preserve composite formatting rules for braces and custom formatters.
             if (format != null && (format.Contains("{") || format.Contains("}") ||
                 provider?.GetFormat(typeof(ICustomFormatter)) != null))
+            {
                 return string.Format(provider, $"{{0:{format}}}", this.ToObject());
+            }
 
             switch (this.kind)
             {
-                case Kind.Date: return this.data.Date.ToString(format, provider);
-                case Kind.Int32: return ((int)this.data.Integer).ToString(format, provider);
-                case Kind.Int64: return this.data.Integer.ToString(format, provider);
-                case Kind.Double: return this.data.Floating.ToString(format, provider);
-                case Kind.Decimal: return this.data.DecimalValue.ToString(format, provider);
-                case Kind.Boolean: return (this.data.Integer != 0).ToString();
-                default: return format == null ? this.original?.ToString() :
+                case Kind.Date:
+                    return this.data.Date.ToString(format, provider);
+                case Kind.Int32:
+                    return ((int)this.data.Integer).ToString(format, provider);
+                case Kind.Int64:
+                    return this.data.Integer.ToString(format, provider);
+                case Kind.Double:
+                    return this.data.Floating.ToString(format, provider);
+                case Kind.Decimal:
+                    return this.data.DecimalValue.ToString(format, provider);
+                case Kind.Boolean:
+                    return (this.data.Integer != 0).ToString();
+                default:
+                    return format == null ? this.original?.ToString() :
                     string.Format(provider, $"{{0:{format}}}", this.original);
             }
         }
@@ -176,11 +259,16 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Date: throw new InvalidCastException();
-                case Kind.Other: return Convert.ToBoolean(this.original);
-                case Kind.Decimal: return this.data.DecimalValue != 0;
-                case Kind.Double: return this.data.Floating != 0;
-                default: return this.data.Integer != 0;
+                case Kind.Date:
+                    throw new InvalidCastException();
+                case Kind.Other:
+                    return Convert.ToBoolean(this.original);
+                case Kind.Decimal:
+                    return this.data.DecimalValue != 0;
+                case Kind.Double:
+                    return this.data.Floating != 0;
+                default:
+                    return this.data.Integer != 0;
             }
         }
 
@@ -188,21 +276,31 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Int32: return From(Math.Abs((int)this.data.Integer));
-                case Kind.Int64: return From(Math.Abs(this.data.Integer));
-                case Kind.Double: return From(Math.Abs(this.data.Floating));
-                case Kind.Decimal: return From(Math.Abs(this.data.DecimalValue));
+                case Kind.Int32:
+                    return From(Math.Abs((int)this.data.Integer));
+                case Kind.Int64:
+                    return From(Math.Abs(this.data.Integer));
+                case Kind.Double:
+                    return From(Math.Abs(this.data.Floating));
+                case Kind.Decimal:
+                    return From(Math.Abs(this.data.DecimalValue));
                 default:
                     switch (TypeHelper.GetTypeCode(this.original))
                     {
                         case TypeCode.Int16:
-                        case TypeCode.UInt16: return FromObject(Math.Abs(Convert.ToInt16(this.original)));
+                        case TypeCode.UInt16:
+                            return FromObject(Math.Abs(Convert.ToInt16(this.original)));
                         case TypeCode.Int32:
-                        case TypeCode.UInt32: return From(Math.Abs(Convert.ToInt32(this.original)));
-                        case TypeCode.Int64: return From(Math.Abs(Convert.ToInt64(this.original)));
-                        case TypeCode.SByte: return FromObject(Math.Abs(Convert.ToSByte(this.original)));
-                        case TypeCode.Single: return FromObject(Math.Abs(Convert.ToSingle(this.original)));
-                        default: return default;
+                        case TypeCode.UInt32:
+                            return From(Math.Abs(Convert.ToInt32(this.original)));
+                        case TypeCode.Int64:
+                            return From(Math.Abs(Convert.ToInt64(this.original)));
+                        case TypeCode.SByte:
+                            return FromObject(Math.Abs(Convert.ToSByte(this.original)));
+                        case TypeCode.Single:
+                            return FromObject(Math.Abs(Convert.ToSingle(this.original)));
+                        default:
+                            return default;
                     }
             }
         }
@@ -211,11 +309,16 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Date: throw new InvalidCastException();
-                case Kind.Other: return Convert.ToUInt16(this.original);
-                case Kind.Double: return Convert.ToUInt16(this.data.Floating);
-                case Kind.Decimal: return Convert.ToUInt16(this.data.DecimalValue);
-                default: return Convert.ToUInt16(this.data.Integer);
+                case Kind.Date:
+                    throw new InvalidCastException();
+                case Kind.Other:
+                    return Convert.ToUInt16(this.original);
+                case Kind.Double:
+                    return Convert.ToUInt16(this.data.Floating);
+                case Kind.Decimal:
+                    return Convert.ToUInt16(this.data.DecimalValue);
+                default:
+                    return Convert.ToUInt16(this.data.Integer);
             }
         }
 
@@ -223,11 +326,16 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Date: throw new InvalidCastException();
-                case Kind.Other: return Convert.ToInt32(this.original, provider);
-                case Kind.Double: return Convert.ToInt32(this.data.Floating);
-                case Kind.Decimal: return Convert.ToInt32(this.data.DecimalValue);
-                default: return Convert.ToInt32(this.data.Integer);
+                case Kind.Date:
+                    throw new InvalidCastException();
+                case Kind.Other:
+                    return Convert.ToInt32(this.original, provider);
+                case Kind.Double:
+                    return Convert.ToInt32(this.data.Floating);
+                case Kind.Decimal:
+                    return Convert.ToInt32(this.data.DecimalValue);
+                default:
+                    return Convert.ToInt32(this.data.Integer);
             }
         }
 
@@ -235,11 +343,16 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Date: throw new InvalidCastException();
-                case Kind.Other: return Convert.ToInt64(this.original, provider);
-                case Kind.Double: return Convert.ToInt64(this.data.Floating);
-                case Kind.Decimal: return Convert.ToInt64(this.data.DecimalValue);
-                default: return Convert.ToInt64(this.data.Integer);
+                case Kind.Date:
+                    throw new InvalidCastException();
+                case Kind.Other:
+                    return Convert.ToInt64(this.original, provider);
+                case Kind.Double:
+                    return Convert.ToInt64(this.data.Floating);
+                case Kind.Decimal:
+                    return Convert.ToInt64(this.data.DecimalValue);
+                default:
+                    return Convert.ToInt64(this.data.Integer);
             }
         }
 
@@ -247,11 +360,16 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
-                case Kind.Date: throw new InvalidCastException();
-                case Kind.Other: return Convert.ToDouble(this.original, provider);
-                case Kind.Double: return this.data.Floating;
-                case Kind.Decimal: return Convert.ToDouble(this.data.DecimalValue);
-                default: return this.data.Integer;
+                case Kind.Date:
+                    throw new InvalidCastException();
+                case Kind.Other:
+                    return Convert.ToDouble(this.original, provider);
+                case Kind.Double:
+                    return this.data.Floating;
+                case Kind.Decimal:
+                    return Convert.ToDouble(this.data.DecimalValue);
+                default:
+                    return this.data.Integer;
             }
         }
 
@@ -263,11 +381,20 @@ namespace Expressive.Expressions
 
         internal int Compare(EvaluationValue right, Context context)
         {
-            if (this.IsNull) return right.IsNull ? 0 : -1;
-            if (right.IsNull) return 1;
+            if (this.IsNull)
+            {
+                return right.IsNull ? 0 : -1;
+            }
+
+            if (right.IsNull)
+            {
+                return 1;
+            }
 
             if (this.kind == Kind.Date && right.kind == Kind.Date)
+            {
                 return this.data.Date.CompareTo(right.data.Date);
+            }
 
             // Boolean converts to zero or one when compared with a number.
             if (this.kind >= Kind.Boolean && right.kind >= Kind.Boolean)
@@ -285,14 +412,21 @@ namespace Expressive.Expressions
                     }
                 }
                 else if (this.kind == Kind.Double || right.kind == Kind.Double)
+                {
                     return this.AsDouble().CompareTo(right.AsDouble());
+                }
                 else
+                {
                     return this.data.Integer.CompareTo(right.data.Integer);
+                }
             }
             return Comparison.CompareUsingMostPreciseType(this.ToObject(), right.ToObject(), context);
         }
 
-        internal enum Operation { Add, Subtract, Multiply, Divide, Modulus }
+        internal enum Operation
+        {
+            Add, Subtract, Multiply, Divide, Modulus
+        }
 
         // Called only for two supported numeric values. Integral division promotes to double.
         internal EvaluationValue Calculate(Operation operation, EvaluationValue right)
@@ -302,16 +436,28 @@ namespace Expressive.Expressions
                 int x = (int)this.data.Integer, y = (int)right.data.Integer;
                 switch (operation)
                 {
-                    case Operation.Add: return From(x + y);
-                    case Operation.Subtract: return From(x - y);
-                    case Operation.Multiply: return From(x * y);
-                    case Operation.Divide: return From((double)x / y);
-                    default: return From(x % y);
+                    case Operation.Add:
+                        return From(x + y);
+                    case Operation.Subtract:
+                        return From(x - y);
+                    case Operation.Multiply:
+                        return From(x * y);
+                    case Operation.Divide:
+                        return From((double)x / y);
+                    default:
+                        return From(x % y);
                 }
             }
 
-            if (this.kind == Kind.Double && double.IsNaN(this.data.Floating)) return this;
-            if (right.kind == Kind.Double && double.IsNaN(right.data.Floating)) return right;
+            if (this.kind == Kind.Double && double.IsNaN(this.data.Floating))
+            {
+                return this;
+            }
+
+            if (right.kind == Kind.Double && double.IsNaN(right.data.Floating))
+            {
+                return right;
+            }
 
             if (this.kind == Kind.Decimal || right.kind == Kind.Decimal)
             {
@@ -319,11 +465,16 @@ namespace Expressive.Expressions
                 var b = right.AsDecimal();
                 switch (operation)
                 {
-                    case Operation.Add: return From(a + b);
-                    case Operation.Subtract: return From(a - b);
-                    case Operation.Multiply: return From(a * b);
-                    case Operation.Divide: return From(a / b);
-                    default: return From(a % b);
+                    case Operation.Add:
+                        return From(a + b);
+                    case Operation.Subtract:
+                        return From(a - b);
+                    case Operation.Multiply:
+                        return From(a * b);
+                    case Operation.Divide:
+                        return From(a / b);
+                    default:
+                        return From(a % b);
                 }
             }
             if (this.kind == Kind.Double || right.kind == Kind.Double || operation == Operation.Divide)
@@ -332,20 +483,29 @@ namespace Expressive.Expressions
                 var b = right.AsDouble();
                 switch (operation)
                 {
-                    case Operation.Add: return From(a + b);
-                    case Operation.Subtract: return From(a - b);
-                    case Operation.Multiply: return From(a * b);
-                    case Operation.Divide: return From(a / b);
-                    default: return From(a % b);
+                    case Operation.Add:
+                        return From(a + b);
+                    case Operation.Subtract:
+                        return From(a - b);
+                    case Operation.Multiply:
+                        return From(a * b);
+                    case Operation.Divide:
+                        return From(a / b);
+                    default:
+                        return From(a % b);
                 }
             }
             long lhs = this.data.Integer, rhs = right.data.Integer;
             switch (operation)
             {
-                case Operation.Add: return From(lhs + rhs);
-                case Operation.Subtract: return From(lhs - rhs);
-                case Operation.Multiply: return From(lhs * rhs);
-                default: return From(lhs % rhs);
+                case Operation.Add:
+                    return From(lhs + rhs);
+                case Operation.Subtract:
+                    return From(lhs - rhs);
+                case Operation.Multiply:
+                    return From(lhs * rhs);
+                default:
+                    return From(lhs % rhs);
             }
         }
     }

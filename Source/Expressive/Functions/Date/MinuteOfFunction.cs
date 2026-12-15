@@ -15,7 +15,10 @@ namespace Expressive.Functions.Date
 
             var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
 
-            if (dateObject.IsNull) { return default; }
+            if (dateObject.IsNull)
+            {
+                return default;
+            }
 
             var date = dateObject.AsDateTime(context.CurrentCulture);
 

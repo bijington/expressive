@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-using Expressive.Tokenisation;
-using NUnit.Framework;
+﻿using Expressive.Tokenisation;
 using Moq;
+using NUnit.Framework;
+using System;
+using System.Linq;
 
 namespace Expressive.Tests.Tokenisation
 {
@@ -54,7 +54,7 @@ namespace Expressive.Tests.Tokenisation
         {
             var context = new Context(ExpressiveOptions.None);
 
-            var tokeniser = new Tokeniser(context, new []
+            var tokeniser = new Tokeniser(context, new[]
             {
                 CreateTokenExtractor("hello", context),
                 CreateTokenExtractor("world", context)

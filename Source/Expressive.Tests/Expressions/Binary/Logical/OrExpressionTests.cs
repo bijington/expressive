@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
 using Expressive.Expressions.Binary.Logical;
-using NUnit.Framework;
 using Moq;
+using NUnit.Framework;
+using System.Collections.Generic;
 
 namespace Expressive.Tests.Expressions.Binary.Logical
 {

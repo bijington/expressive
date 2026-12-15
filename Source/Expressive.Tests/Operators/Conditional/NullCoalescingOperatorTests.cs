@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Expressions.Binary.Conditional;
+﻿using Expressive.Expressions.Binary.Conditional;
 using Expressive.Operators;
 using Expressive.Operators.Conditional;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Operators.Conditional
 {

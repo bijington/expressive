@@ -14,7 +14,10 @@ namespace Expressive.Functions.String
             this.ValidateParameterCount(parameters, 3, 3);
 
             var value = EvaluationValue.Evaluate(parameters[0], variables);
-            if (value.IsNull) return default;
+            if (value.IsNull)
+            {
+                return default;
+            }
 
             var text = value.Format();
             var start = EvaluationValue.Evaluate(parameters[1], variables).Get<int>();

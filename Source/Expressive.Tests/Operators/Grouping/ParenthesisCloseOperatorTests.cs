@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
 using Expressive.Operators;
 using Expressive.Operators.Grouping;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Operators.Grouping
 {

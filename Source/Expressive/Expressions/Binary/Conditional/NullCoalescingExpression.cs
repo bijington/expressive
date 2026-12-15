@@ -16,7 +16,9 @@ namespace Expressive.Expressions.Binary.Conditional
         {
             var value = EvaluationValue.Evaluate(right, variables);
             if (!left.IsCollection && !value.IsCollection)
+            {
                 return left.IsNull ? value : left;
+            }
 
             return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) => l ?? r));
         }

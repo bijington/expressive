@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
 using Expressive.Expressions.Unary.Logical;
+using System.Collections.Generic;
 
 namespace Expressive.Operators.Logical
 {

@@ -1,6 +1,6 @@
-﻿using System;
-using Expressive.Expressions.Unary.Additive;
+﻿using Expressive.Expressions.Unary.Additive;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Expressions.Unary.Additive
 {

@@ -4,9 +4,18 @@ namespace Expressive.Tests
 {
     public class DictionaryEnumerationTestData
     {
-        public ExpressiveOptions Options { get; }
-        public IEqualityComparer<string> Comparer { get; }
-        public bool ExpectedEnumeration { get; }
+        public ExpressiveOptions Options
+        {
+            get;
+        }
+        public IEqualityComparer<string> Comparer
+        {
+            get;
+        }
+        public bool ExpectedEnumeration
+        {
+            get;
+        }
 
         public DictionaryEnumerationTestData(ExpressiveOptions options, IEqualityComparer<string> comparer, bool expectedEnumeration)
         {

@@ -120,7 +120,11 @@ namespace Expressive.Tests
             Expression<Input, int> expression = null;
             context.RegisterTypedFunction("Reenter", args =>
             {
-                if (args.Evaluate<int>(0) == 0) return 0;
+                if (args.Evaluate<int>(0) == 0)
+                {
+                    return 0;
+                }
+
                 var nested = expression.Evaluate(new Input(0));
                 return nested + args.Evaluate<int>(0);
             });
@@ -188,7 +192,11 @@ namespace Expressive.Tests
             int sum = 0;
             for (int i = 0; i < 1100; i++)
             {
-                if (i == 100) start = GC.GetAllocatedBytesForCurrentThread();
+                if (i == 100)
+                {
+                    start = GC.GetAllocatedBytesForCurrentThread();
+                }
+
                 variables["number"] = i % 10;
                 sum += dictionary.Evaluate(variables) + model.Evaluate(new Input(i % 10));
             }

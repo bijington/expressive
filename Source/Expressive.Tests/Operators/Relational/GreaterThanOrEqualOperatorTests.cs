@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Expressions.Binary.Relational;
+﻿using Expressive.Expressions.Binary.Relational;
 using Expressive.Operators;
 using Expressive.Operators.Relational;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Operators.Relational
 {

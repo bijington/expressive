@@ -1,11 +1,11 @@
 using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Operators;
+using Expressive.Tokenisation;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Expressive.Tokenisation;
 
 namespace Expressive
 {
@@ -67,8 +67,14 @@ namespace Expressive
             for (int i = 0; i < tokens.Count; i++)
             {
                 var text = tokens[i].CurrentToken;
-                if (text == "(") openCount++;
-                else if (text == ")") closeCount++;
+                if (text == "(")
+                {
+                    openCount++;
+                }
+                else if (text == ")")
+                {
+                    closeCount++;
+                }
             }
 
             // Bail out early if there isn't a matching set of ( and ) characters.
@@ -94,7 +100,7 @@ namespace Expressive
             {
                 throw new ArgumentNullException(nameof(tokens), "You must call Tokenise before compiling");
             }
-            
+
             IExpression leftHandSide = null;
             var currentToken = tokens.PeekOrDefault();
             Token previousToken = null;
@@ -314,7 +320,10 @@ namespace Expressive
 
         private static string CleanString(string input)
         {
-            if (input.Length <= 1 || input.IndexOf('\\') < 0) { return input; }
+            if (input.Length <= 1 || input.IndexOf('\\') < 0)
+            {
+                return input;
+            }
 
             // the input string can only get shorter
             // so init the buffer so we won't have to reallocate later
@@ -371,7 +380,7 @@ namespace Expressive
                 {
                     throw new MissingTokenException("Missing token, expecting ','.", ',');
                 }
-                
+
                 throw new ExpressiveException($"Unexpected token '{token.CurrentToken}' at index {token.StartIndex}");
             }
         }

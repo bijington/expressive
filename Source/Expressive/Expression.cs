@@ -237,7 +237,7 @@ namespace Expressive
         /// <param name="functionName">The name of the function (NOTE this is also the tag that will be used to extract the function from an expression).</param>
         /// <param name="function">The method of evaluating the function.</param>
         /// <exception cref="Exceptions.FunctionNameAlreadyRegisteredException">Thrown when the name supplied has already been registered.</exception>
-        public void RegisterFunction(string functionName, Func<IExpression[], IDictionary<string, object>, object> function) => 
+        public void RegisterFunction(string functionName, Func<IExpression[], IDictionary<string, object>, object> function) =>
             this.context.RegisterFunction(functionName, function);
 
         /// <summary>
@@ -245,7 +245,7 @@ namespace Expressive
         /// </summary>
         /// <param name="function">The <see cref="IFunction"/> implementation.</param>
         /// <exception cref="Exceptions.FunctionNameAlreadyRegisteredException">Thrown when the name supplied has already been registered.</exception>
-        public void RegisterFunction(IFunction function) => 
+        public void RegisterFunction(IFunction function) =>
             this.context.RegisterFunction(function);
 
         /// <summary>
@@ -257,18 +257,18 @@ namespace Expressive
         /// Please if you are calling this with your own <see cref="IOperator"/> implementations do seriously consider raising an issue to add it in to the general framework:
         /// https://github.com/bijington/expressive
         /// </remarks>
-        public void RegisterOperator(IOperator op, bool force = false) => 
+        public void RegisterOperator(IOperator op, bool force = false) =>
             this.context.RegisterOperator(op, force);
 
         /// <summary>
-        /// Removes the function from the available set of functions when evaluating. 
+        /// Removes the function from the available set of functions when evaluating.
         /// </summary>
         /// <param name="functionName">The name of the function to remove.</param>
-        public void UnregisterFunction(string functionName) => 
+        public void UnregisterFunction(string functionName) =>
             this.context.UnregisterFunction(functionName);
 
         /// <summary>
-        /// Removes the operator from the available set of operators when evaluating. 
+        /// Removes the operator from the available set of operators when evaluating.
         /// </summary>
         /// <param name="tag">The tag of the operator to remove.</param>
         public void UnregisterOperator(string tag) =>

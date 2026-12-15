@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Functions;
 using Expressive.Operators;
 using Moq;
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Assert = NUnit.Framework.Assert;
 
 namespace Expressive.Tests
@@ -129,7 +129,7 @@ namespace Expressive.Tests
             const string tag = "@";
             var context = new Context(ExpressiveOptions.None);
 
-            var op = Mock.Of<IOperator>(f => f.Tags == new [] {tag});
+            var op = Mock.Of<IOperator>(f => f.Tags == new[] { tag });
             context.RegisterOperator(op);
 
             Assert.That(context.OperatorNames, Does.Contain(tag));

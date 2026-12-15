@@ -6,7 +6,10 @@ namespace Expressive
     /// <summary>A scalar expression value. The default value represents null.</summary>
     public readonly struct ExpressiveValue : IEquatable<ExpressiveValue>
     {
-        internal EvaluationValue Value { get; }
+        internal EvaluationValue Value
+        {
+            get;
+        }
 
         internal ExpressiveValue(EvaluationValue value) => this.Value = value;
 

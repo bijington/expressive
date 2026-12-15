@@ -21,7 +21,10 @@ namespace Expressive.Expressions.Binary
         /// <summary>
         /// Gets the underlying <see cref="Context"/>.
         /// </summary>
-        protected Context Context { get; }
+        protected Context Context
+        {
+            get;
+        }
 
         #region Constructors
 

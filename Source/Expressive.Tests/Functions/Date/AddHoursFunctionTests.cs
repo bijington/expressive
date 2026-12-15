@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Functions;
 using Expressive.Functions.Date;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Functions.Date
 {

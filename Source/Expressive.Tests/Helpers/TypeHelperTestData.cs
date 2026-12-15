@@ -4,8 +4,14 @@ namespace Expressive.Tests.Helpers
 {
     public class TypeHelperTestData
     {
-        public TypeCode ExpectedTypeCode { get; }
-        public object Value { get; }
+        public TypeCode ExpectedTypeCode
+        {
+            get;
+        }
+        public object Value
+        {
+            get;
+        }
 
         public TypeHelperTestData(object value, TypeCode expectedTypeCode)
         {

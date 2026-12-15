@@ -9,14 +9,26 @@ namespace Expressive.Tests.Operators
     [TestFixture]
     public abstract class OperatorBaseTests
     {
-        internal abstract IOperator Operator { get; }
+        internal abstract IOperator Operator
+        {
+            get;
+        }
 
-        protected abstract Type ExpectedExpressionType { get; }
+        protected abstract Type ExpectedExpressionType
+        {
+            get;
+        }
 
-        internal abstract OperatorPrecedence ExpectedOperatorPrecedence { get; }
+        internal abstract OperatorPrecedence ExpectedOperatorPrecedence
+        {
+            get;
+        }
 
 #pragma warning disable CA1819 // Properties should not return arrays
-        protected abstract string[] ExpectedTags { get; }
+        protected abstract string[] ExpectedTags
+        {
+            get;
+        }
 #pragma warning restore CA1819 // Properties should not return arrays
 
         [Test]

@@ -69,11 +69,18 @@ namespace Expressive.Tests
             var variables = new Dictionary<string, ExpressiveValue> { ["n"] = 2, ["s"] = "abc", ["date"] = new DateTime(2020, 1, 1) };
             var expression = new Expression<ExpressiveValue>(formula);
             var expected = expression.Evaluate(variables);
-            for (int i = 0; i < 100; i++) expression.Evaluate(variables);
+            for (int i = 0; i < 100; i++)
+            {
+                expression.Evaluate(variables);
+            }
 
             long start = GC.GetAllocatedBytesForCurrentThread();
             ExpressiveValue result = default;
-            for (int i = 0; i < 1000; i++) result = expression.Evaluate(variables);
+            for (int i = 0; i < 1000; i++)
+            {
+                result = expression.Evaluate(variables);
+            }
+
             long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
 
             Assert.AreEqual(expected, result);

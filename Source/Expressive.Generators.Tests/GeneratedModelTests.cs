@@ -20,21 +20,39 @@ public partial class GeneratedModelTests
         [ExpressiveIgnore]
         public DateTime Birthday => throw new InvalidOperationException();
 
-        public string? Name { get; set; }
+        public string? Name
+        {
+            get; set;
+        }
         public int? Score => ++reads;
         public static int Static => 1;
         public int this[int index] => index;
-        public int Secret { private get; set; }
+        public int Secret
+        {
+            private get; set;
+        }
         internal int Reads => reads;
     }
 
     [ExpressiveModel]
     private partial struct Variables
     {
-        public DateTime? Created { get; set; }
-        public long Id { get; set; }
-        public double? Factor { get; set; }
-        public ExpressiveValue Value { get; set; }
+        public DateTime? Created
+        {
+            get; set;
+        }
+        public long Id
+        {
+            get; set;
+        }
+        public double? Factor
+        {
+            get; set;
+        }
+        public ExpressiveValue Value
+        {
+            get; set;
+        }
     }
 
     [ExpressiveModel]
@@ -58,7 +76,10 @@ public partial class GeneratedModelTests
         var order = new Order(10m, 3, true);
         var total = new Expression<Order, decimal>("If([Discounted], [Price] * 0.9, [Price]) * [Quantity]");
         Assert.That(total.Evaluate(order), Is.EqualTo(27m));
-        Assert.That(total.Evaluate(order with { Discounted = false }), Is.EqualTo(30m));
+        Assert.That(total.Evaluate(order with
+        {
+            Discounted = false
+        }), Is.EqualTo(30m));
         Assert.Throws<ExpressiveException>(() => new Expression<Order, decimal>("[UnitPrice]").Evaluate(order));
         var cost = new Expression<Named<Guid>, decimal>("[unit cost]");
         Assert.That(cost.Evaluate(new Named<Guid>(4m, Guid.Empty)), Is.EqualTo(4m));
@@ -108,10 +129,18 @@ public partial class GeneratedModelTests
         {
             switch (name)
             {
-                case "Price": value = Price; return true;
-                case "Quantity": value = Quantity; return true;
-                case "Discounted": value = Discounted; return true;
-                default: value = default; return false;
+                case "Price":
+                    value = Price;
+                    return true;
+                case "Quantity":
+                    value = Quantity;
+                    return true;
+                case "Discounted":
+                    value = Discounted;
+                    return true;
+                default:
+                    value = default;
+                    return false;
             }
         }
     }
@@ -129,14 +158,22 @@ public partial class GeneratedModelTests
     private static void Measure(string label, Func<int, decimal> evaluate)
     {
         const int iterations = 10000;
-        for (int i = 0; i < iterations; i++) evaluate(i);
+        for (int i = 0; i < iterations; i++)
+        {
+            evaluate(i);
+        }
+
         var samples = new double[7];
         for (int sample = 0; sample < samples.Length; sample++)
         {
             decimal sum = 0;
             long start = Stopwatch.GetTimestamp();
             long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < iterations; i++) sum += evaluate(i);
+            for (int i = 0; i < iterations; i++)
+            {
+                sum += evaluate(i);
+            }
+
             long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
             samples[sample] = Stopwatch.GetElapsedTime(start).TotalNanoseconds / iterations;
             Assert.That(sum, Is.EqualTo(124987500m));

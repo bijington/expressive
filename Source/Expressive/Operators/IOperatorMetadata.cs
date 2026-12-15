@@ -10,6 +10,9 @@ namespace Expressive.Operators
         /// <summary>
         /// Gets the list of tags that can be used to identify this IOperator.
         /// </summary>
-        IEnumerable<string> Tags { get; }
+        IEnumerable<string> Tags
+        {
+            get;
+        }
     }
 }

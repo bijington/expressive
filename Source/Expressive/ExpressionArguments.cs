@@ -31,9 +31,17 @@ namespace Expressive
         /// <summary>Evaluates one argument by its zero-based position.</summary>
         public ExpressiveValue Evaluate(int index)
         {
-            if (index < 0 || index >= this.Count) throw new ArgumentOutOfRangeException(nameof(index));
+            if (index < 0 || index >= this.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
             var expression = this.expressions[index];
-            if (expression is null) throw new MissingParticipantException("The argument is missing.");
+            if (expression is null)
+            {
+                throw new MissingParticipantException("The argument is missing.");
+            }
+
             return new ExpressiveValue(EvaluationValue.Evaluate(expression, this.variables));
         }
 
@@ -43,15 +51,25 @@ namespace Expressive
         /// <summary>Checks the number of arguments before any are evaluated.</summary>
         public void RequireCount(int expected)
         {
-            if (expected < 0) throw new ArgumentOutOfRangeException(nameof(expected));
+            if (expected < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(expected));
+            }
+
             if (this.Count != expected)
+            {
                 throw new ParameterCountMismatchException($"Expected {expected} argument(s), received {this.Count}.");
+            }
         }
 
         /// <summary>Looks up a variable by name without brackets. A supplied null is a successful lookup.</summary>
         public bool TryGetVariable(string name, out ExpressiveValue value)
         {
-            if (name is null) throw new ArgumentNullException(nameof(name));
+            if (name is null)
+            {
+                throw new ArgumentNullException(nameof(name));
+            }
+
             return VariableExpression.TryRead(this.variables, name, out value);
         }
     }

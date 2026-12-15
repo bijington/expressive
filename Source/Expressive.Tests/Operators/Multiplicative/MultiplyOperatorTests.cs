@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Expressions.Binary.Multiplicative;
+﻿using Expressive.Expressions.Binary.Multiplicative;
 using Expressive.Operators;
 using Expressive.Operators.Multiplicative;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Operators.Multiplicative
 {

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Syntax-only workspace for dotnet format. No MAUI workloads or package references required. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DesignTimeBuild)' == 'true'">
+    <Compile Include="../Source/**/*.cs;../Documentation/**/*.cs"
+             Exclude="**/bin/**;**/obj/**;**/.bdn/**;**/artifacts/**;**/BenchmarkDotNet.Artifacts/**" />
+  </ItemGroup>
+</Project>

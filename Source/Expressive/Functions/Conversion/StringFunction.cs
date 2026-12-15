@@ -14,7 +14,10 @@ namespace Expressive.Functions.Conversion
             this.ValidateParameterCount(parameters, -1, 1);
 
             var value = EvaluationValue.Evaluate(parameters[0], variables);
-            if (value.IsNull) return default;
+            if (value.IsNull)
+            {
+                return default;
+            }
 
             var format = parameters.Length > 1 ? EvaluationValue.Evaluate(parameters[1], variables).Text : null;
             return EvaluationValue.FromObject(format == null ? value.Format() : value.Format(format, context.CurrentCulture));

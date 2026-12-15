@@ -32,10 +32,25 @@ namespace Expressive.Tests
                         variables["b"] = b;
                         var expected = op.Value(a, b);
                         Assert.AreEqual(expected, expression.Evaluate(variables));
-                        if (expected is int i) Assert.AreEqual(i, expression.Evaluate<int>(variables));
-                        if (expected is long l) Assert.AreEqual(l, expression.Evaluate<long>(variables));
-                        if (expected is double d) Assert.AreEqual(d, expression.Evaluate<double>(variables));
-                        if (expected is decimal m) Assert.AreEqual(m, expression.Evaluate<decimal>(variables));
+                        if (expected is int i)
+                        {
+                            Assert.AreEqual(i, expression.Evaluate<int>(variables));
+                        }
+
+                        if (expected is long l)
+                        {
+                            Assert.AreEqual(l, expression.Evaluate<long>(variables));
+                        }
+
+                        if (expected is double d)
+                        {
+                            Assert.AreEqual(d, expression.Evaluate<double>(variables));
+                        }
+
+                        if (expected is decimal m)
+                        {
+                            Assert.AreEqual(m, expression.Evaluate<decimal>(variables));
+                        }
                     }
                 }
             }
@@ -128,9 +143,17 @@ namespace Expressive.Tests
         {
             var expression = new Expression(input);
             var result = expression.Evaluate<T>(variables);
-            for (int i = 0; i < 100; i++) result = expression.Evaluate<T>(variables);
+            for (int i = 0; i < 100; i++)
+            {
+                result = expression.Evaluate<T>(variables);
+            }
+
             long start = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) result = expression.Evaluate<T>(variables);
+            for (int i = 0; i < 1000; i++)
+            {
+                result = expression.Evaluate<T>(variables);
+            }
+
             long allocated = GC.GetAllocatedBytesForCurrentThread() - start;
             GC.KeepAlive(result);
             Assert.AreEqual(0L, allocated, input);

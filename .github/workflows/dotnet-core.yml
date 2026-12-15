@@ -8,6 +8,20 @@ on:
 
 
 jobs:
+  formatting:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: Require braces and sorted imports
+        run: dotnet format style eng/Formatting.csproj --diagnostics IDE0011 --verify-no-changes
+      - name: Check C# formatting
+        run: dotnet format whitespace eng/Formatting.csproj --no-restore --verify-no-changes
+
   build:
     runs-on: windows-latest
     steps:

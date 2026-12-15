@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Expressions.Unary.Logical;
+﻿using Expressive.Expressions.Unary.Logical;
 using Expressive.Operators;
 using Expressive.Operators.Logical;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Operators.Logical
 {

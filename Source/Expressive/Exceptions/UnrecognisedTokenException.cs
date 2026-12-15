@@ -10,7 +10,10 @@ namespace Expressive.Exceptions
         /// <summary>
         /// Gets the unrecognised token in the <see cref="Expression"/>.
         /// </summary>
-        public string Token { get; private set; }
+        public string Token
+        {
+            get; private set;
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UnrecognisedTokenException"/> class with a specified unrecognised token.

@@ -1,8 +1,8 @@
+using Expressive.Exceptions;
+using Expressive.Operators;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Expressive.Exceptions;
-using Expressive.Operators;
 
 namespace Expressive.Playground
 {
@@ -26,7 +26,11 @@ namespace Expressive.Playground
             var total = new Expression<Order, decimal>(Total);
             var order = new Order(10m, 3, true);
             Check(total.Evaluate(order) == 27m, "Discounted model total");
-            order = order with { Discounted = false, Quantity = 4 };
+            order = order with
+            {
+                Discounted = false,
+                Quantity = 4
+            };
             Check(total.Evaluate(order) == 40m, "Updated model total");
 
             Check(new Expression<Order, int>("DayOf(AddDays([Ordered], 1))").Evaluate(order) == 29, "Generated date");
@@ -69,7 +73,10 @@ namespace Expressive.Playground
 
         private static void Check(bool passed, string name)
         {
-            if (!passed) throw new InvalidOperationException(name + " failed.");
+            if (!passed)
+            {
+                throw new InvalidOperationException(name + " failed.");
+            }
         }
     }
 }

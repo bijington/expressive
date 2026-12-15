@@ -1,5 +1,5 @@
-﻿using System;
-using Expressive.Functions;
+﻿using Expressive.Functions;
+using System;
 
 namespace Expressive.Exceptions
 {
@@ -11,7 +11,10 @@ namespace Expressive.Exceptions
         /// <summary>
         /// Gets the name of the function already used.
         /// </summary>
-        public string Name { get; }
+        public string Name
+        {
+            get;
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="FunctionNameAlreadyRegisteredException"/> class.

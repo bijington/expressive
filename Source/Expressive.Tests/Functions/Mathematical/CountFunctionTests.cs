@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Expressive.Functions;
+﻿using Expressive.Functions;
 using Expressive.Functions.Mathematical;
 using NUnit.Framework;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Expressive.Tests.Functions.Mathematical
 {
@@ -32,9 +32,9 @@ namespace Expressive.Tests.Functions.Mathematical
                 yield return new CountFunctionTestData(2, true, true);
                 yield return new CountFunctionTestData(2, null, null);
 
-                yield return new CountFunctionTestData(3, new [] { 123, 123 }, new [] {"hello"});
-                yield return new CountFunctionTestData(3, new [] { 0x10, 0x11, 0x12 });
-                yield return new CountFunctionTestData(6, new List<int> { 1, 2, 3, 4, 5, 6});
+                yield return new CountFunctionTestData(3, new[] { 123, 123 }, new[] { "hello" });
+                yield return new CountFunctionTestData(3, new[] { 0x10, 0x11, 0x12 });
+                yield return new CountFunctionTestData(6, new List<int> { 1, 2, 3, 4, 5, 6 });
                 yield return new CountFunctionTestData(3, new Dictionary<int, int> { [1] = 2, [3] = 4, [5] = 6 });
             }
         }

@@ -16,7 +16,10 @@ namespace Expressive.Functions.Date
             var startObject = EvaluationValue.Evaluate(parameters[0], variables);
             var endObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (startObject.IsNull || endObject.IsNull) { return default; }
+            if (startObject.IsNull || endObject.IsNull)
+            {
+                return default;
+            }
 
             var start = startObject.AsDateTime(context.CurrentCulture);
             var end = endObject.AsDateTime(context.CurrentCulture);

@@ -1,7 +1,7 @@
-﻿using System;
-using Expressive.Functions;
+﻿using Expressive.Functions;
 using Expressive.Functions.String;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Functions.String
 {
@@ -22,7 +22,7 @@ namespace Expressive.Tests.Functions.String
 
             Assert.AreEqual(0, this.Evaluate(left, right));
 
-            
+
         }
 
         [Test]
@@ -46,7 +46,7 @@ namespace Expressive.Tests.Functions.String
         [Test]
         public void TestWithArray()
         {
-            var left =  new object[] { "left", 12, "right" };
+            var left = new object[] { "left", 12, "right" };
             var right = "right";
 
             Assert.AreEqual(2, this.Evaluate(left, right));

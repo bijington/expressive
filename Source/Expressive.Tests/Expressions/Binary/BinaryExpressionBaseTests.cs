@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Expressions.Binary;
 using Moq;
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
 
 namespace Expressive.Tests.Expressions.Binary
 {

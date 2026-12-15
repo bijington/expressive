@@ -16,7 +16,10 @@ namespace Expressive.Functions.Date
             var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
             var monthsObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (dateObject.IsNull || monthsObject.IsNull) { return default; }
+            if (dateObject.IsNull || monthsObject.IsNull)
+            {
+                return default;
+            }
 
             var date = dateObject.AsDateTime(context.CurrentCulture);
             var months = monthsObject.ToInt32(context.CurrentCulture);

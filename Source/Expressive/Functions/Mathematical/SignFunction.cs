@@ -9,14 +9,23 @@ namespace Expressive.Functions.Mathematical
     {
         #region FunctionBase Members
 
-        public override string Name { get { return "Sign"; } }
+        public override string Name
+        {
+            get
+            {
+                return "Sign";
+            }
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 1, 1);
 
             var operand = EvaluationValue.Evaluate(parameters[0], variables);
-            if (operand.IsNumeric) return EvaluationValue.From(Math.Sign(operand.AsDouble()));
+            if (operand.IsNumeric)
+            {
+                return EvaluationValue.From(Math.Sign(operand.AsDouble()));
+            }
 
             var value = operand.ToObject();
 

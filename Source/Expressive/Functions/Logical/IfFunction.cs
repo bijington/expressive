@@ -7,7 +7,13 @@ namespace Expressive.Functions.Logical
     {
         #region FunctionBase Members
 
-        public override string Name { get { return "If"; } }
+        public override string Name
+        {
+            get
+            {
+                return "If";
+            }
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {

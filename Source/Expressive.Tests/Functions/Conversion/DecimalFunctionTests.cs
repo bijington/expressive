@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Functions;
 using Expressive.Functions.Conversion;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Functions.Conversion
 {

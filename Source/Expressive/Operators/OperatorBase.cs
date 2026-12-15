@@ -11,7 +11,10 @@ namespace Expressive.Operators
         #region IOperator Members
 
         /// <inheritdoc />
-        public abstract IEnumerable<string> Tags { get; }
+        public abstract IEnumerable<string> Tags
+        {
+            get;
+        }
 
         /// <inheritdoc />
         public abstract IExpression BuildExpression(Token previousToken, IExpression[] expressions, Context context);

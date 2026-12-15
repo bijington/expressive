@@ -17,17 +17,28 @@ namespace Expressive.Tests
             {
                 switch (name)
                 {
-                    case "Quantity": value = this.quantity; return true;
-                    case "Price": value = 2.5m; return true;
-                    case "Empty": value = default; return true;
-                    default: value = default; return false;
+                    case "Quantity":
+                        value = this.quantity;
+                        return true;
+                    case "Price":
+                        value = 2.5m;
+                        return true;
+                    case "Empty":
+                        value = default;
+                        return true;
+                    default:
+                        value = default;
+                        return false;
                 }
             }
         }
 
         private sealed class Counter : IExpressiveModel
         {
-            internal int Reads { get; private set; }
+            internal int Reads
+            {
+                get; private set;
+            }
 
             public bool TryGetValue(string name, out ExpressiveValue value)
             {
@@ -70,10 +81,18 @@ namespace Expressive.Tests
         public void ConstrainedLookupsDoNotBoxStructs()
         {
             var expression = new Expression<Line, decimal>("[Price]*[Quantity]");
-            for (int i = 0; i < 100; i++) expression.Evaluate(new Line(i));
+            for (int i = 0; i < 100; i++)
+            {
+                expression.Evaluate(new Line(i));
+            }
+
             decimal result = 0;
             long start = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) result += expression.Evaluate(new Line(i));
+            for (int i = 0; i < 1000; i++)
+            {
+                result += expression.Evaluate(new Line(i));
+            }
+
             long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
             Assert.AreEqual(1248750m, result);
             Assert.AreEqual(0L, bytes);

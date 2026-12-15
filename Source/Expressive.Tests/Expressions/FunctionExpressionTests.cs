@@ -13,7 +13,7 @@ namespace Expressive.Tests.Expressions
         {
             var expression = new FunctionExpression(
                 "testFunc",
-                (p,a) => 123,
+                (p, a) => 123,
                 Array.Empty<IExpression>());
 
             Assert.AreEqual(123, expression.Evaluate(null));

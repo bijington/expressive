@@ -17,7 +17,10 @@ namespace Expressive.Functions.Conversion
             var objectToConvert = EvaluationValue.Evaluate(parameters[0], variables);
 
             // No point converting if there is nothing to convert.
-            if (objectToConvert.IsNull) { return default; }
+            if (objectToConvert.IsNull)
+            {
+                return default;
+            }
 
             // Safely check for a format parameter.
             if (parameters.Length > 1 &&
