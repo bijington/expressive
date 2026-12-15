@@ -13,83 +13,41 @@ namespace Expressive.Tokenisation
                 return null;
             }
 
-            var location = GetNumberLocation(expression, currentIndex, context, NumberStyles.Any);
+            var end = GetNumberEnd(expression, currentIndex, context, NumberStyles.Any);
 
-            return new Token(expression.Substring(location.Start, location.Length), currentIndex);
+            return new Token(expression.Substring(currentIndex, end - currentIndex), currentIndex);
         }
 
-        private static Location GetNumberLocation(string expression, int startIndex, Context context, NumberStyles numberStyles)
+        private static int GetNumberEnd(string expression, int startIndex, Context context, NumberStyles numberStyles)
         {
-            var index = startIndex;
-            var character = expression[index];
-            var expressionLength = expression.Length;
-
-            while (IsAllowableCharacter(character, expression, index, startIndex, expressionLength, context, ref numberStyles, out var exponentialLocation) &&
-                index < expressionLength)
+            // The caller has already validated the initial digit, sign or separator.
+            int index = startIndex + 1;
+            while (index < expression.Length)
             {
-                if (exponentialLocation != null)
+                char character = expression[index];
+                if (char.IsDigit(character))
                 {
-                    return new Location(startIndex, exponentialLocation.End);
+                    index++;
+                    continue;
                 }
 
-                index++;
-
-                if (index == expression.Length)
+                if ((numberStyles & NumberStyles.AllowExponent) != 0 &&
+                    (character == 'e' || character == 'E') &&
+                    char.IsDigit(expression[index - 1]) &&
+                    index + 1 < expression.Length &&
+                    IsValidStart(expression[index + 1], context, NumberStyles.Integer))
                 {
+                    return GetNumberEnd(expression, index + 1, context, NumberStyles.Integer);
+                }
+
+                if ((numberStyles & NumberStyles.AllowDecimalPoint) == 0 || character != context.DecimalSeparator)
                     break;
-                }
 
-                character = expression[index];
-            }
-
-            return new Location(startIndex, index);
-        }
-
-        private static bool IsAllowableCharacter(
-            char character,
-            string expression,
-            int index,
-            int startIndex,
-            int expressionLength,
-            Context context,
-            ref NumberStyles numberStyles,
-            out Location exponentialLocation)
-        {
-            exponentialLocation = null;
-
-            if (char.IsDigit(character) || IsValidStart(character, context, numberStyles) && index == startIndex)
-            {
-                return true;
-            }
-
-            // No more exponential or decimal chars after our first exponential.
-            if ((numberStyles & NumberStyles.AllowExponent) == 0)
-            {
-                return false;
-            }
-
-            // If we find an exponential character then carry on to find a valid integer.
-            if ((character == 'e' || character == 'E') &&
-                char.IsDigit(expression[index - 1]) && // make sure the e is preceded by an actual number.
-                index + 1 < expressionLength &&
-                IsValidStart(expression[index + 1], context, NumberStyles.Integer))
-            {
-                exponentialLocation = GetNumberLocation(expression, index + 1, context, NumberStyles.Integer);
-
-                if (exponentialLocation != null)
-                {
-                    // No need to interact with the numberStyles as supplying the location short circuits.
-                    return true;
-                }
-            }
-
-            if ((numberStyles & NumberStyles.AllowDecimalPoint) != 0 && character == context.DecimalSeparator)
-            {
                 numberStyles &= ~NumberStyles.AllowDecimalPoint;
-                return true;
+                index++;
             }
 
-            return false;
+            return index;
         }
 
         private static bool IsSignCharacter(char character) => character == '-' || character == '\u2212' || character == '+';
@@ -98,20 +56,5 @@ namespace Expressive.Tokenisation
             char.IsDigit(character) ||
             (numberStyles & NumberStyles.AllowLeadingSign) != 0 && IsSignCharacter(character) ||
             (numberStyles & NumberStyles.AllowDecimalPoint) != 0 && character == context.DecimalSeparator;
-
-        private class Location
-        {
-            public int End { get; }
-
-            public int Length => End - Start;
-
-            public int Start { get; }
-
-            public Location(int start, int end)
-            {
-                Start = start;
-                End = end;
-            }
-        }
     }
 }

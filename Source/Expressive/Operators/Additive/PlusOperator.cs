@@ -23,13 +23,6 @@ namespace Expressive.Operators.Additive
             return new AddExpression(expressions[0], expressions[1], context);
         }
 
-        public override bool CanGetCaptiveTokens(Token previousToken, Token token, Queue<Token> remainingTokens)
-        {
-            var remainingTokensCopy = new Queue<Token>(remainingTokens.ToArray());
-
-            return this.GetCaptiveTokens(previousToken, token, remainingTokensCopy).Any();
-        }
-
         public override Token[] GetInnerCaptiveTokens(Token[] allCaptiveTokens)
         {
             return allCaptiveTokens.Skip(1).ToArray();

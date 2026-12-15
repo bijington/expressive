@@ -47,6 +47,8 @@ namespace Expressive
             }
         }
 
+        private string[] functionNames;
+        private string[] operatorNames;
         private readonly IDictionary<string, FunctionRegistration> registeredFunctions;
         private readonly IDictionary<string, IOperator> registeredOperators;
 
@@ -72,9 +74,11 @@ namespace Expressive
         /// </summary>
         public IEnumerable<IOperatorMetadata> RegisteredOperators => this.registeredFunctions.Values.OfType<IOperatorMetadata>();
 
-        internal IEnumerable<string> FunctionNames => this.registeredFunctions.Keys.OrderByDescending(k => k.Length);
+        internal string[] FunctionNames =>
+            this.functionNames ?? (this.functionNames = this.registeredFunctions.Keys.OrderByDescending(k => k.Length).ToArray());
 
-        internal IEnumerable<string> OperatorNames => this.registeredOperators.Keys.OrderByDescending(k => k.Length);
+        internal string[] OperatorNames =>
+            this.operatorNames ?? (this.operatorNames = this.registeredOperators.Keys.OrderByDescending(k => k.Length).ToArray());
 
         private bool IsCaseInsensitiveEqualityEnabled => 
 #pragma warning disable 618 // As it is our own warning this is safe enough until we actually get rid
@@ -289,6 +293,7 @@ namespace Expressive
         {
             this.CheckForExistingFunctionName(functionName, force);
 
+            this.functionNames = null;
             this.registeredFunctions[functionName] = new FunctionRegistration(function);
         }
 
@@ -306,6 +311,7 @@ namespace Expressive
 
             var name = function.Name;
             this.CheckForExistingFunctionName(name, force);
+            this.functionNames = null;
             this.registeredFunctions[name] = new FunctionRegistration(
                 (p, a) =>
                 {
@@ -339,6 +345,7 @@ namespace Expressive
                     throw new OperatorNameAlreadyRegisteredException(tag);
                 }
 
+                this.operatorNames = null;
                 this.registeredOperators[tag] = op;
             }
         }
@@ -349,12 +356,10 @@ namespace Expressive
         /// <param name="functionName">The name of the function to remove.</param>
         public void UnregisterFunction(string functionName)
         {
-            if (!this.registeredFunctions.ContainsKey(functionName))
+            if (this.registeredFunctions.Remove(functionName))
             {
-                // TODO: do we throw?
+                this.functionNames = null;
             }
-
-            this.registeredFunctions.Remove(functionName);
         }
 
         /// <summary>
@@ -363,12 +368,10 @@ namespace Expressive
         /// <param name="tag">The tag of the operator to remove.</param>
         public void UnregisterOperator(string tag)
         {
-            if (!this.registeredOperators.ContainsKey(tag))
+            if (this.registeredOperators.Remove(tag))
             {
-                // TODO: do we throw?
+                this.operatorNames = null;
             }
-
-            this.registeredOperators.Remove(tag);
         }
 
         #endregion

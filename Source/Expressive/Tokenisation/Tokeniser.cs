@@ -8,7 +8,7 @@ namespace Expressive.Tokenisation
         #region Fields
 
         private readonly Context context;
-        private readonly IEnumerable<ITokenExtractor> tokenExtractors;
+        private readonly ITokenExtractor[] tokenExtractors;
 
         #endregion
 
@@ -18,7 +18,7 @@ namespace Expressive.Tokenisation
         {
             this.context = context;
 
-            this.tokenExtractors = tokenExtractors;
+            this.tokenExtractors = tokenExtractors as ITokenExtractor[] ?? tokenExtractors.ToArray();
         }
 
         #endregion
@@ -32,65 +32,39 @@ namespace Expressive.Tokenisation
                 return null;
             }
 
-            var expressionLength = expression.Length;
             var tokens = new List<Token>();
-            IList<char> unrecognised = null;
-
-            var index = 0;
-
-            while (index < expressionLength)
+            int unknownStart = -1;
+            int index = 0;
+            while (index < expression.Length)
             {
-                var token = this.tokenExtractors.Select(t => t.ExtractToken(expression, index, this.context)).FirstOrDefault(t => t != null);
-
-                if (token != null)
+                Token token = null;
+                foreach (var extractor in this.tokenExtractors)
                 {
-                    CheckForUnrecognised(unrecognised, tokens, index);
-                    unrecognised = null;
-
-                    tokens.Add(token);
-                }
-                else
-                {
-                    var character = expression[index];
-
-                    if (!char.IsWhiteSpace(character))
-                    {
-                        // If we don't recognise this item then we had better keep going until we find something we know about.
-                        if (unrecognised is null)
-                        {
-                            unrecognised = new List<char>();
-                        }
-                        unrecognised.Add(character);
-                    }
-                    else
-                    {
-                        CheckForUnrecognised(unrecognised, tokens, index);
-                        unrecognised = null;
-                    }
+                    token = extractor.ExtractToken(expression, index, this.context);
+                    if (token != null) break;
                 }
 
+                if (token == null && !char.IsWhiteSpace(expression[index]))
+                {
+                    if (unknownStart < 0) unknownStart = index;
+                    index++;
+                    continue;
+                }
+
+                if (unknownStart >= 0)
+                {
+                    tokens.Add(new Token(expression.Substring(unknownStart, index - unknownStart), unknownStart));
+                    unknownStart = -1;
+                }
+
+                if (token != null) tokens.Add(token);
                 index += token?.Length ?? 1;
             }
 
-            // Double check whether the last part is unrecognised.
-            CheckForUnrecognised(unrecognised, tokens, index);
+            if (unknownStart >= 0)
+                tokens.Add(new Token(expression.Substring(unknownStart), unknownStart));
 
             return tokens;
-        }
-
-        #endregion
-
-        #region Private Methods
-
-        private static void CheckForUnrecognised(IList<char> unrecognised, ICollection<Token> tokens, int index)
-        {
-            if (unrecognised is null)
-            {
-                return;
-            }
-
-            var currentToken = new string(unrecognised.ToArray());
-            tokens.Add(new Token(currentToken, index - currentToken.Length)); // The index supplied is the current location not the start of the unrecognised token.
         }
 
         #endregion
