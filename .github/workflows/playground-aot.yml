@@ -1,4 +1,4 @@
-name: Playground Native AOT
+name: Playground trimming and Native AOT
 
 on:
   pull_request:
@@ -19,13 +19,20 @@ jobs:
       - name: Test generated bindings and compiler diagnostics
         run: >
           dotnet test Source/Expressive.Generators.Tests -c Release
-          -p:GeneratePackageOnBuild=false -p:DocumentationFile=
+          -p:GeneratePackageOnBuild=false
       - name: Pack the optional analyser
         run: dotnet pack Source/Expressive.Generators --no-build -c Release
-      - name: Publish the headless Playground
+      - name: Publish with full trimming
         run: >
           dotnet publish Source/Expressive.Playground -c Release -r linux-x64
-          -p:Headless=true -p:GeneratePackageOnBuild=false -p:DocumentationFile=
+          -p:Headless=true -p:TrimmedPlayground=true -p:GeneratePackageOnBuild=false
+          -o "$RUNNER_TEMP/trimmed"
+      - name: Verify the trimmed executable
+        run: '"$RUNNER_TEMP/trimmed/Expressive.Playground" --verify'
+      - name: Publish with Native AOT and analyse the entire library
+        run: >
+          dotnet publish Source/Expressive.Playground -c Release -r linux-x64
+          -p:Headless=true -p:GeneratePackageOnBuild=false
           -o "$RUNNER_TEMP/playground"
       - name: Verify the native executable
         run: '"$RUNNER_TEMP/playground/Expressive.Playground" --verify'

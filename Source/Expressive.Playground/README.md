@@ -8,12 +8,25 @@ The .NET 10 headless target shares the same project and checks with MAUI. It run
 
 ```sh
 dotnet publish Source/Expressive.Playground -c Release -r osx-arm64 \
-  -p:Headless=true -p:GeneratePackageOnBuild=false -p:DocumentationFile= \
+  -p:Headless=true -p:GeneratePackageOnBuild=false \
   -o /tmp/expressive-playground
 /tmp/expressive-playground/Expressive.Playground --verify
 ```
 
-A failed check returns a nonzero exit code. Pass a quoted expression instead of `--verify` for a single evaluation, or omit arguments for an interactive prompt. CI uses the same checks on Linux x64.
+For a fully trimmed, self-contained managed build, use the same project with `TrimmedPlayground=true`.
+
+```sh
+dotnet publish Source/Expressive.Playground -c Release -r osx-arm64 \
+  -p:Headless=true -p:TrimmedPlayground=true -p:GeneratePackageOnBuild=false \
+  -o /tmp/expressive-trimmed
+/tmp/expressive-trimmed/Expressive.Playground --verify
+```
+
+The managed build lets the linker remove unreachable code. The Native AOT build roots Expressive so analysis includes APIs outside the checks. Both builds treat linker and compiler warnings as errors. CI publishes and runs both on Linux x64.
+
+The library targets .NET Standard 2.0 and .NET 8. The .NET 8 build enables `IsAotCompatible` and treats trimming, single-file and Native AOT diagnostics as errors. Build both targets with `dotnet build Source/Expressive -c Release`.
+
+A failed check returns a nonzero exit code. Pass a quoted expression instead of `--verify` for a single evaluation, or omit arguments for an interactive prompt.
 
 ## Native Mac Catalyst app
 
@@ -22,8 +35,8 @@ With the .NET 11 MAUI workload and matching Xcode installed, publish the app and
 ```sh
 dotnet publish Source/Expressive.Playground -c Release -f net11.0-maccatalyst \
   -r maccatalyst-arm64 -p:NativePlayground=true -p:CreatePackage=false \
-  -p:GeneratePackageOnBuild=false -p:DocumentationFile=
+  -p:GeneratePackageOnBuild=false
 "Source/Expressive.Playground/bin/Release/net11.0-maccatalyst/maccatalyst-arm64/Expressive Playground.app/Contents/MacOS/Expressive.Playground" --verify
 ```
 
-The NativePlayground switch scopes PublishAot to the app so the referenced library can still build for .NET Standard. Launch the app normally to use the button. The project also includes Android, iOS and Windows targets.
+The NativePlayground switch scopes PublishAot to the app so the library keeps its own target settings. Launch the app normally to use the button. The project also includes Android, iOS and Windows targets.

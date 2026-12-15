@@ -35,6 +35,13 @@ namespace Expressive
         #region Fields
 
         // TODO: Perhaps this knowledge is better held under specific expression compilers? Or is that a level too far?
+        private sealed class FunctionMetadata : IFunctionMetadata
+        {
+            public string Name { get; }
+
+            internal FunctionMetadata(string name) => this.Name = name;
+        }
+
         private readonly struct FunctionRegistration
         {
             internal readonly Func<IExpression[], IDictionary<string, object>, object> Invoke;
@@ -67,12 +74,12 @@ namespace Expressive
         /// <summary>
         /// Gets the currently registered functions described by <see cref="IFunctionMetadata"/>.
         /// </summary>
-        public IEnumerable<IFunctionMetadata> RegisteredFunctions => this.registeredFunctions.Values.OfType<IFunctionMetadata>();
+        public IEnumerable<IFunctionMetadata> RegisteredFunctions => this.registeredFunctions.Keys.Select(name => new FunctionMetadata(name));
 
         /// <summary>
         /// Gets the currently registered operators described by <see cref="IOperatorMetadata"/>.
         /// </summary>
-        public IEnumerable<IOperatorMetadata> RegisteredOperators => this.registeredFunctions.Values.OfType<IOperatorMetadata>();
+        public IEnumerable<IOperatorMetadata> RegisteredOperators => this.registeredOperators.Values.Distinct();
 
         internal string[] FunctionNames =>
             this.functionNames ?? (this.functionNames = this.registeredFunctions.Keys.OrderByDescending(k => k.Length).ToArray());
