@@ -1,0 +1,25 @@
+name: Playground Native AOT
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish the headless Playground
+        run: >
+          dotnet publish Source/Expressive.Playground -c Release -r linux-x64
+          -p:Headless=true -p:GeneratePackageOnBuild=false -p:DocumentationFile=
+          -o "$RUNNER_TEMP/playground"
+      - name: Verify the native executable
+        run: '"$RUNNER_TEMP/playground/Expressive.Playground" --verify'

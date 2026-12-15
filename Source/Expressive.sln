@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Expressive", "Expressive\Ex
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Expressive.Tests", "Expressive.Tests\Expressive.Tests.csproj", "{9571BBBB-3F9B-4F46-8A5C-EFD5EC13E5B1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expressive.Playground", "Expressive.Playground\Expressive.Playground.csproj", "{9D60EEC0-A324-40AB-A469-2236C08B7AB6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Expressive.Playground", "Expressive.Playground\Expressive.Playground.csproj", "{9D60EEC0-A324-40AB-A469-2236C08B7AB6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{405D4853-1E35-4DFB-B83E-1F41552044AE}"
 	ProjectSection(SolutionItems) = preProject
