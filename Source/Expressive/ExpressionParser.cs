@@ -13,6 +13,30 @@ namespace Expressive
     {
         #region Fields
 
+        private static readonly ITokenExtractor[] Extractors =
+        {
+            KeywordTokenExtractor.Functions,
+            KeywordTokenExtractor.Operators,
+            // Variables
+            new ParenthesisedTokenExtractor('[', ']'),
+            new NumericTokenExtractor(),
+            // Dates
+            new ParenthesisedTokenExtractor('#'),
+            new ValueTokenExtractor(","),
+            new ParenthesisedTokenExtractor('"'),
+            new ParenthesisedTokenExtractor('\''),
+            // TODO: Probably a better way to achieve this.
+            new ValueTokenExtractor("true"),
+            new ValueTokenExtractor("TRUE"),
+            new ValueTokenExtractor("false"),
+            new ValueTokenExtractor("FALSE"),
+            new ValueTokenExtractor("null"),
+            new ValueTokenExtractor("NULL")
+        };
+
+        private static readonly Token EndOfOperand = new Token(")", -1);
+        private static readonly string ParameterSeparator = Context.ParameterSeparator.ToString();
+        private static readonly string DateSeparator = Context.DateSeparator.ToString();
         private readonly Context context;
         private readonly Tokeniser tokeniser;
 
@@ -23,28 +47,7 @@ namespace Expressive
         internal ExpressionParser(Context context)
         {
             this.context = context;
-            this.tokeniser = new Tokeniser(
-                this.context,
-                new List<ITokenExtractor>
-                {
-                    new KeywordTokenExtractor(this.context.FunctionNames),
-                    new KeywordTokenExtractor(this.context.OperatorNames),
-                    // Variables
-                    new ParenthesisedTokenExtractor('[', ']'),
-                    new NumericTokenExtractor(),
-                    // Dates
-                    new ParenthesisedTokenExtractor('#'),
-                    new ValueTokenExtractor(","),
-                    new ParenthesisedTokenExtractor('"'),
-                    new ParenthesisedTokenExtractor('\''),
-                    // TODO: Probably a better way to achieve this.
-                    new ValueTokenExtractor("true"),
-                    new ValueTokenExtractor("TRUE"),
-                    new ValueTokenExtractor("false"),
-                    new ValueTokenExtractor("FALSE"),
-                    new ValueTokenExtractor("null"),
-                    new ValueTokenExtractor("NULL")
-                });
+            this.tokeniser = new Tokeniser(context, Extractors);
         }
 
         #endregion
@@ -60,8 +63,13 @@ namespace Expressive
 
             var tokens = this.tokeniser.Tokenise(expression);
 
-            var openCount = tokens.Select(t => t.CurrentToken).Count(t => string.Equals(t, "(", StringComparison.Ordinal));
-            var closeCount = tokens.Select(t => t.CurrentToken).Count(t => string.Equals(t, ")", StringComparison.Ordinal));
+            int openCount = 0, closeCount = 0;
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                var text = tokens[i].CurrentToken;
+                if (text == "(") openCount++;
+                else if (text == ")") closeCount++;
+            }
 
             // Bail out early if there isn't a matching set of ( and ) characters.
             if (openCount > closeCount)
@@ -126,7 +134,7 @@ namespace Expressive
                         {
                             rightHandSide = this.CompileExpression(tokens, precedence, variables, isWithinFunction);
                             // We are at the end of an expression so fake it up.
-                            currentToken = new Token(")", -1);
+                            currentToken = EndOfOperand;
                         }
 
                         leftHandSide = op.BuildExpression(previousToken, new[] { leftHandSide, rightHandSide }, this.context);
@@ -166,12 +174,12 @@ namespace Expressive
                         }
 
                         if (parenCount == 0 &&
-                            captiveTokens.Any())
+                            captiveTokens.Count > 0)
                         {
                             expressions.Add(this.CompileExpression(captiveTokens, minimumPrecedence: OperatorPrecedence.Minimum, variables: variables, isWithinFunction: true));
                             captiveTokens.Clear();
                         }
-                        else if (string.Equals(nextToken.CurrentToken, Context.ParameterSeparator.ToString(), StringComparison.Ordinal) && parenCount == 1)
+                        else if (string.Equals(nextToken.CurrentToken, ParameterSeparator, StringComparison.Ordinal) && parenCount == 1)
                         {
                             // TODO: Should we expect expressions to be null???
                             expressions.Add(this.CompileExpression(captiveTokens, minimumPrecedence: 0, variables: variables, isWithinFunction: true));
@@ -247,13 +255,13 @@ namespace Expressive
                     tokens.Dequeue();
                     leftHandSide = new ConstantValueExpression(null);
                 }
-                else if (currentToken.CurrentToken.StartsWith(Context.DateSeparator.ToString()) && currentToken.CurrentToken.EndsWith(Context.DateSeparator.ToString())) // or a date?
+                else if (currentToken.CurrentToken.StartsWith(DateSeparator) && currentToken.CurrentToken.EndsWith(DateSeparator)) // or a date?
                 {
                     CheckForExistingParticipant(leftHandSide, currentToken, isWithinFunction);
 
                     tokens.Dequeue();
 
-                    var dateToken = currentToken.CurrentToken.Replace(Context.DateSeparator.ToString(), "");
+                    var dateToken = currentToken.CurrentToken.Replace(DateSeparator, "");
 
                     // If we can't parse the date let's check for some known tags.
                     if (!DateTime.TryParse(dateToken, out var date))
@@ -282,7 +290,7 @@ namespace Expressive
                     tokens.Dequeue();
                     leftHandSide = new ConstantValueExpression(CleanString(currentToken.CurrentToken.Substring(1, currentToken.Length - 2)));
                 }
-                else if (string.Equals(currentToken.CurrentToken, Context.ParameterSeparator.ToString(), StringComparison.Ordinal)) // Make sure we ignore the parameter separator
+                else if (string.Equals(currentToken.CurrentToken, ParameterSeparator, StringComparison.Ordinal)) // Make sure we ignore the parameter separator
                 {
                     if (!isWithinFunction)
                     {
@@ -306,7 +314,7 @@ namespace Expressive
 
         private static string CleanString(string input)
         {
-            if (input.Length <= 1) { return input; }
+            if (input.Length <= 1 || input.IndexOf('\\') < 0) { return input; }
 
             // the input string can only get shorter
             // so init the buffer so we won't have to reallocate later

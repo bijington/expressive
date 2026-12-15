@@ -1,7 +1,6 @@
 ﻿using Expressive.Expressions;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Expressive.Operators.Grouping
 {
@@ -18,20 +17,19 @@ namespace Expressive.Operators.Grouping
 
         public bool CanGetCaptiveTokens(Token previousToken, Token token, Queue<Token> remainingTokens)
         {
-            var remainingTokensCopy = new Queue<Token>(remainingTokens.ToArray());
-
-            return this.GetCaptiveTokens(previousToken, token, remainingTokensCopy).Any();
+            // The opening token is always captured, even if the queue is empty.
+            return true;
         }
 
         public Token[] GetCaptiveTokens(Token previousToken, Token token, Queue<Token> remainingTokens)
         {
-            IList<Token> result = new List<Token>();
+            var result = new List<Token>();
 
             result.Add(token);
 
             var parenCount = 1;
 
-            while (remainingTokens.Any())
+            while (remainingTokens.Count > 0)
             {
                 var nextToken = remainingTokens.Dequeue();
 
@@ -57,7 +55,9 @@ namespace Expressive.Operators.Grouping
 
         public Token[] GetInnerCaptiveTokens(Token[] allCaptiveTokens)
         {
-            return allCaptiveTokens.Skip(1).Take(allCaptiveTokens.Length - 2).ToArray();
+            var inner = new Token[Math.Max(0, allCaptiveTokens.Length - 2)];
+            if (inner.Length > 0) Array.Copy(allCaptiveTokens, 1, inner, 0, inner.Length);
+            return inner;
         }
 
         public OperatorPrecedence GetPrecedence(Token previousToken)
