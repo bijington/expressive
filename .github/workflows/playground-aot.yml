@@ -16,6 +16,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Test generated bindings and compiler diagnostics
+        run: >
+          dotnet test Source/Expressive.Generators.Tests -c Release
+          -p:GeneratePackageOnBuild=false -p:DocumentationFile=
+      - name: Pack the optional analyser
+        run: dotnet pack Source/Expressive.Generators --no-build -c Release
       - name: Publish the headless Playground
         run: >
           dotnet publish Source/Expressive.Playground -c Release -r linux-x64

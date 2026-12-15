@@ -21,6 +21,8 @@ The allocation test updates a dictionary and evaluates the cached expression on 
 
 ## Model inputs
 
+The [optional source generator](../../../Source/Expressive.Generators/README.md) creates lookups for partial models marked with `[ExpressiveModel]`. To implement lookups manually, omit the attribute and use the following pattern.
+
 A model implements `IExpressiveModel` and controls which names it exposes. A lookup receives the original name without brackets. Return false for a missing variable, or true with a default value for an explicit null.
 
 ```csharp

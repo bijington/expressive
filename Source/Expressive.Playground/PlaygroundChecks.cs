@@ -4,35 +4,25 @@ using Expressive.Exceptions;
 
 namespace Expressive.Playground
 {
-    // Both the WPF menu and the native command-line target run this code.
-    internal static class PlaygroundChecks
+    // Both the MAUI app and the headless target run this code.
+    internal static partial class PlaygroundChecks
     {
         private const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
 
-        private struct Order : IExpressiveModel
+        [ExpressiveModel]
+        private readonly partial record struct Order(
+            [property: ExpressiveName("Price")] decimal UnitPrice, int Quantity, bool Discounted)
         {
-            internal int Quantity;
-            internal bool Discounted;
-
-            public bool TryGetValue(string name, out ExpressiveValue value)
-            {
-                switch (name)
-                {
-                    case "Price": value = 10m; return true;
-                    case "Quantity": value = Quantity; return true;
-                    case "Discounted": value = Discounted; return true;
-                    default: value = default(ExpressiveValue); return false;
-                }
-            }
+            [ExpressiveIgnore]
+            public DateTime Created => throw new InvalidOperationException("Ignored property was read.");
         }
 
         internal static string Run()
         {
             var total = new Expression<Order, decimal>(Total);
-            var order = new Order { Quantity = 3, Discounted = true };
+            var order = new Order(10m, 3, true);
             Check(total.Evaluate(order) == 27m, "Discounted model total");
-            order.Discounted = false;
-            order.Quantity = 4;
+            order = order with { Discounted = false, Quantity = 4 };
             Check(total.Evaluate(order) == 40m, "Updated model total");
 
             var variables = new Dictionary<string, ExpressiveValue>

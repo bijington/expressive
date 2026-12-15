@@ -1,6 +1,6 @@
 # Expressive Playground
 
-The .NET 11 MAUI app has a single **Run evaluation checks** button. It exercises scalar dictionaries, a struct model, short-circuiting, missing variables, numeric operations and the legacy API. The old WPF editor is available in Git history.
+The .NET 11 MAUI app has a single **Run evaluation checks** button. It exercises scalar dictionaries, a [source-generated](../Expressive.Generators/README.md) order model, short-circuiting, missing variables, numeric operations and the legacy API. The old WPF editor is available in Git history.
 
 ## Headless verification
 
