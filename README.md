@@ -4,6 +4,8 @@ Expressive is a cross-platform expression parsing and evaluation framework. The 
 
 Documentation on how to use the framework can be found [here](https://github.com/bijington/expressive/wiki).
 
+See [Choosing an evaluation API](Documentation/TypedMigration.md) for migration examples and compatibility notes.
+
 ## Usage Example
 
 ```c

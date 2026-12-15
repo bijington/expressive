@@ -6,6 +6,8 @@ For Native AOT, use typed dictionaries or implement `IExpressiveModel` to resolv
 
 Documentation on how to use the framework can be found [here](https://github.com/bijington/expressive/wiki).
 
+See [Choosing an evaluation API](https://github.com/bijington/expressive/blob/main/Documentation/TypedMigration.md) for migration examples and compatibility notes.
+
 ## Usage Example
 
 ```csharp
