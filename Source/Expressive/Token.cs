@@ -8,17 +8,26 @@
         /// <summary>
         /// Gets the text from the expression.
         /// </summary>
-        public string CurrentToken { get; }
+        public string CurrentToken
+        {
+            get;
+        }
 
         /// <summary>
         /// Gets the length of the text.
         /// </summary>
-        public int Length { get; }
+        public int Length
+        {
+            get;
+        }
 
         /// <summary>
         /// Gets the index where it was discovered in the text.
         /// </summary>
-        public int StartIndex { get; }
+        public int StartIndex
+        {
+            get;
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Token"/> class.

@@ -1,6 +1,6 @@
-using System.Reflection;
 using BenchmarkDotNet.Attributes;
 using Expressive.Expressions;
+using System.Reflection;
 
 namespace Expressive.Benchmarks;
 
@@ -17,11 +17,15 @@ public class ExpressionBenchmarks
     private readonly Order order = new(10m, 3, true);
     private readonly Dictionary<string, ExpressiveValue> values = new()
     {
-        ["Price"] = 10m, ["Quantity"] = 3, ["Discounted"] = true
+        ["Price"] = 10m,
+        ["Quantity"] = 3,
+        ["Discounted"] = true
     };
     private readonly Dictionary<string, object> legacyValues = new()
     {
-        ["Price"] = 10m, ["Quantity"] = 3, ["Discounted"] = true
+        ["Price"] = 10m,
+        ["Quantity"] = 3,
+        ["Discounted"] = true
     };
     private Func<string, IList<Token>> tokenise = null!;
     private Func<string, IList<string>, IExpression> compile = null!;
@@ -53,7 +57,9 @@ public class ExpressionBenchmarks
             !Equals(CompileShort().Evaluate(null), 7) || !Equals(CompileChain().Evaluate(null), 32) ||
             FirstSharedContext() != 27m || FirstFreshContext() != 27m || CachedDictionary() != 27m ||
             CachedModel() != 27m || CachedExtension() != 30m || !Equals(CachedObject(), 27m))
+        {
             throw new InvalidOperationException("Benchmark result validation failed.");
+        }
     }
 
     [Benchmark] public IList<Token> TokeniseShort() => tokenise(Short);

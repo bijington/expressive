@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Expressions.Binary.Bitwise;
+﻿using Expressive.Expressions.Binary.Bitwise;
 using Expressive.Operators;
 using Expressive.Operators.Bitwise;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Operators.Bitwise
 {

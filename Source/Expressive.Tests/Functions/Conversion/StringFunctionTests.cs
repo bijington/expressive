@@ -1,10 +1,10 @@
-﻿using System;
-using System.Globalization;
-using System.Threading;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Functions;
 using Expressive.Functions.Conversion;
 using NUnit.Framework;
+using System;
+using System.Globalization;
+using System.Threading;
 
 namespace Expressive.Tests.Functions.Conversion
 {

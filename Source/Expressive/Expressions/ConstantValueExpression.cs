@@ -4,7 +4,10 @@ namespace Expressive.Expressions
 {
     internal class ConstantValueExpression : ITypedExpression
     {
-        private EvaluationValue Value { get; }
+        private EvaluationValue Value
+        {
+            get;
+        }
 
         internal ConstantValueExpression(EvaluationValue value)
         {

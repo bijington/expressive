@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Expressive.Helpers;
+﻿using Expressive.Helpers;
+using System.Collections.Generic;
 
 namespace Expressive.Expressions.Unary.Additive
 {

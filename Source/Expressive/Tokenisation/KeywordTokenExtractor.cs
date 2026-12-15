@@ -16,7 +16,11 @@ namespace Expressive.Tokenisation
 
         public KeywordTokenExtractor(IEnumerable<string> keywords)
         {
-            if (keywords is null) throw new ArgumentNullException(nameof(keywords));
+            if (keywords is null)
+            {
+                throw new ArgumentNullException(nameof(keywords));
+            }
+
             var names = keywords.ToArray();
             this.getKeywords = _ => names;
         }
@@ -30,7 +34,9 @@ namespace Expressive.Tokenisation
                 if (name.Length == 0 || name.Length > remaining ||
                     (comparison == StringComparison.Ordinal && expression[currentIndex] != name[0]) ||
                     string.Compare(expression, currentIndex, name, 0, name.Length, comparison) != 0)
+                {
                     continue;
+                }
 
                 // Case-insensitive matches must retain the original spelling for diagnostics and custom operators.
                 return new Token(comparison == StringComparison.Ordinal ? name : expression.Substring(currentIndex, name.Length), currentIndex);

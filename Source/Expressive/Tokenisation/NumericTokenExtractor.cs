@@ -41,7 +41,9 @@ namespace Expressive.Tokenisation
                 }
 
                 if ((numberStyles & NumberStyles.AllowDecimalPoint) == 0 || character != context.DecimalSeparator)
+                {
                     break;
+                }
 
                 numberStyles &= ~NumberStyles.AllowDecimalPoint;
                 index++;

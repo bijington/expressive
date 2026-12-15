@@ -1,5 +1,5 @@
-﻿using System;
-using Expressive.Operators;
+﻿using Expressive.Operators;
+using System;
 
 namespace Expressive.Exceptions
 {
@@ -11,7 +11,10 @@ namespace Expressive.Exceptions
         /// <summary>
         /// Gets the tag of the operator already used.
         /// </summary>
-        public string Tag { get; }
+        public string Tag
+        {
+            get;
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="OperatorNameAlreadyRegisteredException"/> class.

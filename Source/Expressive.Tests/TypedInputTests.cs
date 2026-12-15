@@ -15,7 +15,9 @@ namespace Expressive.Tests
             var expression = new Expression<decimal>(Total);
             var input = new Dictionary<string, ExpressiveValue>
             {
-                ["Price"] = 10m, ["Quantity"] = 3, ["Discounted"] = true
+                ["Price"] = 10m,
+                ["Quantity"] = 3,
+                ["Discounted"] = true
             };
             Assert.AreEqual(27m, expression.Evaluate(input));
             input["Discounted"] = false;
@@ -57,13 +59,19 @@ namespace Expressive.Tests
             var dictionary = new Expression<decimal>(Total);
             var values = new Dictionary<string, ExpressiveValue>
             {
-                ["Price"] = 10m, ["Quantity"] = 3, ["Discounted"] = true
+                ["Price"] = 10m,
+                ["Quantity"] = 3,
+                ["Discounted"] = true
             };
             decimal result = 0;
             long start = 0;
             for (int i = 0; i < 1100; i++)
             {
-                if (i == 100) start = System.GC.GetAllocatedBytesForCurrentThread();
+                if (i == 100)
+                {
+                    start = System.GC.GetAllocatedBytesForCurrentThread();
+                }
+
                 values["Quantity"] = i;
                 result = dictionary.Evaluate(values);
             }

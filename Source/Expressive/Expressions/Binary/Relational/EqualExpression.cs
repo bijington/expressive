@@ -15,7 +15,11 @@ namespace Expressive.Expressions.Binary.Relational
         internal override EvaluationValue EvaluateCore(EvaluationValue left, IExpression right, IDictionary<string, object> variables)
         {
             var value = EvaluationValue.Evaluate(right, variables);
-            if (left.IsNull || value.IsNull) return EvaluationValue.From(left.IsNull == value.IsNull);
+            if (left.IsNull || value.IsNull)
+            {
+                return EvaluationValue.From(left.IsNull == value.IsNull);
+            }
+
             return EvaluationValue.From(left.Compare(value, this.Context) == 0);
         }
     }

@@ -1,6 +1,6 @@
-﻿using System;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Expressions
 {
@@ -68,7 +68,11 @@ namespace Expressive.Tests.Expressions
         [Test]
         public void TestUnsupportedValue()
         {
-            var unsupportedValue = new {Name = "Shaun", Age = 99};
+            var unsupportedValue = new
+            {
+                Name = "Shaun",
+                Age = 99
+            };
             var constantValueExpression = new ConstantValueExpression(unsupportedValue);
 
             Assert.AreEqual(unsupportedValue, constantValueExpression.Evaluate(null));

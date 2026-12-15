@@ -1,13 +1,16 @@
-﻿using System;
-using System.Linq;
-using Expressive.Functions;
+﻿using Expressive.Functions;
 using NUnit.Framework;
+using System;
+using System.Linq;
 
 namespace Expressive.Tests.Functions
 {
     public abstract class FunctionBaseTestBase
     {
-        protected abstract IFunction ActualFunction { get; }
+        protected abstract IFunction ActualFunction
+        {
+            get;
+        }
 
         protected void AssertException(Type exceptionType, string exceptionMessage, params object[] values)
         {

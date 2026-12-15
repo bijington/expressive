@@ -1,7 +1,7 @@
-﻿using System;
-using Expressive.Functions;
+﻿using Expressive.Functions;
 using Expressive.Functions.String;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Functions.String
 {
@@ -20,7 +20,7 @@ namespace Expressive.Tests.Functions.String
             var left = "left";
             var right = "right";
 
-            Assert.AreEqual(left+right, this.Evaluate(left, right));
+            Assert.AreEqual(left + right, this.Evaluate(left, right));
         }
 
         [Test]
@@ -64,7 +64,7 @@ namespace Expressive.Tests.Functions.String
         [Test]
         public void TestWithParametersAndNull()
         {
-            
+
             //Assert.AreEqual(null, this.Evaluate(0, -10, 57, 45, null));
         }
 

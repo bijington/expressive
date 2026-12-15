@@ -1,6 +1,6 @@
-﻿using System.Globalization;
-using Expressive.Tokenisation;
+﻿using Expressive.Tokenisation;
 using NUnit.Framework;
+using System.Globalization;
 
 namespace Expressive.Tests.Tokenisation
 {

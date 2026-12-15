@@ -56,7 +56,11 @@ namespace Expressive.Operators.Grouping
         public Token[] GetInnerCaptiveTokens(Token[] allCaptiveTokens)
         {
             var inner = new Token[Math.Max(0, allCaptiveTokens.Length - 2)];
-            if (inner.Length > 0) Array.Copy(allCaptiveTokens, 1, inner, 0, inner.Length);
+            if (inner.Length > 0)
+            {
+                Array.Copy(allCaptiveTokens, 1, inner, 0, inner.Length);
+            }
+
             return inner;
         }
 

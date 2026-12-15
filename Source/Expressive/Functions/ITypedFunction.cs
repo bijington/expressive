@@ -7,7 +7,10 @@ namespace Expressive.Functions
     public interface ITypedFunction
     {
         /// <summary>Gets the name used in expression text.</summary>
-        string Name { get; }
+        string Name
+        {
+            get;
+        }
 
         /// <summary>Evaluates this call. Only accessed arguments are evaluated.</summary>
         ExpressiveValue Evaluate(ExpressionArguments arguments);
@@ -23,7 +26,10 @@ namespace Expressive.Functions
             this.callback = callback;
         }
 
-        public override string Name { get; }
+        public override string Name
+        {
+            get;
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context) =>
             this.callback(new ExpressionArguments(parameters, variables)).Value;

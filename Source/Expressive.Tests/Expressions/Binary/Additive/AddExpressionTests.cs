@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
 using Expressive.Expressions.Binary.Additive;
-using NUnit.Framework;
 using Moq;
+using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace Expressive.Tests.Expressions.Binary.Additive
 {

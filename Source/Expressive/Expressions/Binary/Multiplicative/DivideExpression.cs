@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Expressive.Helpers;
+using System;
 using System.Collections.Generic;
-using Expressive.Helpers;
 
 namespace Expressive.Expressions.Binary.Multiplicative
 {
@@ -18,10 +18,14 @@ namespace Expressive.Expressions.Binary.Multiplicative
         {
             var value = EvaluationValue.Evaluate(right, variables);
             if (left.IsNumeric && value.IsNumeric)
+            {
                 return left.Calculate(EvaluationValue.Operation.Divide, value);
+            }
 
             if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+            {
                 return default;
+            }
 
             return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) =>
                 l is null || r is null || IsReal(l) || IsReal(r)

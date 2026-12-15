@@ -1,9 +1,9 @@
 ﻿using Expressive.Expressions;
+using Expressive.Expressions.Binary.Additive;
+using Expressive.Expressions.Unary.Additive;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Expressive.Expressions.Binary.Additive;
-using Expressive.Expressions.Unary.Additive;
 
 namespace Expressive.Operators.Additive
 {

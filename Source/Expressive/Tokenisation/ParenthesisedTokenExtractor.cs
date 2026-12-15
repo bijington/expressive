@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
+using System.Collections.Generic;
 
 namespace Expressive.Tokenisation
 {

@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Expressive.Helpers;
+﻿using Expressive.Helpers;
+using System.Collections.Generic;
 
 namespace Expressive.Expressions.Binary.Additive
 {
@@ -17,10 +17,14 @@ namespace Expressive.Expressions.Binary.Additive
         {
             var value = EvaluationValue.Evaluate(right, variables);
             if (left.IsNumeric && value.IsNumeric)
+            {
                 return left.Calculate(EvaluationValue.Operation.Subtract, value);
+            }
 
             if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+            {
                 return default;
+            }
 
             return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Subtract));
         }

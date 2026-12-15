@@ -25,11 +25,11 @@ namespace Expressive.Helpers
         /// </summary>
         /// <param name="lhs">The first object to compare.</param>
         /// <param name="rhs">The second object to compare.</param>
-        /// <param name="context">Any additional <see cref="Context"/> that may effect the comparion 
+        /// <param name="context">Any additional <see cref="Context"/> that may effect the comparion
         /// (e.g. string case sensitivity, etc.).</param>
         /// <returns>A signed integer that indicates the relative values of <paramref name="lhs"/>
         /// and <paramref name="rhs"/>, as shown in the following table.Value Meaning Less than zero
-        /// <paramref name="lhs"/> is less than <paramref name="rhs"/>.Zero <paramref name="lhs"/> 
+        /// <paramref name="lhs"/> is less than <paramref name="rhs"/>.Zero <paramref name="lhs"/>
         /// equals <paramref name="rhs"/>. Greater than zero <paramref name="lhs"/> is greater than
         /// <paramref name="rhs"/>.</returns>
         public static int CompareUsingMostPreciseType(object lhs, object rhs, Context context)

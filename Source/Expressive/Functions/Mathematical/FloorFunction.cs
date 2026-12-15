@@ -8,7 +8,13 @@ namespace Expressive.Functions.Mathematical
     {
         #region FunctionBase Members
 
-        public override string Name { get { return "Floor"; } }
+        public override string Name
+        {
+            get
+            {
+                return "Floor";
+            }
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {

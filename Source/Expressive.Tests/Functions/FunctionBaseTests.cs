@@ -1,11 +1,11 @@
-﻿using System;
-using System.Linq;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Functions;
 using Moq;
 using NUnit.Framework;
 using NUnit.Framework.Constraints;
+using System;
+using System.Linq;
 
 namespace Expressive.Tests.Functions
 {

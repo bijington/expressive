@@ -31,7 +31,10 @@ namespace Expressive.Functions.Statistical
                     var value = EvaluationValue.Evaluate(parameter, variables);
                     if (value.Enumerable != null)
                     {
-                        foreach (var item in value.Enumerable) Add(counts, EvaluationValue.FromObject(item));
+                        foreach (var item in value.Enumerable)
+                        {
+                            Add(counts, EvaluationValue.FromObject(item));
+                        }
                     }
                     else
                     {
@@ -39,7 +42,11 @@ namespace Expressive.Functions.Statistical
                     }
                 }
 
-                if (counts.Count == 0) throw new InvalidOperationException("Sequence contains no elements");
+                if (counts.Count == 0)
+                {
+                    throw new InvalidOperationException("Sequence contains no elements");
+                }
+
                 var best = default(Frequency);
                 var result = default(ExpressiveValue);
                 foreach (var pair in counts)
@@ -66,7 +73,11 @@ namespace Expressive.Functions.Statistical
         private static void Add(Dictionary<ExpressiveValue, Frequency> counts, EvaluationValue value)
         {
             var key = new ExpressiveValue(value);
-            if (!counts.TryGetValue(key, out var frequency)) frequency.First = counts.Count;
+            if (!counts.TryGetValue(key, out var frequency))
+            {
+                frequency.First = counts.Count;
+            }
+
             frequency.Count++;
             counts[key] = frequency;
         }

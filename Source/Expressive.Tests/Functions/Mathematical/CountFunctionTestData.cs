@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using Expressive.Functions.Mathematical;
+using System.Collections.Generic;
 using System.Linq;
-using Expressive.Functions.Mathematical;
 
 namespace Expressive.Tests.Functions.Mathematical
 {
@@ -9,9 +9,15 @@ namespace Expressive.Tests.Functions.Mathematical
     /// </summary>
     public class CountFunctionTestData
     {
-        public int ExpectedCount { get; }
+        public int ExpectedCount
+        {
+            get;
+        }
 
-        public IEnumerable<object> Values { get; }
+        public IEnumerable<object> Values
+        {
+            get;
+        }
 
         public CountFunctionTestData(int expectedCount, params object[] values)
         {

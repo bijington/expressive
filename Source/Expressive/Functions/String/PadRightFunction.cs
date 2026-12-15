@@ -15,7 +15,10 @@ namespace Expressive.Functions.String
 
             var value = EvaluationValue.Evaluate(parameters[0], variables);
             var length = EvaluationValue.Evaluate(parameters[1], variables);
-            if (value.IsNull || length.IsNull) return default;
+            if (value.IsNull || length.IsNull)
+            {
+                return default;
+            }
 
             var text = value.Format();
             var width = length.ToInt32();

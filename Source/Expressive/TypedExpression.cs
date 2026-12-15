@@ -23,7 +23,11 @@ namespace Expressive
 
         private static bool Lookup(IReadOnlyDictionary<string, ExpressiveValue> variables, string name, out ExpressiveValue value)
         {
-            if (variables != null) return variables.TryGetValue(name, out value);
+            if (variables != null)
+            {
+                return variables.TryGetValue(name, out value);
+            }
+
             value = default;
             return false;
         }
@@ -69,7 +73,10 @@ namespace Expressive
         private sealed class Input : TypedVariables
         {
             private readonly VariableLookup<T> lookup;
-            internal T Model { get; set; }
+            internal T Model
+            {
+                get; set;
+            }
 
             internal Input(VariableLookup<T> lookup) => this.lookup = lookup;
 
@@ -83,11 +90,18 @@ namespace Expressive
         protected TypedVariables() : base(null) { }
 
         // Extensions may retain their dictionary after Evaluate returns.
-        internal bool Exposed { get; private set; }
+        internal bool Exposed
+        {
+            get; private set;
+        }
 
         internal static IDictionary<string, object> ForExtension(IDictionary<string, object> variables)
         {
-            if (variables is TypedVariables typed) typed.Exposed = true;
+            if (variables is TypedVariables typed)
+            {
+                typed.Exposed = true;
+            }
+
             return variables;
         }
 

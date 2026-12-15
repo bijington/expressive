@@ -8,7 +8,13 @@ namespace Expressive.Functions.Mathematical
     {
         #region FunctionBase Members
 
-        public override string Name { get { return "Random"; } }
+        public override string Name
+        {
+            get
+            {
+                return "Random";
+            }
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
@@ -16,7 +22,7 @@ namespace Expressive.Functions.Mathematical
 
             var min = EvaluationValue.Evaluate(parameters[0], variables);
             var max = EvaluationValue.Evaluate(parameters[1], variables);
-            
+
             var random = new Random(DateTime.UtcNow.Millisecond);
 
             if (min.IsInt32 && max.IsInt32)

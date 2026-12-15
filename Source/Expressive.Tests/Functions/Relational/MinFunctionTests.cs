@@ -1,7 +1,7 @@
-﻿using System;
-using Expressive.Functions;
+﻿using Expressive.Functions;
 using Expressive.Functions.Relational;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Functions.Relational
 {

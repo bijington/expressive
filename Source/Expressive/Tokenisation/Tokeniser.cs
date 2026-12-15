@@ -41,12 +41,19 @@ namespace Expressive.Tokenisation
                 foreach (var extractor in this.tokenExtractors)
                 {
                     token = extractor.ExtractToken(expression, index, this.context);
-                    if (token != null) break;
+                    if (token != null)
+                    {
+                        break;
+                    }
                 }
 
                 if (token == null && !char.IsWhiteSpace(expression[index]))
                 {
-                    if (unknownStart < 0) unknownStart = index;
+                    if (unknownStart < 0)
+                    {
+                        unknownStart = index;
+                    }
+
                     index++;
                     continue;
                 }
@@ -57,12 +64,18 @@ namespace Expressive.Tokenisation
                     unknownStart = -1;
                 }
 
-                if (token != null) tokens.Add(token);
+                if (token != null)
+                {
+                    tokens.Add(token);
+                }
+
                 index += token?.Length ?? 1;
             }
 
             if (unknownStart >= 0)
+            {
                 tokens.Add(new Token(expression.Substring(unknownStart), unknownStart));
+            }
 
             return tokens;
         }

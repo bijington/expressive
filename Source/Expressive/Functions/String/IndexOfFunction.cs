@@ -1,6 +1,6 @@
 ﻿using Expressive.Expressions;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
@@ -15,11 +15,19 @@ namespace Expressive.Functions.String
             this.ValidateParameterCount(parameters, -1, 2);
 
             var source = EvaluationValue.Evaluate(parameters[0], variables);
-            if (source.IsNull) return default;
+            if (source.IsNull)
+            {
+                return default;
+            }
+
             if (source.Text is string text)
             {
                 var match = EvaluationValue.Evaluate(parameters[1], variables);
-                if (match.IsNull) return default;
+                if (match.IsNull)
+                {
+                    return default;
+                }
+
                 var search = match.Format();
                 var start = parameters.Length > 2 ? EvaluationValue.Evaluate(parameters[2], variables).ToInt32() : 0;
                 return EvaluationValue.From(text.IndexOf(search, start, context.EqualityStringComparison));
@@ -37,13 +45,20 @@ namespace Expressive.Functions.String
                     if (current.Text is string inner
                         ? inner.Equals(match.Text, context.EqualityStringComparison)
                         : !current.IsNull && match.SameValue(current))
+                    {
                         return EvaluationValue.From(index);
+                    }
+
                     index++;
                 }
                 return EvaluationValue.From(-1);
             }
 
-            if (source.Reference != null && !(source.Reference is IComparable)) return EvaluationValue.From(-1);
+            if (source.Reference != null && !(source.Reference is IComparable))
+            {
+                return EvaluationValue.From(-1);
+            }
+
             var candidate = EvaluationValue.Evaluate(parameters[1], variables);
             return EvaluationValue.From(source.MatchesExact(candidate) ? 0 : -1);
         }

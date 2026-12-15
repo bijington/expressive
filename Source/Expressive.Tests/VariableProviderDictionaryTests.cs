@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Moq;
+using NUnit.Framework;
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using Moq;
-using NUnit.Framework;
 
 namespace Expressive.Tests
 {

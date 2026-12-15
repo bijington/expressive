@@ -27,7 +27,10 @@ namespace Expressive.Functions.Statistical
                     {
                         foreach (var item in value.Enumerable)
                         {
-                            if (item != null) values.Add(Convert.ToDecimal(item));
+                            if (item != null)
+                            {
+                                values.Add(Convert.ToDecimal(item));
+                            }
                         }
                     }
                     else if (!value.IsNull)

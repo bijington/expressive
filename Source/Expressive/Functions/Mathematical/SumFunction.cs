@@ -9,7 +9,13 @@ namespace Expressive.Functions.Mathematical
     {
         #region IFunction Members
 
-        public override string Name { get { return "Sum"; } }
+        public override string Name
+        {
+            get
+            {
+                return "Sum";
+            }
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
@@ -34,8 +40,16 @@ namespace Expressive.Functions.Mathematical
 
         internal static EvaluationValue Add(EvaluationValue left, EvaluationValue right)
         {
-            if (left.IsNull) left = EvaluationValue.From(0);
-            if (right.IsNull) right = EvaluationValue.From(0);
+            if (left.IsNull)
+            {
+                left = EvaluationValue.From(0);
+            }
+
+            if (right.IsNull)
+            {
+                right = EvaluationValue.From(0);
+            }
+
             return left.IsNumeric && right.IsNumeric
                 ? left.Calculate(EvaluationValue.Operation.Add, right)
                 : EvaluationValue.FromObject(Numbers.Add(left.ToObject(), right.ToObject()));

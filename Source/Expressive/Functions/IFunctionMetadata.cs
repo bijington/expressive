@@ -8,6 +8,9 @@ namespace Expressive.Functions
         /// <summary>
         /// Gets the name of the Function.
         /// </summary>
-        string Name { get; }
+        string Name
+        {
+            get;
+        }
     }
 }

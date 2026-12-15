@@ -1,10 +1,10 @@
 ﻿using Expressive.Exceptions;
+using NUnit.Framework;
+using NUnit.Framework.Constraints;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
-using NUnit.Framework;
-using NUnit.Framework.Constraints;
 
 namespace Expressive.Tests
 {
@@ -141,10 +141,10 @@ namespace Expressive.Tests
             Assert.AreEqual(true, new Expression("!false").Evaluate());
             Assert.AreEqual(true, new Expression("false || 1").Evaluate());
             Assert.AreEqual(false, new Expression("false || !(true && true)").Evaluate());
-			Assert.AreEqual(false, new Expression("[child1] == true || [child2] == true").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
-			Assert.AreEqual(true, new Expression("[child1] == false || [child2] == true").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
-			Assert.AreEqual(false, new Expression("[child1] == true && [child2] == true").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
-			Assert.AreEqual(true, new Expression("[child1] == false && [child2] == false").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
+            Assert.AreEqual(false, new Expression("[child1] == true || [child2] == true").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
+            Assert.AreEqual(true, new Expression("[child1] == false || [child2] == true").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
+            Assert.AreEqual(false, new Expression("[child1] == true && [child2] == true").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
+            Assert.AreEqual(true, new Expression("[child1] == false && [child2] == false").Evaluate(new Dictionary<string, object> { ["child1"] = new Expression("1 == 0"), ["child2"] = new Expression("1 == 0") }));
         }
 
         [Test]

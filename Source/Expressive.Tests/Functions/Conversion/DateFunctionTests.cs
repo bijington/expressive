@@ -1,8 +1,8 @@
-﻿using System;
-using Expressive.Exceptions;
+﻿using Expressive.Exceptions;
 using Expressive.Functions;
 using Expressive.Functions.Conversion;
 using NUnit.Framework;
+using System;
 
 namespace Expressive.Tests.Functions.Conversion
 {
@@ -19,7 +19,7 @@ namespace Expressive.Tests.Functions.Conversion
         public void TestEvaluateWithDateTime()
         {
             object dateTimeNow = DateTime.Now;
-            
+
             // If a DateTime goes in then the same should come out.
             Assert.AreEqual(dateTimeNow, this.Evaluate(dateTimeNow));
         }
@@ -51,7 +51,7 @@ namespace Expressive.Tests.Functions.Conversion
         [Test]
         public void TestEvaluateWithNull()
         {
-            Assert.IsNull(this.Evaluate(new object[] {null}));
+            Assert.IsNull(this.Evaluate(new object[] { null }));
         }
 
         [Test]

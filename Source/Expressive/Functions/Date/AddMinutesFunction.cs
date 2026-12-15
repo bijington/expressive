@@ -16,7 +16,10 @@ namespace Expressive.Functions.Date
             var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
             var minutesObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (dateObject.IsNull || minutesObject.IsNull) { return default; }
+            if (dateObject.IsNull || minutesObject.IsNull)
+            {
+                return default;
+            }
 
             var date = dateObject.AsDateTime(context.CurrentCulture);
             var minutes = minutesObject.AsDouble(context.CurrentCulture);

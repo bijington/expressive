@@ -18,7 +18,9 @@ namespace Expressive.Tokenisation
             if (end > expression.Length ||
                 (end < expression.Length && char.IsLetterOrDigit(expression[end]) && this.value != ",") ||
                 string.Compare(expression, currentIndex, this.value, 0, length, context.ParsingStringComparison) != 0)
+            {
                 return null;
+            }
 
             return new Token(this.value, currentIndex);
         }

@@ -6,7 +6,13 @@ namespace Expressive.Functions.Mathematical
 {
     internal class EFunction : TypedFunction
     {
-        public override string Name { get { return "E"; } }
+        public override string Name
+        {
+            get
+            {
+                return "E";
+            }
+        }
 
         internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {

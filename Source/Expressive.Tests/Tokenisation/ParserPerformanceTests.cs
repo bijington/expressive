@@ -65,7 +65,11 @@ namespace Expressive.Tests.Tokenisation
             Assert.IsNull(extractor.ExtractToken(input, 0, context));
 
             long start = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) extractor.ExtractToken(input, 0, context);
+            for (int i = 0; i < 1000; i++)
+            {
+                extractor.ExtractToken(input, 0, context);
+            }
+
             long allocated = GC.GetAllocatedBytesForCurrentThread() - start;
             Assert.AreEqual(0L, allocated);
         }

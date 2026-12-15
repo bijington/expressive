@@ -10,7 +10,10 @@ namespace Expressive.Exceptions
         /// <summary>
         /// Gets the token that is missing from the <see cref="Expression"/>.
         /// </summary>
-        public char MissingToken { get; private set; }
+        public char MissingToken
+        {
+            get; private set;
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MissingTokenException"/> class with a specified error message and missing token.

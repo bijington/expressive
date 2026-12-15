@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
 using Assert = NUnit.Framework.Assert;
 
 namespace Expressive.Tests.Expressions
