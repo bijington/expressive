@@ -1,4 +1,5 @@
 using Expressive.Exceptions;
+using Expressive.Typed;
 using NUnit.Framework;
 using System;
 

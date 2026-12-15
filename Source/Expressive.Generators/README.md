@@ -16,6 +16,7 @@ Reference the analyser alongside a version of ExpressiveParser that provides `IE
 
 ```csharp
 using Expressive;
+using Expressive.Typed;
 
 var total = new Expression<Order, decimal>(
     "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]");

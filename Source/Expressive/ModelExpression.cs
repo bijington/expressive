@@ -7,6 +7,10 @@ namespace Expressive
         bool TryGetValue(string name, out ExpressiveValue value);
     }
 
+}
+
+namespace Expressive.Typed
+{
     /// <summary>Evaluates an expression using a model that controls variable names and case sensitivity.</summary>
     public sealed class Expression<TModel, TResult> where TModel : IExpressiveModel
     {

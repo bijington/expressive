@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using Expressive.Expressions;
+using Expressive.Typed;
 using System.Reflection;
 
 namespace Expressive.Benchmarks;

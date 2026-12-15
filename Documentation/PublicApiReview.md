@@ -9,7 +9,7 @@ The SDK package comparison passed against 3.0.1 with parameter-name checks enabl
 A .NET 10 client compiled once against 3.0.1 ran with each current assembly (netstandard2.0 and net10.0). Eight probes matched for decimal arithmetic with exact and case-insensitive names, nested expressions, collection sums, division, missing variables, null and lazy conditional evaluation. Two changes deserve release notes.
 
 - The default expression's registered function and operator lists were empty in 3.0.1. The current build exposed 66 functions and 22 operators. Consumers displaying these lists will see entries.
-- A consumer importing both Expressive and System.Linq.Expressions compiled against 3.0.1 but failed on recompilation with CS0104 for `Expression<Func<int, int>>`. Decide before publishing whether to move the typed classes to a separate namespace or accept the [alias requirement](TypedMigration.md#check-the-boundaries). A separate namespace would let consumers opt in.
+- A consumer importing both Expressive and System.Linq.Expressions compiled against 3.0.1 but failed on recompilation with CS0104 for `Expression<Func<int, int>>`. The generic wrappers now live in `Expressive.Typed`, preserving existing imports. See the [alias guidance](TypedMigration.md#check-the-boundaries) for callers opting into both namespaces.
 
 ## Decisions before any deprecation
 

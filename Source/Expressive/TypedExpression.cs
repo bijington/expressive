@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 
-namespace Expressive
+namespace Expressive.Typed
 {
     /// <summary>Evaluates an expression with mixed scalar variables and a typed result.</summary>
     public sealed class Expression<TResult>
@@ -37,6 +37,10 @@ namespace Expressive
             this.evaluator.Evaluate(variables);
     }
 
+}
+
+namespace Expressive
+{
     internal delegate bool VariableLookup<T>(T input, string name, out ExpressiveValue value);
 
     internal sealed class TypedEvaluator<T, TResult>
