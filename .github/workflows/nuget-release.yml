@@ -28,12 +28,20 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore .\Source\Expressive\Expressive.csproj
 
+      - name: Determine numeric assembly version
+        run: |
+          $version = "${{ steps.get_version.outputs.version-without-v }}"
+          "ASSEMBLY_VERSION=$($version.Split('-')[0]).0" >> $env:GITHUB_ENV
+
       - name: Build
-        run: dotnet build --configuration Release --no-restore .\Source\Expressive\Expressive.csproj /p:Version=${{ steps.get_version.outputs.version-without-v }} /p:AssemblyVersion=${{ steps.get_version.outputs.version-without-v }} /p:FileVersion=${{ steps.get_version.outputs.version-without-v }}
+        run: dotnet build --configuration Release --no-restore .\Source\Expressive\Expressive.csproj /p:Version=${{ steps.get_version.outputs.version-without-v }} /p:AssemblyVersion=${{ env.ASSEMBLY_VERSION }} /p:FileVersion=${{ env.ASSEMBLY_VERSION }}
 
       - name: Pack
         run: dotnet pack .\Source\Expressive\Expressive.csproj -c Release /p:Version=${{ steps.get_version.outputs.version-without-v }} --no-build --output .
         
+      - name: Pack optional model generator
+        run: dotnet pack Source/Expressive.Generators -c Release -p:Version=${{ steps.get_version.outputs.version-without-v }} --output .
+
       - name: Push
         run: dotnet nuget push ExpressiveParser.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
         env:
@@ -43,3 +51,6 @@ jobs:
         run: dotnet nuget push ExpressiveParser.${{ steps.get_version.outputs.version-without-v }}.snupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
         env:
           GITHUB_TOKEN: ${{ secrets.NUGET_API_KEY }}
+
+      - name: Push optional model generator
+        run: dotnet nuget push ExpressiveParser.Generators.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
