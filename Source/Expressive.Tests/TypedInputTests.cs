@@ -1,6 +1,7 @@
 using Expressive.Exceptions;
 using Expressive.Typed;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 
 namespace Expressive.Tests
@@ -8,6 +9,31 @@ namespace Expressive.Tests
     [TestFixture]
     public class TypedInputTests
     {
+        [Test]
+        public void TryGetRequiresAnExactNonNullScalar()
+        {
+            Check(1, 1);
+            Check(2L, 2L);
+            Check(3m, 3m);
+            Check(4d, 4d);
+            Check(false, false);
+            Check("text", "text");
+            Check(DateTime.MinValue, DateTime.MinValue);
+            ExpressiveValue number = 1;
+            Assert.IsFalse(number.TryGet(out long mismatch));
+            Assert.AreEqual(0L, mismatch);
+            Assert.IsFalse(number.TryGet(out object boxed));
+            Assert.IsNull(boxed);
+            Assert.IsFalse(default(ExpressiveValue).TryGet(out string empty));
+            Assert.IsNull(empty);
+        }
+
+        private static void Check<T>(ExpressiveValue scalar, T expected)
+        {
+            Assert.IsTrue(scalar.TryGet(out T actual));
+            Assert.AreEqual(expected, actual);
+        }
+
         private const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
 
         [Test]

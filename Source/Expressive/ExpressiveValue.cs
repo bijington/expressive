@@ -19,6 +19,9 @@ namespace Expressive
         /// <summary>Reads the value using the same cast rules as generic expression evaluation.</summary>
         public T Get<T>() => this.Value.Get<T>();
 
+        /// <summary>Reads an exact scalar type without conversion. Null and mismatches return false and default.</summary>
+        public bool TryGet<T>(out T value) => this.Value.TryGet(out value);
+
         /// <summary>Compares both the stored type and value.</summary>
         public bool Equals(ExpressiveValue other) => this.Value.SameValue(other.Value);
 

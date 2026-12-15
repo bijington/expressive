@@ -110,6 +110,24 @@ namespace Expressive.Expressions
         }
 
         // Bind once per closed type so even older JITs need no (T)(object) round trip.
+        internal bool TryGet<T>(out T value)
+        {
+            if ((this.kind == Kind.Int32 && typeof(T) == typeof(int)) ||
+                (this.kind == Kind.Int64 && typeof(T) == typeof(long)) ||
+                (this.kind == Kind.Decimal && typeof(T) == typeof(decimal)) ||
+                (this.kind == Kind.Double && typeof(T) == typeof(double)) ||
+                (this.kind == Kind.Boolean && typeof(T) == typeof(bool)) ||
+                (this.kind == Kind.Date && typeof(T) == typeof(DateTime)) ||
+                (this.kind == Kind.Other && typeof(T) == typeof(string) && this.original is string))
+            {
+                value = this.Get<T>();
+                return true;
+            }
+
+            value = default;
+            return false;
+        }
+
         internal T Get<T>() => Reader<T>.Read(this);
 
         private static class Reader<T>

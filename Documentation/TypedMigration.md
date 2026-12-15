@@ -8,7 +8,7 @@ This guide covers the development branch. The typed expression classes are unava
 | Scalar inputs by name and a known result type | `Expression<TResult>.Evaluate(values)` |
 | A model that resolves scalar variables directly | `Expression<TModel, TResult>.Evaluate(model)` with `IExpressiveModel` |
 | A nullable or varying scalar result | `Expression<ExpressiveValue>` when the caller knows how to interpret each result |
-| Collections, nested expressions, variable discovery, an existing `IVariableProvider` or callback-based `EvaluateAsync` | Keep `Expression` |
+| Collections, nested expressions, an existing `IVariableProvider` or callback-based `EvaluateAsync` | Keep `Expression` |
 
 ## Move one formula at a time
 
@@ -39,7 +39,7 @@ Reuse the expression across evaluations. For reflection-free model access, imple
 
 - **Names.** With object dictionaries, `IgnoreCaseForParsing` allows `[price]` to match `Price`. Typed dictionaries use their own comparer. Pass `StringComparer.OrdinalIgnoreCase` to the dictionary constructor for case-insensitive names. A model receives the name without brackets and controls matching itself.
 - **Values.** Supported scalar types are `bool`, `int`, `long`, `decimal`, `double`, `DateTime` and `string`. For a present null, return true from the model with `default(ExpressiveValue)`. Return false for a missing variable. Reading a missing variable raises `ExpressiveException`. An unselected branch of `If` can leave it unread.
-- **Results.** Choose the actual result type. For example, `5/2` returns a double. Asking for an int causes an `ExpressiveException` wrapping an `InvalidCastException`. Check `IsNull` before calling `Get<T>()` on an `ExpressiveValue`. A mismatched cast there throws directly. Returning `object` can reintroduce boxing.
+- **Results.** Choose the actual result type. For example, `5/2` returns a double. Asking for an int causes an `ExpressiveException` wrapping an `InvalidCastException`. Both typed wrappers expose `ReferencedVariables` before evaluation, including unselected branches. Use `value.TryGet(out decimal amount)` to probe an exact scalar type. Null and mismatches return false and set the output to default. Check `IsNull` before calling `Get<T>()` on an `ExpressiveValue`. A mismatched cast there throws directly. Returning `object` can reintroduce boxing.
 - **Extensions.** Register functions and operators on a shared `Context` before evaluation and pass it to the constructor. When an object callback receives typed inputs, use `TryGetValue`. The adapter does not support indexing, enumeration or mutation. Keep object inputs for callbacks requiring those operations. See [typed extensions](Performance/Typed/Extensions.md) and [input benchmarks](Performance/Typed/Inputs.md).
 - **LINQ expression trees.** Importing both `Expressive.Typed` and `System.Linq.Expressions` makes unqualified `Expression<T>` ambiguous. Alias the LINQ namespace with `using Linq = System.Linq.Expressions;` and write `Linq.Expression<Func<int, int>>` for a tree.
 
