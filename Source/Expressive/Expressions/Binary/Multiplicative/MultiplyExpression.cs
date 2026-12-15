@@ -19,6 +19,9 @@ namespace Expressive.Expressions.Binary.Multiplicative
             if (left.IsNumeric && value.IsNumeric)
                 return left.Calculate(EvaluationValue.Operation.Multiply, value);
 
+            if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+                return default;
+
             return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Multiply));
         }
     }

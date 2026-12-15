@@ -1,115 +1,51 @@
-﻿using System;
-using System.Collections;
-using System.Text;
-using Expressive.Expressions;
+﻿using Expressive.Expressions;
+using System.Collections.Generic;
+using System;
 
 namespace Expressive.Functions.String
 {
-    internal class IndexOfFunction : FunctionBase
+    internal class IndexOfFunction : TypedFunction
     {
         #region FunctionBase Members
 
-        public override string Name
-        {
-            get
-            {
-                return "IndexOf";
-            }
-        }
+        public override string Name => "IndexOf";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 2);
 
-            object value = parameters[0].Evaluate(Variables);
-
-            if (value is null)
+            var source = EvaluationValue.Evaluate(parameters[0], variables);
+            if (source.IsNull) return default;
+            if (source.Text is string text)
             {
-                return null;
+                var match = EvaluationValue.Evaluate(parameters[1], variables);
+                if (match.IsNull) return default;
+                var search = match.Format();
+                var start = parameters.Length > 2 ? EvaluationValue.Evaluate(parameters[2], variables).ToInt32() : 0;
+                return EvaluationValue.From(text.IndexOf(search, start, context.EqualityStringComparison));
             }
-            else if (value is string)
+
+            if (source.Enumerable != null)
             {
-                //String comparison
-                //Can use an optional start index parameter
-
-                string text = value.ToString();
-
-                value = parameters[1].Evaluate(Variables);
-
-                if (value is null)
+                var match = EvaluationValue.Evaluate(parameters[1], variables);
+                int index = 0;
+                foreach (var item in source.Enumerable)
                 {
-                    return null;
-                }
-
-                string match = value.ToString();
-
-                if (parameters.Length > 2)
-                {
-                    int start = Convert.ToInt32(parameters[2].Evaluate(Variables));
-                    return text.IndexOf(match, start, context.EqualityStringComparison);
-                }
-                else
-                {
-                    return text.IndexOf(match, context.EqualityStringComparison);
-                }
-            }
-            else if (value is IEnumerable col)
-            {
-                //Array (or collection) comparison
-                
-                var index = 0;
-                
-                value = parameters[1].Evaluate(Variables);
-
-                foreach (var p in col)
-                {
-                    object innerValue = p;
-                    if(innerValue is IExpression)
-                    {
-                        innerValue = (innerValue as IExpression).Evaluate(Variables);
-                    }
-
-                    if(null != innerValue)
-                    {
-                        if(innerValue is string innerStr)
-                        {
-                            if (value is string valueStr)
-                            {
-                                if (innerStr.Equals(valueStr, context.EqualityStringComparison))
-                                {
-                                    return index;
-                                }
-                            }
-                            //else they are not the same as one is a string
-                        }
-                        else if(value.Equals(innerValue))
-                        {
-                            return index;
-                        }
-                    }
+                    var current = item is IExpression expression
+                        ? EvaluationValue.Evaluate(expression, variables)
+                        : EvaluationValue.FromObject(item);
+                    if (current.Text is string inner
+                        ? inner.Equals(match.Text, context.EqualityStringComparison)
+                        : !current.IsNull && match.SameValue(current))
+                        return EvaluationValue.From(index);
                     index++;
                 }
-                return -1;
+                return EvaluationValue.From(-1);
             }
-            else if (value is IComparable)
-            {
-                var comp = (value as IComparable);
 
-                value = parameters[1].Evaluate(Variables);
-
-                if (comp.CompareTo(value) == 0)
-                {
-                    return 0;
-                }
-                else
-                {
-                    return -1;
-                }
-            }
-            else
-            {
-                return -1;
-            }
+            if (source.Reference != null && !(source.Reference is IComparable)) return EvaluationValue.From(-1);
+            var candidate = EvaluationValue.Evaluate(parameters[1], variables);
+            return EvaluationValue.From(source.MatchesExact(candidate) ? 0 : -1);
         }
 
         #endregion

@@ -1,27 +1,27 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
-    internal sealed class AddMonthsFunction : FunctionBase
+    internal sealed class AddMonthsFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "AddMonths";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            var dateObject = parameters[0].Evaluate(this.Variables);
-            var monthsObject = parameters[1].Evaluate(this.Variables);
+            var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
+            var monthsObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (dateObject is null || monthsObject is null) { return null; }
+            if (dateObject.IsNull || monthsObject.IsNull) { return default; }
 
-            var date = Convert.ToDateTime(dateObject, context.CurrentCulture);
-            var months = Convert.ToInt32(monthsObject, context.CurrentCulture);
+            var date = dateObject.AsDateTime(context.CurrentCulture);
+            var months = monthsObject.ToInt32(context.CurrentCulture);
 
-            return date.AddMonths(months);
+            return EvaluationValue.From(date.AddMonths(months));
         }
 
         #endregion

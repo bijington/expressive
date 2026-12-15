@@ -180,6 +180,6 @@ public sealed class ModelGenerator : IIncrementalGenerator
 
     private static bool IsScalar(ITypeSymbol type, INamedTypeSymbol? scalar) =>
         type.SpecialType is SpecialType.System_Boolean or SpecialType.System_Int32 or SpecialType.System_Int64
-            or SpecialType.System_Double or SpecialType.System_Decimal or SpecialType.System_String ||
+            or SpecialType.System_Double or SpecialType.System_Decimal or SpecialType.System_DateTime or SpecialType.System_String ||
         SymbolEqualityComparer.Default.Equals(type, scalar);
 }

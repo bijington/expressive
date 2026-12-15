@@ -19,11 +19,13 @@ namespace Expressive.Expressions.Binary.Additive
             if (left.IsNumeric && value.IsNumeric)
                 return left.Calculate(EvaluationValue.Operation.Add, value);
 
-            var lhs = left.ToObject();
-            if (lhs is string text)
-                return EvaluationValue.FromObject(text + value.ToObject());
+            if (left.Text is string text)
+                return EvaluationValue.FromObject(text + value.Format());
 
-            return EvaluationValue.FromObject(EvaluateAggregateValues(lhs, value.ToObject(), Numbers.Add));
+            if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+                return default;
+
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Add));
         }
     }
 }

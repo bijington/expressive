@@ -34,7 +34,7 @@ public readonly partial record struct Order(
 
 The generator supplies the attributes in the consumer assembly. Use `[ExpressiveName("...")]` directly on a property or the `property:` target on positional record parameters. An alias replaces the original name. Lookups use exact, case-sensitive names. A missing variable and a property containing null remain distinct.
 
-Only public readable instance properties declared on the model are mapped. Fields, inherited properties, indexers, static properties and non-public getters are excluded. Each lookup reads the selected getter once. Apply `[ExpressiveIgnore]` to exclude a property, including sensitive or unsupported values. Supported types are bool, int, long, double, decimal, string, ExpressiveValue and their nullable forms.
+Only public readable instance properties declared on the model are mapped. Fields, inherited properties, indexers, static properties and non-public getters are excluded. Each lookup reads the selected getter once. Apply `[ExpressiveIgnore]` to exclude a property, including sensitive or unsupported values. Supported types are bool, int, long, double, decimal, DateTime, string, ExpressiveValue and their nullable forms.
 
 The model and its containing classes or structs must be partial. Use the concrete model type in `Expression<TModel, TResult>` to avoid boxing structs. Manual implementations work without the analyser and can define custom matching rules.
 

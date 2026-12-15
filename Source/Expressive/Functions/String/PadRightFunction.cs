@@ -1,54 +1,27 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
-    internal class PadRightFunction : FunctionBase
+    internal class PadRightFunction : TypedFunction
     {
         #region FunctionBase Members
 
-        public override string Name
-        {
-            get
-            {
-                return "PadRight";
-            }
-        }
+        public override string Name => "PadRight";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 3, 3);
 
-            object value = parameters[0].Evaluate(Variables);
-            object length = parameters[1].Evaluate(Variables);
+            var value = EvaluationValue.Evaluate(parameters[0], variables);
+            var length = EvaluationValue.Evaluate(parameters[1], variables);
+            if (value.IsNull || length.IsNull) return default;
 
-            if (value is null || length is null) { return null; }
-
-            string text = null;
-            if (value is string)
-            {
-                text = (string)value;
-            }
-            else
-            {
-                text = value.ToString();
-            }
-
-            int totalLength = Convert.ToInt32(length);
-
-            var third = parameters[2].Evaluate(Variables);
-            char character = ' ';
-
-            if (third is char)
-            {
-                character = (char)third;
-            }
-            else if (third is string)
-            {
-                character = (char)((string)third)[0];
-            }
-
-            return text.PadRight(totalLength, character);
+            var text = value.Format();
+            var width = length.ToInt32();
+            var padding = EvaluationValue.Evaluate(parameters[2], variables).Reference;
+            var character = padding is char c ? c : padding is string s ? s[0] : ' ';
+            return EvaluationValue.FromObject(text.PadRight(width, character));
         }
 
         #endregion

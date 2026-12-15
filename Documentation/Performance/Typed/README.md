@@ -2,6 +2,31 @@
 
 Run `sh Documentation/Performance/Typed/integrated.sh` from the repository root with Git, tar and the .NET 11 SDK. The script compares source at 81b2b93 with the working tree. Both are compiled into the benchmark program in Release mode with tiered compilation. The printed temporary directory is retained for inspection.
 
+## Built-in allocation audit
+
+All 35 remaining object-based built-ins now evaluate typed arguments and results. These include 19 date functions, 10 string functions, four statistics functions and the Date and String conversions. Typed dictionaries and generated models accept DateTime values.
+
+[Allocation tests](../../../Source/Expressive.Tests/BuiltInAllocationTests.cs) compare cached evaluation with the same test run at cb73aa1. Each row shows managed bytes per evaluation on the calling thread, averaged over 1,000 iterations after warm-up. The local Release test project targets net6.0 and ran with major roll-forward to .NET 8 on Arm64. Inputs were n = 2 and s = "abc". Parsing, first-use setup and input construction are excluded.
+
+| Expression | Before (B) | After (B) |
+|---|---:|---:|
+| `Contains([s], 'b')` | 72 | 0 |
+| `StartsWith([s], 'a')` | 72 | 0 |
+| `EndsWith([s], 'c')` | 72 | 0 |
+| `Length([s]) + IndexOf([s], 'b', [n] - 2)` | 120 | 0 |
+| `YearOf(AddDays(#2020-01-01#, [n] + 1))` | 120 | 0 |
+| `HoursBetween(#2020-01-01#, AddHours(#2020-01-01#, [n]))` | 120 | 0 |
+| `Mean([n], [n] + 1, 7)` | 240 | 0 |
+| `Average([n], 4, 6)` | 240 | 0 |
+| `Median([n], 4, 6)` | 808 | 0 |
+| `Mode([n], 4, [n])` | 1,200 | 0 |
+| `Abs(-[n]) + Sum([n], 4)` | 0 | 0 |
+| `([n] * 2 + 1) > 3` | 0 | 0 |
+
+The tests enforce zero bytes for 24 warmed cases. Run them with `dotnet test Source/Expressive.Tests -c Release --filter FullyQualifiedName~BuiltInAllocationTests` on a .NET Core target.
+
+Median and Mode each retain up to four cleared buffers per thread for nested calls. Larger inputs (list capacity or distinct key count above 256) and deeper nesting can require fresh storage. Regex reuses the last pattern for the same culture on each function instance. Returning new strings, changing regex patterns and enumerating collections can allocate. Legacy object APIs, custom formatters and fallback conversions between dissimilar types can still box values.
+
 ## Integrated results
 
 [Full measurements](integrated.txt) on .NET 11.0.1 Arm64. The harness reuses cached expressions and a dictionary with preboxed inputs. It times seven batches after warm-up and reports the median and current-thread managed allocations. Setup, parsing, input updates and first-use generic initialisation are excluded.

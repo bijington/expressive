@@ -23,7 +23,7 @@ public class GeneratorDiagnosticTests
     [TestCase("[ExpressiveModel] class A {}", "EXP001")]
     [TestCase("class Outer { [ExpressiveModel] partial class A {} }", "EXP001")]
     [TestCase("[ExpressiveModel] static partial class A {}", "EXP001")]
-    [TestCase("[ExpressiveModel] partial record A(System.DateTime Created);", "EXP002")]
+    [TestCase("[ExpressiveModel] partial record A(System.DateTimeOffset Created);", "EXP002")]
     [TestCase("[ExpressiveModel] partial record A(int X, [property: ExpressiveName(\"X\")] int Y);", "EXP003")]
     [TestCase("[ExpressiveModel] partial record A([property: ExpressiveName(\"[x]\")] int X);", "EXP004")]
     [TestCase("[ExpressiveModel] partial record A([property: ExpressiveName(\" \")] int X);", "EXP004")]

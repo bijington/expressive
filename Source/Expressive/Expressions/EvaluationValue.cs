@@ -17,11 +17,12 @@ namespace Expressive.Expressions
         private struct Payload
         {
             [FieldOffset(0)] internal long Integer;
+            [FieldOffset(0)] internal DateTime Date;
             [FieldOffset(0)] internal double Floating;
             [FieldOffset(0)] internal decimal DecimalValue;
         }
 
-        private enum Kind { Other, Boolean, Int32, Int64, Double, Decimal }
+        private enum Kind { Other, Date, Boolean, Int32, Int64, Double, Decimal }
 
         private readonly Kind kind;
         private readonly Payload data;
@@ -34,6 +35,7 @@ namespace Expressive.Expressions
             this.original = original;
         }
 
+        internal static EvaluationValue From(DateTime value) => new EvaluationValue(Kind.Date, new Payload { Date = value });
         internal static EvaluationValue From(int value) => new EvaluationValue(Kind.Int32, new Payload { Integer = value });
         internal static EvaluationValue From(long value) => new EvaluationValue(Kind.Int64, new Payload { Integer = value });
         internal static EvaluationValue From(bool value) => new EvaluationValue(Kind.Boolean, new Payload { Integer = value ? 1 : 0 });
@@ -45,6 +47,7 @@ namespace Expressive.Expressions
             // Retain the original box for object callers, including variables and constants.
             switch (value)
             {
+                case DateTime date: return new EvaluationValue(Kind.Date, new Payload { Date = date }, value);
                 case int i: return new EvaluationValue(Kind.Int32, new Payload { Integer = i }, value);
                 case long l: return new EvaluationValue(Kind.Int64, new Payload { Integer = l }, value);
                 case double d: return new EvaluationValue(Kind.Double, new Payload { Floating = d }, value);
@@ -67,6 +70,7 @@ namespace Expressive.Expressions
             if (this.original != null) return this.original;
             switch (this.kind)
             {
+                case Kind.Date: return this.data.Date;
                 case Kind.Int32: return (int)this.data.Integer;
                 case Kind.Int64: return this.data.Integer;
                 case Kind.Double: return this.data.Floating;
@@ -86,6 +90,7 @@ namespace Expressive.Expressions
             private static Func<EvaluationValue, T> Create()
             {
                 if (typeof(T) == typeof(ExpressiveValue)) return Bind<ExpressiveValue>(v => new ExpressiveValue(v));
+                if (typeof(T) == typeof(DateTime)) return Bind<DateTime>(v => v.kind == Kind.Date ? v.data.Date : (DateTime)v.ToObject());
                 if (typeof(T) == typeof(int)) return Bind<int>(v => v.kind == Kind.Int32 ? (int)v.data.Integer : (int)v.ToObject());
                 if (typeof(T) == typeof(long)) return Bind<long>(v => v.kind == Kind.Int64 ? v.data.Integer : (long)v.ToObject());
                 if (typeof(T) == typeof(double)) return Bind<double>(v => v.kind == Kind.Double ? v.data.Floating : (double)v.ToObject());
@@ -103,6 +108,7 @@ namespace Expressive.Expressions
             if (this.kind != other.kind) return false;
             switch (this.kind)
             {
+                case Kind.Date: return this.data.Date == other.data.Date;
                 case Kind.Other: return object.Equals(this.original, other.original);
                 case Kind.Double: return this.data.Floating.Equals(other.data.Floating);
                 case Kind.Decimal: return this.data.DecimalValue == other.data.DecimalValue;
@@ -114,6 +120,7 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
+                case Kind.Date: return this.data.Date.GetHashCode();
                 case Kind.Other: return this.original?.GetHashCode() ?? 0;
                 case Kind.Double: return this.data.Floating.GetHashCode();
                 case Kind.Decimal: return this.data.DecimalValue.GetHashCode();
@@ -130,10 +137,46 @@ namespace Expressive.Expressions
         internal bool IsDecimal => this.kind == Kind.Decimal;
         internal bool IsNumeric => this.kind >= Kind.Int32;
 
+        internal object Reference => this.original;
+
+        // Scalar IndexOf uses IComparable semantics, including type mismatches.
+        internal bool MatchesExact(EvaluationValue other)
+        {
+            if (this.kind != Kind.Other && this.kind == other.kind)
+                return this.SameValue(other);
+            return ((IComparable)this.ToObject()).CompareTo(other.ToObject()) == 0;
+        }
+
+        internal string Text => this.original as string;
+
+        internal DateTime AsDateTime(IFormatProvider provider) =>
+            this.kind == Kind.Date ? this.data.Date : Convert.ToDateTime(this.ToObject(), provider);
+
+        internal string Format(string format = null, IFormatProvider provider = null)
+        {
+            // Preserve composite formatting rules for braces and custom formatters.
+            if (format != null && (format.Contains("{") || format.Contains("}") ||
+                provider?.GetFormat(typeof(ICustomFormatter)) != null))
+                return string.Format(provider, $"{{0:{format}}}", this.ToObject());
+
+            switch (this.kind)
+            {
+                case Kind.Date: return this.data.Date.ToString(format, provider);
+                case Kind.Int32: return ((int)this.data.Integer).ToString(format, provider);
+                case Kind.Int64: return this.data.Integer.ToString(format, provider);
+                case Kind.Double: return this.data.Floating.ToString(format, provider);
+                case Kind.Decimal: return this.data.DecimalValue.ToString(format, provider);
+                case Kind.Boolean: return (this.data.Integer != 0).ToString();
+                default: return format == null ? this.original?.ToString() :
+                    string.Format(provider, $"{{0:{format}}}", this.original);
+            }
+        }
+
         internal bool ToBoolean()
         {
             switch (this.kind)
             {
+                case Kind.Date: throw new InvalidCastException();
                 case Kind.Other: return Convert.ToBoolean(this.original);
                 case Kind.Decimal: return this.data.DecimalValue != 0;
                 case Kind.Double: return this.data.Floating != 0;
@@ -168,6 +211,7 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
+                case Kind.Date: throw new InvalidCastException();
                 case Kind.Other: return Convert.ToUInt16(this.original);
                 case Kind.Double: return Convert.ToUInt16(this.data.Floating);
                 case Kind.Decimal: return Convert.ToUInt16(this.data.DecimalValue);
@@ -179,6 +223,7 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
+                case Kind.Date: throw new InvalidCastException();
                 case Kind.Other: return Convert.ToInt32(this.original, provider);
                 case Kind.Double: return Convert.ToInt32(this.data.Floating);
                 case Kind.Decimal: return Convert.ToInt32(this.data.DecimalValue);
@@ -190,6 +235,7 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
+                case Kind.Date: throw new InvalidCastException();
                 case Kind.Other: return Convert.ToInt64(this.original, provider);
                 case Kind.Double: return Convert.ToInt64(this.data.Floating);
                 case Kind.Decimal: return Convert.ToInt64(this.data.DecimalValue);
@@ -201,6 +247,7 @@ namespace Expressive.Expressions
         {
             switch (this.kind)
             {
+                case Kind.Date: throw new InvalidCastException();
                 case Kind.Other: return Convert.ToDouble(this.original, provider);
                 case Kind.Double: return this.data.Floating;
                 case Kind.Decimal: return Convert.ToDouble(this.data.DecimalValue);
@@ -209,16 +256,21 @@ namespace Expressive.Expressions
         }
 
         internal decimal AsDecimal(IFormatProvider provider = null) =>
+            this.kind == Kind.Date ? throw new InvalidCastException() :
             this.kind == Kind.Other ? Convert.ToDecimal(this.original, provider) :
             this.kind == Kind.Decimal ? this.data.DecimalValue :
             this.kind == Kind.Double ? Convert.ToDecimal(this.data.Floating) : this.data.Integer;
 
         internal int Compare(EvaluationValue right, Context context)
         {
-            if (this.kind == Kind.Boolean && right.kind == Kind.Boolean)
-                return this.data.Integer.CompareTo(right.data.Integer);
+            if (this.IsNull) return right.IsNull ? 0 : -1;
+            if (right.IsNull) return 1;
 
-            if (this.IsNumeric && right.IsNumeric)
+            if (this.kind == Kind.Date && right.kind == Kind.Date)
+                return this.data.Date.CompareTo(right.data.Date);
+
+            // Boolean converts to zero or one when compared with a number.
+            if (this.kind >= Kind.Boolean && right.kind >= Kind.Boolean)
             {
                 if (this.kind == Kind.Decimal || right.kind == Kind.Decimal)
                 {

@@ -1,27 +1,27 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
-    internal sealed class SecondsBetweenFunction : FunctionBase
+    internal sealed class SecondsBetweenFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "SecondsBetween";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            var startObject = parameters[0].Evaluate(this.Variables);
-            var endObject = parameters[1].Evaluate(this.Variables);
+            var startObject = EvaluationValue.Evaluate(parameters[0], variables);
+            var endObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (startObject is null || endObject is null) { return null; }
+            if (startObject.IsNull || endObject.IsNull) { return default; }
 
-            var start = Convert.ToDateTime(startObject, context.CurrentCulture);
-            var end = Convert.ToDateTime(endObject, context.CurrentCulture);
+            var start = startObject.AsDateTime(context.CurrentCulture);
+            var end = endObject.AsDateTime(context.CurrentCulture);
 
-            return (end - start).TotalSeconds;
+            return EvaluationValue.From((end - start).TotalSeconds);
         }
 
         #endregion

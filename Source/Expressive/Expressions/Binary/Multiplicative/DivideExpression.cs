@@ -20,6 +20,9 @@ namespace Expressive.Expressions.Binary.Multiplicative
             if (left.IsNumeric && value.IsNumeric)
                 return left.Calculate(EvaluationValue.Operation.Divide, value);
 
+            if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
+                return default;
+
             return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), (l, r) =>
                 l is null || r is null || IsReal(l) || IsReal(r)
                     ? Numbers.Divide(l, r)

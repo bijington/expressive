@@ -1,36 +1,35 @@
 ﻿using Expressive.Expressions;
-using Expressive.Helpers;
-using System;
+using Expressive.Functions.Mathematical;
 using System.Collections;
 using System.Collections.Generic;
 
 namespace Expressive.Functions.Statistical
 {
-    internal class MeanFunction : FunctionBase
+    internal class MeanFunction : TypedFunction
     {
         public override string Name => "Mean";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            return Evaluate(parameters, Variables);
+            return Mean(parameters, variables);
         }
 
-        internal static object Evaluate(IExpression[] parameters, IDictionary<string, object> variables)
+        internal static EvaluationValue Mean(IExpression[] parameters, IDictionary<string, object> variables)
         {
             var count = 0;
-            object result = 0;
+            var result = EvaluationValue.From(0);
 
             foreach (var value in parameters)
             {
                 var increment = 1;
-                var evaluatedValue = value.Evaluate(variables);
+                var evaluatedValue = EvaluationValue.Evaluate(value, variables);
 
-                if (evaluatedValue is IEnumerable enumerable)
+                if (evaluatedValue.Enumerable is IEnumerable enumerable)
                 {
                     var enumerableCount = 0;
-                    object enumerableSum = 0;
+                    var enumerableSum = EvaluationValue.From(0);
 
                     foreach (var item in enumerable)
                     {
@@ -40,22 +39,22 @@ namespace Expressive.Functions.Statistical
                         }
 
                         enumerableCount++;
-                        enumerableSum = Numbers.Add(enumerableSum, item);
+                        enumerableSum = SumFunction.Add(enumerableSum, EvaluationValue.FromObject(item));
                     }
 
                     increment = enumerableCount;
                     evaluatedValue = enumerableSum;
                 }
-                else if (evaluatedValue is null)
+                else if (evaluatedValue.IsNull)
                 {
                     continue;
                 }
 
-                result = Numbers.Add(result, evaluatedValue);
+                result = SumFunction.Add(result, evaluatedValue);
                 count += increment;
             }
 
-            return Convert.ToDouble(result) / count;
+            return EvaluationValue.From(result.AsDouble() / count);
         }
     }
 }

@@ -1,45 +1,74 @@
-﻿using Expressive.Expressions;
-using System.Collections;
+using Expressive.Expressions;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Expressive.Functions.Statistical
 {
-    internal class ModeFunction : FunctionBase
+    internal class ModeFunction : TypedFunction
     {
-        #region FunctionBase Members
+        // Keep up to four small buffers per thread for nested evaluations.
+        [ThreadStatic]
+        private static Stack<Dictionary<ExpressiveValue, Frequency>> buffers;
 
-        public override string Name { get { return "Mode"; } }
-
-        public override object Evaluate(IExpression[] parameters, Context context)
+        private struct Frequency
         {
-            this.ValidateParameterCount(parameters, -1, 1);
-            
-            IList<object> values = new List<object>();
-
-            foreach (var p in parameters)
-            {
-                var value = p.Evaluate(this.Variables);
-                var enumerable = value as IEnumerable;
-
-                if (enumerable != null)
-                {
-                    foreach (var item in enumerable)
-                    {
-                        values.Add(item);
-                    }
-                }
-                else
-                {
-                    values.Add(value);
-                }
-            }
-
-            var groups = values.GroupBy(v => v);
-            int maxCount = groups.Max(g => g.Count());
-            return groups.First(g => g.Count() == maxCount).Key;
+            internal int Count;
+            internal int First;
         }
 
-        #endregion
+        public override string Name => "Mode";
+
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
+        {
+            this.ValidateParameterCount(parameters, -1, 1);
+
+            var pool = buffers ?? (buffers = new Stack<Dictionary<ExpressiveValue, Frequency>>());
+            var counts = pool.Count == 0 ? new Dictionary<ExpressiveValue, Frequency>() : pool.Pop();
+            try
+            {
+                foreach (var parameter in parameters)
+                {
+                    var value = EvaluationValue.Evaluate(parameter, variables);
+                    if (value.Enumerable != null)
+                    {
+                        foreach (var item in value.Enumerable) Add(counts, EvaluationValue.FromObject(item));
+                    }
+                    else
+                    {
+                        Add(counts, value);
+                    }
+                }
+
+                if (counts.Count == 0) throw new InvalidOperationException("Sequence contains no elements");
+                var best = default(Frequency);
+                var result = default(ExpressiveValue);
+                foreach (var pair in counts)
+                {
+                    var current = pair.Value;
+                    if (current.Count > best.Count || (current.Count == best.Count && current.First < best.First))
+                    {
+                        best = current;
+                        result = pair.Key;
+                    }
+                }
+                return result.Value;
+            }
+            finally
+            {
+                if (counts.Count <= 256 && pool.Count < 4)
+                {
+                    counts.Clear();
+                    pool.Push(counts);
+                }
+            }
+        }
+
+        private static void Add(Dictionary<ExpressiveValue, Frequency> counts, EvaluationValue value)
+        {
+            var key = new ExpressiveValue(value);
+            if (!counts.TryGetValue(key, out var frequency)) frequency.First = counts.Count;
+            frequency.Count++;
+            counts[key] = frequency;
+        }
     }
 }

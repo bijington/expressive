@@ -1,27 +1,27 @@
 ﻿using Expressive.Expressions;
-using System;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
-    internal sealed class AddHoursFunction : FunctionBase
+    internal sealed class AddHoursFunction : TypedFunction
     {
         #region FunctionBase Members
 
         public override string Name => "AddHours";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            var dateObject = parameters[0].Evaluate(this.Variables);
-            var hoursObject = parameters[1].Evaluate(this.Variables);
+            var dateObject = EvaluationValue.Evaluate(parameters[0], variables);
+            var hoursObject = EvaluationValue.Evaluate(parameters[1], variables);
 
-            if (dateObject is null || hoursObject is null) { return null; }
+            if (dateObject.IsNull || hoursObject.IsNull) { return default; }
 
-            var date = Convert.ToDateTime(dateObject, context.CurrentCulture);
-            var hours = Convert.ToDouble(hoursObject, context.CurrentCulture);
+            var date = dateObject.AsDateTime(context.CurrentCulture);
+            var hours = hoursObject.AsDouble(context.CurrentCulture);
 
-            return date.AddHours(hours);
+            return EvaluationValue.From(date.AddHours(hours));
         }
 
         #endregion

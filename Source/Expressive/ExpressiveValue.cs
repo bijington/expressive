@@ -61,6 +61,12 @@ namespace Expressive
         /// <summary>Converts a <see cref="decimal"/> to an expression value.</summary>
         public static implicit operator ExpressiveValue(decimal value) => FromDecimal(value);
 
+        /// <summary>Creates a date and time value.</summary>
+        public static ExpressiveValue FromDateTime(DateTime value) => new ExpressiveValue(EvaluationValue.From(value));
+
+        /// <summary>Converts a date and time to an expression value.</summary>
+        public static implicit operator ExpressiveValue(DateTime value) => FromDateTime(value);
+
         /// <summary>Creates a value from a <see cref="string"/>.</summary>
         public static ExpressiveValue FromString(string value) => new ExpressiveValue(EvaluationValue.FromObject(value));
 

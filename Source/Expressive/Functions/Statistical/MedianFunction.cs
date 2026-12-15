@@ -1,60 +1,52 @@
-﻿using Expressive.Expressions;
+using Expressive.Expressions;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Expressive.Functions.Statistical
 {
-    internal class MedianFunction : FunctionBase
+    internal class MedianFunction : TypedFunction
     {
-        #region FunctionBase Members
+        // Keep up to four small buffers per thread for nested evaluations.
+        [ThreadStatic]
+        private static Stack<List<decimal>> buffers;
 
         public override string Name => "Median";
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            IList<decimal> decimalValues = new List<decimal>();
-
-            foreach (var p in parameters)
+            var pool = buffers ?? (buffers = new Stack<List<decimal>>());
+            var values = pool.Count == 0 ? new List<decimal>(parameters.Length) : pool.Pop();
+            try
             {
-                var value = p.Evaluate(this.Variables);
-
-                if (value is IEnumerable enumerable)
+                foreach (var parameter in parameters)
                 {
-                    foreach (var item in enumerable)
+                    var value = EvaluationValue.Evaluate(parameter, variables);
+                    if (value.Enumerable != null)
                     {
-                        AddValue(item, decimalValues);
+                        foreach (var item in value.Enumerable)
+                        {
+                            if (item != null) values.Add(Convert.ToDecimal(item));
+                        }
+                    }
+                    else if (!value.IsNull)
+                    {
+                        values.Add(value.AsDecimal());
                     }
                 }
-                else
+
+                values.Sort();
+                return EvaluationValue.From((values[(values.Count - 1) / 2] + values[values.Count / 2]) / 2);
+            }
+            finally
+            {
+                if (values.Capacity <= 256 && pool.Count < 4)
                 {
-                    AddValue(value, decimalValues);
+                    values.Clear();
+                    pool.Push(values);
                 }
             }
-
-            return Median(decimalValues.ToArray());
-        }
-
-        #endregion
-
-        private static void AddValue(object value, IList<decimal> decimalValues)
-        {
-            if (value is null)
-            {
-                return;
-            }
-
-            decimalValues.Add(Convert.ToDecimal(value));
-        }
-
-        private static decimal Median(IEnumerable<decimal> xs)
-        {
-            var ys = xs.OrderBy(x => x).ToList();
-            var mid = (ys.Count - 1) / 2.0;
-            return (ys[(int)(mid)] + ys[(int)(mid + 0.5)]) / 2;
         }
     }
 }

@@ -31,6 +31,7 @@ public partial class GeneratedModelTests
     [ExpressiveModel]
     private partial struct Variables
     {
+        public DateTime? Created { get; set; }
         public long Id { get; set; }
         public double? Factor { get; set; }
         public ExpressiveValue Value { get; set; }
@@ -39,6 +40,17 @@ public partial class GeneratedModelTests
     [ExpressiveModel]
     private sealed partial record Named<T>([property: ExpressiveName("unit cost")] decimal @decimal,
         [property: ExpressiveIgnore] T Other);
+
+    [Test]
+    public void MapsNullableDates()
+    {
+        var created = new DateTime(2024, 2, 28, 12, 0, 0, DateTimeKind.Utc);
+        var expression = new Expression<Variables, ExpressiveValue>("AddDays([Created], 1)");
+        Assert.That(expression.Evaluate(default).IsNull, Is.True);
+        var result = expression.Evaluate(new Variables { Created = created }).Get<DateTime>();
+        Assert.That(result, Is.EqualTo(created.AddDays(1)));
+        Assert.That(result.Kind, Is.EqualTo(DateTimeKind.Utc));
+    }
 
     [Test]
     public void MapsPositionalPropertiesAndHidesOriginalNames()

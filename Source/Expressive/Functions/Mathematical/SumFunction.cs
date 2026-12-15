@@ -32,7 +32,7 @@ namespace Expressive.Functions.Mathematical
             return result;
         }
 
-        private static EvaluationValue Add(EvaluationValue left, EvaluationValue right)
+        internal static EvaluationValue Add(EvaluationValue left, EvaluationValue right)
         {
             if (left.IsNull) left = EvaluationValue.From(0);
             if (right.IsNull) right = EvaluationValue.From(0);

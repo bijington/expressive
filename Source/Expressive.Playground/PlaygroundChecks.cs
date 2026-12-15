@@ -14,6 +14,8 @@ namespace Expressive.Playground
         private readonly partial record struct Order(
             [property: ExpressiveName("Price")] decimal UnitPrice, int Quantity, bool Discounted)
         {
+            public DateTime Ordered => new DateTime(2024, 2, 28);
+
             [ExpressiveIgnore]
             public DateTime Created => throw new InvalidOperationException("Ignored property was read.");
         }
@@ -25,6 +27,10 @@ namespace Expressive.Playground
             Check(total.Evaluate(order) == 27m, "Discounted model total");
             order = order with { Discounted = false, Quantity = 4 };
             Check(total.Evaluate(order) == 40m, "Updated model total");
+
+            Check(new Expression<Order, int>("DayOf(AddDays([Ordered], 1))").Evaluate(order) == 29, "Generated date");
+            Check(new Expression<decimal>("Median(1, Mode(4, 4, 3), 9)").Evaluate() == 4m, "Typed statistics");
+            Check(new Expression<int>("IndexOf('abc', 'b')").Evaluate() == 1, "String lookup");
 
             var context = new Context(ExpressiveOptions.None);
             context.RegisterTypedFunction("Choose", args =>

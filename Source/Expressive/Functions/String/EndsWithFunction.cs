@@ -1,8 +1,9 @@
 ﻿using Expressive.Expressions;
+using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
-    internal class EndsWithFunction : FunctionBase
+    internal class EndsWithFunction : TypedFunction
     {
         #region FunctionBase Members
 
@@ -14,19 +15,19 @@ namespace Expressive.Functions.String
             }
         }
 
-        public override object Evaluate(IExpression[] parameters, Context context)
+        internal override EvaluationValue EvaluateValue(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             this.ValidateParameterCount(parameters, 2, 2);
 
-            var text = (string)parameters[0].Evaluate(Variables);
-            var value = (string)parameters[1].Evaluate(Variables);
+            var text = EvaluationValue.Evaluate(parameters[0], variables).Get<string>();
+            var value = EvaluationValue.Evaluate(parameters[1], variables).Get<string>();
 
             if (value is null)
             {
-                return false;
+                return EvaluationValue.From(false);
             }
-            
-            return text?.EndsWith(value, context.EqualityStringComparison) == true;
+
+            return EvaluationValue.From(text?.EndsWith(value, context.EqualityStringComparison) == true);
         }
 
         #endregion
