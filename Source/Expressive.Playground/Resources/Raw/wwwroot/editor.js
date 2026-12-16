@@ -6,14 +6,18 @@ function syncScroll() {
     paint.scrollLeft = field.scrollLeft;
 }
 function update() {
+    lastCaret = field.selectionStart;
+    choices.replaceChildren();
+    active = -1;
     paint.textContent = '';
     field.classList.remove('painted');
     window.HybridWebView.SendRawMessage(JSON.stringify({
         Id: ++revision, Text: field.value, Caret: field.selectionStart
     }));
 }
-function highlight({ Id, Parts }) {
+function highlight({ Id, Assistance: { Parts, Suggestions, Signature } }) {
     if (Id !== revision) return;
+    showChoices(Suggestions, Signature);
     const text = field.value;
     const content = document.createDocumentFragment();
     let start = 0;
@@ -44,4 +48,50 @@ function connect() {
     if (window.HybridWebView) window.HybridWebView.SendRawMessage('ready');
     else setTimeout(connect, 50);
 }
+const choices = document.querySelector('#choices');
+const signature = document.querySelector('#signature');
+let active = -1;
+let lastCaret = -1;
+function showChoices(items, hint) {
+    signature.textContent = hint || '';
+    choices.replaceChildren();
+    active = -1;
+    if (document.activeElement !== field || field.selectionStart !== field.selectionEnd) return;
+    for (const item of items) {
+        if (field.value.length - (item.End - item.Start) + item.Insert.length > field.maxLength) continue;
+        const button = document.createElement('button');
+        button.textContent = item.Label;
+        button.addEventListener('mousedown', e => e.preventDefault());
+        button.addEventListener('click', () => {
+            field.setRangeText(item.Insert, item.Start, item.End, 'end');
+            field.setSelectionRange(item.Caret, item.Caret);
+            field.focus();
+            update();
+        });
+        choices.append(button);
+    }
+    choices.scrollLeft = 0;
+}
+field.addEventListener('keydown', e => {
+    if (e.isComposing || !choices.childElementCount) return;
+    if (e.key === 'Escape') { choices.replaceChildren(); return; }
+    if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault();
+        choices.children[active].click();
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const count = choices.childElementCount;
+        choices.children[active]?.classList.remove('active');
+        active = active < 0 ? (e.key === 'ArrowDown' ? 0 : count - 1)
+            : (active + (e.key === 'ArrowDown' ? 1 : -1) + count) % count;
+        const button = choices.children[active];
+        button.classList.add('active');
+        button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+});
+field.addEventListener('focus', update);
+document.addEventListener('selectionchange', () => {
+    if (document.activeElement === field && field.selectionStart !== lastCaret) update();
+});
 connect();

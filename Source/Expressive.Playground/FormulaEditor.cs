@@ -14,7 +14,7 @@ internal sealed class FormulaEditor : HybridWebView
 
     internal FormulaEditor()
     {
-        HeightRequest = 124;
+        HeightRequest = 210;
         HybridRoot = "wwwroot";
         DefaultFile = "index.html";
         RawMessageReceived += (_, args) =>
@@ -41,7 +41,7 @@ internal sealed class FormulaEditor : HybridWebView
                 return;
             }
             Text = input;
-            var view = new Highlight(edit.Id, this.language.Scan(input));
+            var view = new Highlight(edit.Id, this.language.Assist(input, edit.Caret));
             SendRawMessage(JsonSerializer.Serialize(view, EditorJson.Default.Highlight));
         };
     }
@@ -57,7 +57,7 @@ internal sealed class FormulaEditor : HybridWebView
 }
 
 internal sealed record Edit(int Id, string Text, int Caret);
-internal sealed record Highlight(int Id, IReadOnlyList<Fragment> Parts);
+internal sealed record Highlight(int Id, Assistance Assistance);
 
 [JsonSourceGenerationOptions(UseStringEnumConverter = true)]
 [JsonSerializable(typeof(Edit))]
