@@ -36,3 +36,5 @@ jobs:
           -o "$RUNNER_TEMP/playground"
       - name: Verify the native executable
         run: '"$RUNNER_TEMP/playground/Expressive.Playground" --verify'
+      - name: Test editor services
+        run: dotnet test Source/Expressive.Editor.Tests -c Release -p:GeneratePackageOnBuild=false
