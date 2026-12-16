@@ -5,16 +5,12 @@ public sealed class MainPage : ContentPage
     public MainPage()
     {
         Title = "Expressive Playground";
-        var heading = new Label { Text = "Order calculator", FontSize = 28, FontAttributes = FontAttributes.Bold };
+        var heading = new Label { Text = "Expression playground", FontSize = 28, FontAttributes = FontAttributes.Bold };
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
         var formula = new FormulaEditor();
-        var price = new Entry { Keyboard = Keyboard.Numeric };
-        var quantity = new Entry { Keyboard = Keyboard.Numeric };
-        var discounted = new Switch();
-        SemanticProperties.SetDescription(discounted, "Discounted");
+        var rows = new VerticalStackLayout { Spacing = 16 };
+        var add = new Button { Text = "+ Add variable" };
         SemanticProperties.SetHint(formula, "Expression");
-        SemanticProperties.SetHint(price, "Unit price");
-        SemanticProperties.SetHint(quantity, "Quantity");
         var result = new Label { FontSize = 18 };
         var calculate = new Button { Text = "Evaluate" };
         var reset = new Button { Text = "Reset example" };
@@ -24,15 +20,34 @@ public sealed class MainPage : ContentPage
         var timer = Dispatcher.CreateTimer();
         timer.Interval = TimeSpan.FromMilliseconds(300);
         timer.IsRepeating = false;
-        var session = new PlaygroundChecks.Session();
+        var session = new FormulaSession();
+
+        IEnumerable<Variable> Inputs() => rows.Children.Cast<VariableRow>().Select(row => row.Input);
+
+        void NamesChanged()
+        {
+            formula.SetVariables(Inputs().Select(input => input.Name));
+            Schedule();
+        }
+
+        void AddRow(Variable input)
+        {
+            rows.Children.Add(new VariableRow(input, NamesChanged, Schedule, row =>
+            {
+                rows.Children.Remove(row);
+                NamesChanged();
+            }));
+        }
 
         void Reset()
         {
             formula.Reset();
-            price.Text = "10";
-            quantity.Text = "3";
-            discounted.IsToggled = true;
-            Schedule();
+            rows.Children.Clear();
+            foreach (var variable in Variable.Example())
+            {
+                AddRow(variable);
+            }
+            NamesChanged();
         }
 
         void Schedule()
@@ -64,12 +79,14 @@ public sealed class MainPage : ContentPage
             }
         }
 
-        string Calculate() => session.Evaluate(formula.Text, price.Text ?? "", quantity.Text ?? "", discounted.IsToggled);
+        string Calculate() => session.Evaluate(formula.Text, Inputs());
         timer.Tick += (_, _) => Show(Calculate, false);
         formula.Edited += (_, _) => Schedule();
-        price.TextChanged += (_, _) => Schedule();
-        quantity.TextChanged += (_, _) => Schedule();
-        discounted.Toggled += (_, _) => Schedule();
+        add.Clicked += (_, _) =>
+        {
+            AddRow(new Variable("", "Decimal", ""));
+            NamesChanged();
+        };
         Disappearing += (_, _) => timer.Stop();
         calculate.Clicked += (_, _) => { timer.Stop(); Show(Calculate); };
         reset.Clicked += (_, _) => Reset();
@@ -87,15 +104,10 @@ public sealed class MainPage : ContentPage
                 {
                     heading,
                     new Label { Text = "Expression" }, formula, warning,
-                    new Label { Text = "Available variables: [Price], [Quantity], [Discounted], [Ordered]" },
-                    new Label { Text = "Unit price" }, price,
-                    new Label { Text = "Quantity" }, quantity,
-                    new HorizontalStackLayout
-                    {
-                        Spacing = 12,
-                        Children = { new Label { Text = "Discounted", VerticalOptions = LayoutOptions.Center }, discounted }
-                    },
-                    calculate, result, reset, verify
+                    calculate, result,
+                    new Label { Text = "Variables", FontSize = 21, FontAttributes = FontAttributes.Bold },
+                    new Label { Text = "Enter names without brackets. Type [ in the expression for suggestions." },
+                    rows, add, reset, verify
                 }
             }
         };

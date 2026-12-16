@@ -5,8 +5,8 @@ namespace Expressive.Playground;
 
 internal sealed class FormulaEditor : HybridWebView
 {
-    private readonly FormulaLanguage language = new(new Context(ExpressiveOptions.None),
-        new[] { "Price", "Quantity", "Discounted", "Ordered" });
+    private readonly Context context = new(ExpressiveOptions.None);
+    private FormulaLanguage language;
     private bool ready;
     private int lastId = -1;
 
@@ -20,6 +20,7 @@ internal sealed class FormulaEditor : HybridWebView
 
     internal FormulaEditor()
     {
+        this.language = new FormulaLanguage(this.context, []);
         HeightRequest = 210;
         HybridRoot = "wwwroot";
         DefaultFile = "index.html";
@@ -62,6 +63,16 @@ internal sealed class FormulaEditor : HybridWebView
             }
             SendRawMessage(JsonSerializer.Serialize(view, EditorJson.Default.Highlight));
         };
+    }
+
+    internal void SetVariables(IEnumerable<string> names)
+    {
+        this.language = new FormulaLanguage(this.context, names.Where(n => n.Length > 0));
+        Problem = this.language.Assist(Text, Text.Length).Issues.FirstOrDefault();
+        if (this.ready)
+        {
+            SendRawMessage("refresh");
+        }
     }
 
     internal void Reset()
