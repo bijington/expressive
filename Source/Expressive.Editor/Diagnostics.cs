@@ -52,7 +52,10 @@ public sealed partial class FormulaLanguage
                 {
                     issues.Add(new(p.Start, 1, "Missing argument.", true));
                 }
-                if (frame.Index == 0 || parts[frame.Index - 1].Kind != TokenKind.Function) { continue; }
+                if (frame.Index == 0 || parts[frame.Index - 1].Kind != TokenKind.Function)
+                {
+                    continue;
+                }
                 var function = parts[frame.Index - 1];
                 var name = text[function.Start..function.End];
                 int count = i == frame.Index + 1 ? 0 : frame.Commas + 1;

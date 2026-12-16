@@ -58,7 +58,10 @@ public sealed class MainPage : ContentPage
                 result.Text = error.GetBaseException().Message;
             }
 
-            if (announce) { SemanticScreenReader.Default.Announce(result.Text); }
+            if (announce)
+            {
+                SemanticScreenReader.Default.Announce(result.Text);
+            }
         }
 
         string Calculate() => session.Evaluate(formula.Text, price.Text ?? "", quantity.Text ?? "", discounted.IsToggled);
