@@ -1,6 +1,9 @@
 namespace Expressive.Editor;
 
-public enum TokenKind { Variable, Function, Number, Literal, Operator, Punctuation, Unknown }
+public enum TokenKind
+{
+    Variable, Function, Number, Literal, Operator, Punctuation, Unknown
+}
 
 /// <summary>Offsets are UTF-16 indices into the original input. Whitespace is omitted.</summary>
 public readonly record struct Fragment(int Start, int Length, TokenKind Kind, bool Complete = true)
@@ -31,7 +34,10 @@ public sealed partial class FormulaLanguage
         {
             int start = i;
             char c = text[i++];
-            if (char.IsWhiteSpace(c)) { continue; }
+            if (char.IsWhiteSpace(c))
+            {
+                continue;
+            }
             var kind = TokenKind.Unknown;
             bool complete = true;
             if (c is '[' or '#' or '\'' or '"')
@@ -42,35 +48,69 @@ public sealed partial class FormulaLanguage
                 while (i < text.Length)
                 {
                     char next = text[i++];
-                    if (next == close) { complete = true; break; }
-                    if (next == '\\' && i < text.Length) { i++; }
+                    if (next == close)
+                    {
+                        complete = true;
+                        break;
+                    }
+                    if (next == '\\' && i < text.Length)
+                    {
+                        i++;
+                    }
                 }
             }
-            else if (c is '(' or ')' or ',') { kind = TokenKind.Punctuation; }
+            else if (c is '(' or ')' or ',')
+            {
+                kind = TokenKind.Punctuation;
+            }
             else if (char.IsDigit(c) || (c == '.' && i < text.Length && char.IsDigit(text[i])))
             {
                 kind = TokenKind.Number;
-                while (i < text.Length && char.IsDigit(text[i])) { i++; }
+                while (i < text.Length && char.IsDigit(text[i]))
+                {
+                    i++;
+                }
                 if (c != '.' && i < text.Length && text[i] == '.')
                 {
                     i++;
-                    while (i < text.Length && char.IsDigit(text[i])) { i++; }
+                    while (i < text.Length && char.IsDigit(text[i]))
+                    {
+                        i++;
+                    }
                 }
                 if (i < text.Length && text[i] is 'e' or 'E')
                 {
                     i++;
-                    if (i < text.Length && text[i] is '+' or '-' or '−') { i++; }
+                    if (i < text.Length && text[i] is '+' or '-' or '−')
+                    {
+                        i++;
+                    }
                     complete = i < text.Length && char.IsDigit(text[i]);
-                    while (i < text.Length && char.IsDigit(text[i])) { i++; }
+                    while (i < text.Length && char.IsDigit(text[i]))
+                    {
+                        i++;
+                    }
                 }
             }
             else if (char.IsLetter(c) || c == '_')
             {
-                while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_')) { i++; }
+                while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_'))
+                {
+                    i++;
+                }
                 var word = text[start..i];
-                if (this.functions.Contains(word)) { kind = TokenKind.Function; }
-                else if (this.operators.Contains(word)) { kind = TokenKind.Operator; }
-                else if (word is "true" or "false" or "null" or "TRUE" or "FALSE" or "NULL") { kind = TokenKind.Literal; }
+                if (this.functions.Contains(word))
+                {
+                    kind = TokenKind.Function;
+                }
+                else if (this.operators.Contains(word))
+                {
+                    kind = TokenKind.Operator;
+                }
+                else if (word is "true" or "false" or "null" or "TRUE" or "FALSE" or "NULL")
+                {
+                    kind = TokenKind.Literal;
+                }
             }
             else
             {

@@ -46,7 +46,10 @@ public sealed partial class FormulaLanguage
             }
             else if (first != '(' && first != ',')
             {
-                if (!char.IsLetter(first) && first != '_') { return new(parts, [], signature); }
+                if (!char.IsLetter(first) && first != '_')
+                {
+                    return new(parts, [], signature);
+                }
             }
 
             if (variable || char.IsLetter(first) || first == '_')
@@ -70,7 +73,10 @@ public sealed partial class FormulaLanguage
             (current.Kind is TokenKind.Number or TokenKind.Variable or TokenKind.Literal || text[current.Start] == ')');
         if (!afterValue)
         {
-            foreach (var name in this.variables) { Offer($"[{name}]", $"[{name}]"); }
+            foreach (var name in this.variables)
+            {
+                Offer($"[{name}]", $"[{name}]");
+            }
         }
         if (!variable && !afterValue)
         {
@@ -79,13 +85,19 @@ public sealed partial class FormulaLanguage
             {
                 Offer(name + "()", hasParen ? name : name + "()", hasParen ? 1 : -1);
             }
-            foreach (var literal in new[] { "true", "false", "null" }) { Offer(literal, literal); }
+            foreach (var literal in new[] { "true", "false", "null" })
+            {
+                Offer(literal, literal);
+            }
         }
         if (!variable && (afterValue || prefix.Length > 0))
         {
             foreach (var tag in this.operators)
             {
-                if (tag is not ("(" or ")" or ",")) { Offer(tag, tag); }
+                if (tag is not ("(" or ")" or ","))
+                {
+                    Offer(tag, tag);
+                }
             }
         }
         return new(parts, suggestions, signature);
@@ -98,12 +110,21 @@ public sealed partial class FormulaLanguage
         for (int i = parts.Count - 1; i >= 0; i--)
         {
             var part = parts[i];
-            if (part.Start >= caret || part.Kind != TokenKind.Punctuation) { continue; }
+            if (part.Start >= caret || part.Kind != TokenKind.Punctuation)
+            {
+                continue;
+            }
             switch (text[part.Start])
             {
-                case ')': depth++; break;
-                case ',' when depth == 0: argument++; break;
-                case '(' when depth > 0: depth--; break;
+                case ')':
+                    depth++;
+                    break;
+                case ',' when depth == 0:
+                    argument++;
+                    break;
+                case '(' when depth > 0:
+                    depth--;
+                    break;
                 case '(' when i > 0 && parts[i - 1].Kind == TokenKind.Function:
                     var name = text[parts[i - 1].Start..parts[i - 1].End];
                     if (Parameters.TryGetValue(name, out var names))
