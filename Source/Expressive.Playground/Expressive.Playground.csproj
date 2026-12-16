@@ -18,7 +18,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup Condition="'$(Headless)' == 'true'">
-    <Compile Include="Headless.cs;PlaygroundChecks.cs;OrderEditor.cs" />
+    <Compile Include="Headless.cs;PlaygroundChecks.cs;OrderEditor.cs;EditorProtocol.cs" />
     <!-- Analyse every library member in the AOT build. The trimmed build exercises normal reachability. -->
     <TrimmerRootAssembly Include="Expressive" Condition="'$(PublishAot)' == 'true'" />
   </ItemGroup>
@@ -28,6 +28,7 @@
     <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
     <UseMaui>true</UseMaui>
+    <MauiHybridWebViewSupported>true</MauiHybridWebViewSupported>
     <PublishAot Condition="'$(NativePlayground)' == 'true' and '$(TargetFramework)' == 'net11.0-maccatalyst'">true</PublishAot>
     <SingleProject>true</SingleProject>
     <ApplicationTitle>Expressive Playground</ApplicationTitle>

@@ -1,6 +1,5 @@
 using Expressive.Editor;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Expressive.Playground;
 
@@ -12,7 +11,10 @@ internal sealed class FormulaEditor : HybridWebView
     private int lastId = -1;
 
     internal event EventHandler? Edited;
-    internal Issue? Problem { get; private set; }
+    internal Issue? Problem
+    {
+        get; private set;
+    }
 
     internal string Text { get; private set; } = PlaygroundChecks.Total;
 
@@ -45,13 +47,19 @@ internal sealed class FormulaEditor : HybridWebView
             {
                 return;
             }
-            if (edit.Id <= this.lastId) { return; }
+            if (edit.Id <= this.lastId)
+            {
+                return;
+            }
             this.lastId = edit.Id;
             bool changed = Text != input;
             Text = input;
             var view = new Highlight(edit.Id, this.language.Assist(input, edit.Caret));
             Problem = view.Assistance.Issues.FirstOrDefault();
-            if (changed) { Edited?.Invoke(this, EventArgs.Empty); }
+            if (changed)
+            {
+                Edited?.Invoke(this, EventArgs.Empty);
+            }
             SendRawMessage(JsonSerializer.Serialize(view, EditorJson.Default.Highlight));
         };
     }
@@ -66,11 +74,3 @@ internal sealed class FormulaEditor : HybridWebView
         }
     }
 }
-
-internal sealed record Edit(int Id, string Text, int Caret);
-internal sealed record Highlight(int Id, Assistance Assistance);
-
-[JsonSourceGenerationOptions(UseStringEnumConverter = true)]
-[JsonSerializable(typeof(Edit))]
-[JsonSerializable(typeof(Highlight))]
-internal partial class EditorJson : JsonSerializerContext;

@@ -13,32 +13,32 @@ internal static partial class PlaygroundChecks
         private Expression<Order, ExpressiveValue>? expression;
 
         internal string Evaluate(string formula, string price, string quantity, bool discounted)
-    {
-        if (string.IsNullOrWhiteSpace(formula))
         {
-            throw new FormatException("Enter an expression.");
-        }
+            if (string.IsNullOrWhiteSpace(formula))
+            {
+                throw new FormatException("Enter an expression.");
+            }
 
-        if (!decimal.TryParse(price, NumberStyles.Float, CultureInfo.CurrentCulture, out var unitPrice))
-        {
-            throw new FormatException("Enter a valid unit price.");
-        }
+            if (!decimal.TryParse(price, NumberStyles.Float, CultureInfo.CurrentCulture, out var unitPrice))
+            {
+                throw new FormatException("Enter a valid unit price.");
+            }
 
-        if (!int.TryParse(quantity, out var count))
-        {
-            throw new FormatException("Enter a whole number for quantity.");
-        }
+            if (!int.TryParse(quantity, out var count))
+            {
+                throw new FormatException("Enter a whole number for quantity.");
+            }
 
-        if (this.expression == null || this.source != formula)
-        {
-            this.expression = new Expression<Order, ExpressiveValue>(formula);
-            this.source = formula;
+            if (this.expression == null || this.source != formula)
+            {
+                this.expression = new Expression<Order, ExpressiveValue>(formula);
+                this.source = formula;
+            }
+            var result = this.expression.Evaluate(new Order(unitPrice, count, discounted));
+            var names = this.expression.ReferencedVariables;
+            var variables = names.Count == 0 ? "none" : string.Join(", ", names.OrderBy(name => name));
+            return $"{Describe(result)}\nReferenced variables: {variables}";
         }
-        var result = this.expression.Evaluate(new Order(unitPrice, count, discounted));
-        var names = this.expression.ReferencedVariables;
-        var variables = names.Count == 0 ? "none" : string.Join(", ", names.OrderBy(name => name));
-        return $"{Describe(result)}\nReferenced variables: {variables}";
-    }
 
     }
 
