@@ -1,7 +1,7 @@
 namespace Expressive.Editor;
 
 public sealed record Suggestion(string Label, string Insert, int Start, int End, int Caret);
-public sealed record Assistance(IReadOnlyList<Fragment> Parts, IReadOnlyList<Suggestion> Suggestions, string? Signature);
+public sealed record Assistance(IReadOnlyList<Fragment> Parts, IReadOnlyList<Suggestion> Suggestions, string? Signature, IReadOnlyList<Issue> Issues);
 
 public sealed partial class FormulaLanguage
 {
@@ -25,6 +25,7 @@ public sealed partial class FormulaLanguage
         ArgumentOutOfRangeException.ThrowIfGreaterThan(caret, text.Length);
         var parts = Scan(text);
         var current = parts.LastOrDefault(p => p.Start < caret);
+        var issues = Diagnose(text, parts);
         var signature = Signature(text, parts, caret);
         int start = caret;
         int end = caret;
@@ -38,15 +39,15 @@ public sealed partial class FormulaLanguage
             }
             else if (current.Kind is TokenKind.Number or TokenKind.Literal or TokenKind.Variable || first == ')')
             {
-                return new(parts, [], signature);
+                return new(parts, [], signature, issues);
             }
             else if (current.Kind == TokenKind.Operator && !char.IsLetter(first))
             {
-                return new(parts, [], signature);
+                return new(parts, [], signature, issues);
             }
             else if (first != '(' && first != ',')
             {
-                if (!char.IsLetter(first) && first != '_') { return new(parts, [], signature); }
+                if (!char.IsLetter(first) && first != '_') { return new(parts, [], signature, issues); }
             }
 
             if (variable || char.IsLetter(first) || first == '_')
@@ -88,7 +89,7 @@ public sealed partial class FormulaLanguage
                 if (tag is not ("(" or ")" or ",")) { Offer(tag, tag); }
             }
         }
-        return new(parts, suggestions, signature);
+        return new(parts, suggestions, signature, issues);
     }
 
     private static string? Signature(string text, IReadOnlyList<Fragment> parts, int caret)

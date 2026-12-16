@@ -15,16 +15,18 @@ function update() {
         Id: ++revision, Text: field.value, Caret: field.selectionStart
     }));
 }
-function highlight({ Id, Assistance: { Parts, Suggestions, Signature } }) {
+function highlight({ Id, Assistance: { Parts, Suggestions, Signature, Issues } }) {
     if (Id !== revision) return;
     showChoices(Suggestions, Signature);
     const text = field.value;
     const content = document.createDocumentFragment();
+    const errors = new Map(Issues.map(issue => [issue.Start, issue.Message]));
     let start = 0;
     for (const part of Parts) {
         content.append(text.slice(start, part.Start));
         const span = document.createElement('span');
         span.className = part.Kind;
+        if (errors.has(part.Start)) span.classList.add('Unknown');
         span.textContent = text.slice(part.Start, part.End);
         content.append(span);
         start = part.End;

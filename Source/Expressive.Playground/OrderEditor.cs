@@ -7,7 +7,12 @@ namespace Expressive.Playground;
 
 internal static partial class PlaygroundChecks
 {
-    internal static string Evaluate(string formula, string price, string quantity, bool discounted)
+    internal sealed class Session
+    {
+        private string? source;
+        private Expression<Order, ExpressiveValue>? expression;
+
+        internal string Evaluate(string formula, string price, string quantity, bool discounted)
     {
         if (string.IsNullOrWhiteSpace(formula))
         {
@@ -24,11 +29,17 @@ internal static partial class PlaygroundChecks
             throw new FormatException("Enter a whole number for quantity.");
         }
 
-        var expression = new Expression<Order, ExpressiveValue>(formula);
-        var result = expression.Evaluate(new Order(unitPrice, count, discounted));
-        var names = expression.ReferencedVariables;
+        if (this.expression == null || this.source != formula)
+        {
+            this.expression = new Expression<Order, ExpressiveValue>(formula);
+            this.source = formula;
+        }
+        var result = this.expression.Evaluate(new Order(unitPrice, count, discounted));
+        var names = this.expression.ReferencedVariables;
         var variables = names.Count == 0 ? "none" : string.Join(", ", names.OrderBy(name => name));
         return $"{Describe(result)}\nReferenced variables: {variables}";
+    }
+
     }
 
     private static string Describe(ExpressiveValue result)
