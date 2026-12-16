@@ -7,7 +7,7 @@ public sealed class MainPage : ContentPage
         Title = "Expressive Playground";
         var heading = new Label { Text = "Order calculator", FontSize = 28, FontAttributes = FontAttributes.Bold };
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
-        var formula = new Editor { AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 88, MaxLength = 512 };
+        var formula = new FormulaEditor();
         var price = new Entry { Keyboard = Keyboard.Numeric };
         var quantity = new Entry { Keyboard = Keyboard.Numeric };
         var discounted = new Switch();
@@ -22,7 +22,7 @@ public sealed class MainPage : ContentPage
 
         void Reset()
         {
-            formula.Text = PlaygroundChecks.Total;
+            formula.Reset();
             price.Text = "10";
             quantity.Text = "3";
             discounted.IsToggled = true;
@@ -44,7 +44,7 @@ public sealed class MainPage : ContentPage
         }
 
         calculate.Clicked += (_, _) => Show(() => PlaygroundChecks.Evaluate(
-            formula.Text ?? "", price.Text ?? "", quantity.Text ?? "", discounted.IsToggled));
+            formula.Text, price.Text ?? "", quantity.Text ?? "", discounted.IsToggled));
         reset.Clicked += (_, _) => Reset();
         verify.Clicked += (_, _) => Show(PlaygroundChecks.Run);
         Reset();
