@@ -7,6 +7,10 @@ from pathlib import Path
 
 # Managed bytes per operation. Allow modest runtime variation outside the cached typed paths.
 LIMITS = {
+    "CreateContext": 20000,
+    "CreateContextWithCustomExtensions": 20512,
+    "CompileManualContext": 1408,
+    "CachedManualContext": 0,
     "TokeniseShort": 480,
     "TokeniseChain": 4352,
     "CompileShort": 1024,
@@ -55,6 +59,10 @@ def compare(current, baseline):
             failed = True
             name += " ❌"
         print(f"| {name} | {median:,.1f} | {change} | {allocated} | {previous} | {limit} |")
+    registration = current["CreateContextWithCustomExtensions"][1] - current["CreateContext"][1]
+    print(f"\nAdditional allocations for manual registration: {registration} B/op (limit 512).")
+    if registration > 512:
+        failed = True
     print("\n⚠️ Timings over 25% slower need review. ❌ Allocation limits are enforced.")
     return int(failed)
 

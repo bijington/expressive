@@ -13,6 +13,8 @@ Repeat with `net11.0` and a separate output directory. For a longer investigatio
 
 ## What the measurements include
 
+- **CreateContext** constructs a context with the default built-ins. **CreateContextWithCustomExtensions** also constructs and registers one `ITypedFunction` and one `ITypedOperator`. Both stop before parsing. Subtract their allocation counts to estimate the extra registration cost.
+- **CompileManualContext** compiles `DoublePrice([Price]) ** [Quantity]` against a warmed, manually configured context. **CachedManualContext** evaluates the same expression with a reused typed dictionary. The function doubles a decimal price of 10 and the operator multiplies it by an integer quantity of 3. Setup checks that both paths produce 60. Use the same implementations, inputs and expression for future DI comparisons.
 - **Tokenise** scans `1 + 2 * 3` or 32 ones joined by plus signs. **Compile** includes tokenisation and expression tree construction. Both reuse a warmed context. Setup binds delegates to the internal methods using reflection once, outside measurement. The library needs no benchmark-specific API.
 - **Construct** creates a typed expression with an existing context. Compilation is lazy. **FirstSharedContext** adds compilation and evaluation. **FirstFreshContext** also creates a context, registers built-ins and initialises keyword caches.
 - **CachedDictionary**, **CachedModel** and **CachedObject** calculate the same discounted total with reused inputs. The model is a generated record struct. The object case uses preboxed inputs and returns a boxed decimal. **CachedExtension** calls a typed function with a decimal and an integer.
@@ -22,7 +24,7 @@ Repeat with `net11.0` and a separate output directory. For a longer investigatio
 
 CI measures the PR base first and the proposed merge second on the same runner, using the candidate benchmark code for both. Each runtime gets its own job summary and downloadable reports. Pushes to main and manual runs check absolute limits without a base. For local comparison on the same machine and runtime, run `python3 compare.py ./artifacts/candidate --base ./artifacts/base`.
 
-The [limits](compare.py) are managed bytes per operation. The three cached typed cases have a zero-byte budget. The legacy decimal result allows 32 bytes. Other limits allow roughly 10–18% above initial measurements to accommodate runtime differences. Missing, duplicate or invalid measurements fail the check. Review any change to a limit alongside the measured difference and its cause.
+The [limits](compare.py) are managed bytes per operation. All cached typed cases have a zero-byte budget. The legacy decimal result allows 32 bytes. Other limits allow roughly 10–18% above initial measurements to accommodate runtime differences. Missing, duplicate or invalid measurements fail the check. Review any change to a limit alongside the measured difference and its cause.
 
 Median slowdowns above 25% are flagged for investigation. A short run on a shared runner is noisy. Repeat with a longer job before drawing conclusions about a timing change.
 
@@ -43,3 +45,16 @@ Local Release run against `090d23c` on Apple M1, SDK 11.0.101, using the short C
 | CachedModel | 82.7 | 80.6 | 0 | 0 |
 | CachedExtension | 58.4 | 56.7 | 0 | 0 |
 | CachedObject | 151.5 | 142.4 | 32 | 32 |
+
+## Manual registration baseline
+
+Measured against `57d322e` on Apple M1 with SDK 11.0.101 using the short CI configuration. Compare future DI and manual cases on the same runner. The short runs give approximate median times.
+
+| Case | .NET 10.0.3 ns | .NET 11.0.1 ns | .NET 10 B/op | .NET 11 B/op |
+|---|---:|---:|---:|---:|
+| CreateContext | 3,419.2 | 3,348.1 | 17,904 | 17,376 |
+| CreateContextWithCustomExtensions | 3,537.0 | 3,474.0 | 18,352 | 17,768 |
+| CompileManualContext | 1,289.7 | 1,265.8 | 1,224 | 1,224 |
+| CachedManualContext | 71.8 | 71.8 | 0 | 0 |
+
+Constructing and registering the two extensions added 448 B on .NET 10 and 392 B on .NET 11. CI caps this difference at 512 B independently of the overall context budgets. Cached evaluation must remain allocation-free.
