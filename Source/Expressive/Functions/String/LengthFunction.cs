@@ -3,6 +3,13 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Counts the UTF-16 code units in a string.</summary>
+    /// <syntax>Length(text)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <returns>The length as an Int32, or null for a null input.</returns>
+    /// <example><code>Length('hello')</code></example>
+    /// <example><code>Length('')</code></example>
+    /// <seealso cref="SubstringFunction"/>
     internal class LengthFunction : TypedFunction
     {
         #region FunctionBase Members

@@ -3,6 +3,18 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Checks whether text contains the search value.</summary>
+    /// <syntax>Contains(text, value)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <argument name="value" type="String">The substring to find.</argument>
+    /// <returns>True when the substring occurs in the text. A null input returns false.</returns>
+    /// <remarks>The context’s equality comparison controls case matching.</remarks>
+    /// <example><code>Contains('reading between the lines', 'the')</code></example>
+    /// <example><code>Contains('abc', 'Z')</code></example>
+    /// <seealso cref="StartsWithFunction"/>
+    /// <seealso cref="EndsWithFunction"/>
+    /// <seealso cref="IndexOfFunction"/>
+    /// <seealso cref="RegexFunction"/>
     internal class ContainsFunction : TypedFunction
     {
         #region FunctionBase Members

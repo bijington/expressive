@@ -4,6 +4,13 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Generates a random number between two bounds.</summary>
+    /// <syntax>Random(minimum, maximum)</syntax>
+    /// <argument name="minimum" type="Number">The lower bound, inclusive for integer inputs.</argument>
+    /// <argument name="maximum" type="Number">The upper bound, exclusive for integer inputs.</argument>
+    /// <returns>An Int32 for two Int32 bounds, a Double when either bound is a Double, or null for unsupported combinations.</returns>
+    /// <remarks>For two Int32 bounds the upper limit is excluded. Use Random(1, 7) for a die roll. This function is unsuitable for security-sensitive use.</remarks>
+    /// <example><code>Random(1, 2)</code></example>
     internal class RandomFunction : TypedFunction
     {
         #region FunctionBase Members

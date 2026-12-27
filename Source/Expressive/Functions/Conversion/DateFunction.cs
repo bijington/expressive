@@ -4,6 +4,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Conversion
 {
+    /// <summary>Parses a date. Supply an exact .NET date format for text with a known layout.</summary>
+    /// <syntax>Date(value, [format])</syntax>
+    /// <argument name="value" type="Any">A value convertible to a date, or date text matching the supplied format.</argument>
+    /// <argument name="format" type="String" optional="true">A .NET format string interpreted using the context culture.</argument>
+    /// <returns>The converted DateTime, or null for a null input.</returns>
+    /// <remarks>Without a format the context culture determines how ambiguous dates are interpreted.</remarks>
+    /// <example><code>Date('31/01/2025', 'dd/MM/yyyy')</code></example>
+    /// <example><code>Date('2024-02-29')</code></example>
+    /// <seealso cref="StringFunction"/>
     internal sealed class DateFunction : TypedFunction
     {
         #region FunctionBase Members

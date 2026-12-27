@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Conversion
 {
+    /// <summary>Converts a value to a double-precision floating-point number.</summary>
+    /// <syntax>Double(value)</syntax>
+    /// <argument name="value" type="Any">The value to convert.</argument>
+    /// <returns>The converted Double, or null for a null input.</returns>
+    /// <remarks>Use Decimal for decimal arithmetic when binary rounding matters.</remarks>
+    /// <example><code>Double('2.5')</code></example>
+    /// <seealso cref="DecimalFunction"/>
+    /// <seealso cref="IntegerFunction"/>
+    /// <seealso cref="LongFunction"/>
     internal sealed class DoubleFunction : TypedFunction
     {
         #region FunctionBase Members

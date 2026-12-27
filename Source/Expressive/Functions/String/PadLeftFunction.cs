@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Adds padding before the text to reach a total width.</summary>
+    /// <syntax>PadLeft(text, width, character)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <argument name="width" type="Integer">The target width including the original text.</argument>
+    /// <argument name="character" type="String">Nonempty text whose first character supplies the padding.</argument>
+    /// <returns>The padded String, or null if the text or width is null.</returns>
+    /// <remarks>Width includes the original text. Shorter widths leave it unchanged.</remarks>
+    /// <example><code>PadLeft('42', 5, '0')</code></example>
+    /// <seealso cref="PadRightFunction"/>
     internal class PadLeftFunction : TypedFunction
     {
         #region FunctionBase Members

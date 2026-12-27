@@ -3,6 +3,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Conversion
 {
+    /// <summary>Converts a value to a signed 32-bit integer.</summary>
+    /// <syntax>Integer(value)</syntax>
+    /// <argument name="value" type="Any">The value to convert.</argument>
+    /// <returns>The converted Int32, or null for a null input.</returns>
+    /// <remarks>For values outside the Int32 range, try Long. Use Truncate first to discard a fractional part.</remarks>
+    /// <example><code>Integer('42')</code></example>
+    /// <example><code>Integer(null)</code></example>
+    /// <seealso cref="DecimalFunction"/>
+    /// <seealso cref="DoubleFunction"/>
+    /// <seealso cref="LongFunction"/>
     internal sealed class IntegerFunction : TypedFunction
     {
         #region FunctionBase Members

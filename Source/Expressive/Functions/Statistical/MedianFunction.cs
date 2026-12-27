@@ -4,6 +4,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Statistical
 {
+    /// <summary>Returns the middle of the sorted values.</summary>
+    /// <syntax>Median(value, ...)</syntax>
+    /// <argument name="value" type="Number or collection" repeatable="true">A numeric value or collection of numbers to include.</argument>
+    /// <returns>The middle value or the mean of the middle pair as a Decimal.</returns>
+    /// <remarks>For an even number of observations the two middle values are averaged.</remarks>
+    /// <example><code>Median(9, 1, 4)</code></example>
+    /// <example><code>Median(2, 4, 6, 8)</code></example>
+    /// <seealso cref="MeanFunction"/>
+    /// <seealso cref="AverageFunction"/>
+    /// <seealso cref="ModeFunction"/>
     internal class MedianFunction : TypedFunction
     {
         // Keep up to four small buffers per thread for nested evaluations.

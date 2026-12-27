@@ -4,6 +4,11 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Returns the ratio of a circle’s circumference to its diameter.</summary>
+    /// <syntax>PI()</syntax>
+    /// <returns>The value of π as a Double.</returns>
+    /// <remarks>Multiply degrees by PI() and divide by 180 to obtain radians.</remarks>
+    /// <example><code>PI()</code></example>
     internal class PIFunction : TypedFunction
     {
         public override string Name

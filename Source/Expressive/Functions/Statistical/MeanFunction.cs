@@ -5,6 +5,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Statistical
 {
+    /// <summary>Divides the sum of the values by their count.</summary>
+    /// <syntax>Mean(value, ...)</syntax>
+    /// <argument name="value" type="Number or collection" repeatable="true">A numeric value or collection of numbers to include.</argument>
+    /// <returns>The arithmetic mean as a Double, or NaN when there are no non-null values.</returns>
+    /// <remarks>Null observations do not contribute to the sum or count. Use Median to reduce the influence of extreme values.</remarks>
+    /// <example><code>Mean(1, 2, 6)</code></example>
+    /// <example><code>Mean(1, null, 3)</code></example>
+    /// <seealso cref="AverageFunction"/>
+    /// <seealso cref="MedianFunction"/>
+    /// <seealso cref="ModeFunction"/>
     internal class MeanFunction : TypedFunction
     {
         public override string Name => "Mean";

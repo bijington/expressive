@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Moves a date by the given number of hours.</summary>
+    /// <syntax>AddHours(date, hours)</syntax>
+    /// <argument name="date" type="DateTime">The date and time to use.</argument>
+    /// <argument name="hours" type="Number">The signed number of hours to add.</argument>
+    /// <returns>The adjusted DateTime, or null if either input is null.</returns>
+    /// <remarks>Pass a negative amount to move backwards.</remarks>
+    /// <example><code>AddHours(#2024-02-28 12:30:15#, 2)</code></example>
+    /// <seealso cref="HourOfFunction"/>
+    /// <seealso cref="HoursBetweenFunction"/>
     internal sealed class AddHoursFunction : TypedFunction
     {
         #region FunctionBase Members

@@ -4,6 +4,19 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Finds the first match at or after an optional zero-based starting position.</summary>
+    /// <syntax>IndexOf(text, value, [start])</syntax>
+    /// <argument name="text" type="String or collection">The source text or sequence to search.</argument>
+    /// <argument name="value" type="Any">The substring or collection element to find.</argument>
+    /// <argument name="start" type="Integer" optional="true">The zero-based position where a text search begins. Defaults to zero.</argument>
+    /// <returns>The zero-based index as an Int32, −1 if absent, or null for a null source.</returns>
+    /// <remarks>For text the returned index is relative to the original string. For a collection the search begins at the first element.</remarks>
+    /// <example><code>IndexOf('banana', 'na', 3)</code></example>
+    /// <example><code>IndexOf('abc', 'z')</code></example>
+    /// <seealso cref="StartsWithFunction"/>
+    /// <seealso cref="EndsWithFunction"/>
+    /// <seealso cref="ContainsFunction"/>
+    /// <seealso cref="RegexFunction"/>
     internal class IndexOfFunction : TypedFunction
     {
         #region FunctionBase Members

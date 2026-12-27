@@ -5,6 +5,12 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Relational
 {
+    /// <summary>Returns the smallest of the supplied values.</summary>
+    /// <syntax>Min(value, ...)</syntax>
+    /// <argument name="value" type="Comparable" repeatable="true">A value or collection of values to compare.</argument>
+    /// <returns>The smallest value, retaining the selected value’s type.</returns>
+    /// <example><code>Min(4, -2, 8)</code></example>
+    /// <seealso cref="MaxFunction"/>
     internal class MinFunction : TypedFunction
     {
         #region FunctionBase Members

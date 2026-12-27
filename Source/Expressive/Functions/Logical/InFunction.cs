@@ -4,6 +4,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Logical
 {
+    /// <summary>Tests whether a value matches any of the candidates.</summary>
+    /// <syntax>In(value, candidate, ...)</syntax>
+    /// <argument name="value" type="Any">The value to compare against the candidates.</argument>
+    /// <argument name="candidate" type="Any" repeatable="true">A possible match or a collection of possible matches.</argument>
+    /// <returns>True if a candidate matches, otherwise false.</returns>
+    /// <remarks>Evaluation stops on the first match.</remarks>
+    /// <example><code>In('green', 'red', 'green', 'blue')</code></example>
+    /// <example><code>In(4, 1, 2, 3)</code></example>
+    /// <seealso cref="IfFunction"/>
     internal class InFunction : TypedFunction
     {
 

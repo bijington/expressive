@@ -4,6 +4,12 @@ using System.Text;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Joins values as text in argument order.</summary>
+    /// <syntax>Concat(value, ...)</syntax>
+    /// <argument name="value" type="Any" repeatable="true">A value or collection to append in order.</argument>
+    /// <returns>A single String containing all the supplied values in order.</returns>
+    /// <remarks>Insert literal separators as separate arguments.</remarks>
+    /// <example><code>Concat('Order ', 42)</code></example>
     internal class ConcatFunction : TypedFunction
     {
         #region FunctionBase Members

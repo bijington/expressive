@@ -4,6 +4,12 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Returns the sine of an angle measured in radians.</summary>
+    /// <syntax>Sin(radians)</syntax>
+    /// <argument name="radians" type="Number">The angle in radians. Multiply degrees by PI() / 180 to convert.</argument>
+    /// <returns>The trigonometric result as a Double.</returns>
+    /// <example><code>Sin(PI() / 4)</code></example>
+    /// <seealso cref="AsinFunction"/>
     internal class SinFunction : TypedFunction
     {
         #region FunctionBase Members

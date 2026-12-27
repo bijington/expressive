@@ -4,6 +4,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Rounds toward negative infinity.</summary>
+    /// <syntax>Floor(number)</syntax>
+    /// <argument name="number" type="Number">The numeric value to process.</argument>
+    /// <returns>The largest integer less than or equal to the input, as a Double.</returns>
+    /// <remarks>Compare with Truncate, which moves toward zero.</remarks>
+    /// <example><code>Floor(-2.7)</code></example>
+    /// <seealso cref="CeilingFunction"/>
+    /// <seealso cref="TruncateFunction"/>
+    /// <seealso cref="RoundFunction"/>
     internal class FloorFunction : TypedFunction
     {
         #region FunctionBase Members

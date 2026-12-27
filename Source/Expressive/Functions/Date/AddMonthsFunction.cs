@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Moves a date by the given number of months.</summary>
+    /// <syntax>AddMonths(date, months)</syntax>
+    /// <argument name="date" type="DateTime">The date and time to use.</argument>
+    /// <argument name="months" type="Integer">The signed number of whole months to add.</argument>
+    /// <returns>The adjusted DateTime, or null if either input is null.</returns>
+    /// <remarks>Pass a negative amount to move backwards.</remarks>
+    /// <example><code>AddMonths(#2024-02-28 12:30:15#, 2)</code></example>
+    /// <example><code>AddMonths(#2024-01-31#, 1)</code></example>
+    /// <seealso cref="MonthOfFunction"/>
     internal sealed class AddMonthsFunction : TypedFunction
     {
         #region FunctionBase Members

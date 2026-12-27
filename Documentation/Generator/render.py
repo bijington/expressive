@@ -81,61 +81,22 @@ for (kind, category), members in sorted(groups.items()):
     body += "</section>"
 page("index.html", "Functions and operators", body)
 
-parameters = {
-    "value": "Input expression to evaluate.",
-    "text": "String to inspect or transform.",
-    "format": "A .NET format string interpreted using the context culture.",
-    "date": "A date and time, for example #2024-02-28#.",
-    "start": "Zero-based position in the original text.",
-    "length": "Number of characters to extract.",
-    "width": "Target width including the original text.",
-    "character": "Nonempty text. The first character supplies the padding.",
-    "condition": "Boolean expression that selects the result.",
-    "whenTrue": "Expression to evaluate when the condition is true.",
-    "whenFalse": "Expression to evaluate when the condition is false.",
-    "candidate": "A possible match for the first argument.",
-    "number": "Numeric expression.",
-    "base": "Base of the calculation.",
-    "digits": "Integer number of decimal places, from 0 to 15.",
-    "radians": "Angle in radians. Convert degrees with degrees * PI() / 180.",
-    "ratio": "Numeric input to the inverse trigonometric function.",
-    "power": "Exponent applied to Euler’s number.",
-    "exponent": "Power to which the base is raised.",
-    "dividend": "Number being divided.",
-    "divisor": "Number to divide by.",
-    "minimum": "Lower bound, inclusive for integer inputs.",
-    "maximum": "Upper bound, exclusive for integer inputs.",
-    "prefix": "Text to look for at the start.",
-    "suffix": "Text to look for at the end.",
-    "pattern": "A .NET regular expression.",
-}
-
-
 def arguments(item):
-    names = item["signature"].partition("(")[2][:-1]
-    if not names:
+    if not item["arguments"]:
         return "<p>No arguments. Include the empty parentheses.</p>"
     result = "<dl>"
-    for token in names.split(", "):
-        if token == "...":
-            result += "<dt>…</dt><dd>Repeat the preceding argument as needed.</dd>"
-            continue
-        name = token.strip("[]")
-        description = parameters.get(name)
-        if item["name"].endswith("Between"):
-            description = "Starting date and time." if name == "start" else "Ending date and time."
-        elif item["name"].startswith("Add") and name != "date":
-            unit = "whole " if name in ("months", "years") else ""
-            description = f"Signed number of {unit}{name} to add."
-        elif item["name"] in ("Contains", "IndexOf") and name == "value":
-            description = "The text to find."
-        if not description:
-            raise ValueError(f"Missing parameter help for {item['name']}.{name}")
-        optional = " (optional)" if token.startswith("[") else ""
-        result += f"<dt><code>{esc(name)}</code>{optional}</dt><dd>{esc(description)}</dd>"
+    for arg in item["arguments"]:
+        labels = [esc(arg["Type"])]
+        if arg["Optional"]:
+            labels.append("optional")
+        if arg["Repeatable"]:
+            labels.append("repeatable")
+        result += f'<dt><code>{esc(arg["Name"])}</code> · {", ".join(labels)}</dt>'
+        result += f'<dd>{esc(arg["Description"])}</dd>'
     return result + "</dl>"
 
 
+implementations = {item["name"] + item["kind"]: item for item in entries}
 ranks = []
 for item in entries:
     kind, category = item["kind"], item["category"]
@@ -144,6 +105,7 @@ for item in entries:
     <pre>{syntax(item)}</pre>"""
     if kind == "Function":
         body += f'<h2>Arguments · {item["arity"]}</h2>' + arguments(item)
+        body += f'<h2>Returns</h2><p>{esc(item["returns"])}</p>'
         if item["note"]:
             body += f'<aside>{esc(item["note"])}</aside>'
     else:
@@ -163,7 +125,10 @@ for item in entries:
         <a href="../playground/?example={key}">Try in playground →</a></div>"""
     body += """<p class="muted">Examples use the invariant culture and default options.
     The type shown is the result of this example. Other input types can produce different results.</p>"""
-    related = [link(other) for other in groups[(kind, category)] if other != item]
+    references = [implementations[name] for name in item.get("seeAlso", [])]
+    if references:
+        body += '<h2>See also</h2><div class="links">' + "".join(map(link, references)) + "</div>"
+    related = [link(other) for other in groups[(kind, category)] if other != item and other not in references]
     if related:
         body += '<h2>In the same category</h2><div class="links">' + "".join(related) + "</div>"
     body += f'<p><a href="{repo}/blob/main/{item["path"]}">View implementation ↗</a></p>'

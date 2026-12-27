@@ -4,6 +4,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Raises Euler’s number to the supplied power.</summary>
+    /// <syntax>Exp(power)</syntax>
+    /// <argument name="power" type="Number">The exponent applied to Euler’s number.</argument>
+    /// <returns>The exponential of the input as a Double.</returns>
+    /// <example><code>Exp(2)</code></example>
+    /// <seealso cref="EFunction"/>
+    /// <seealso cref="LogFunction"/>
+    /// <seealso cref="Log10Function"/>
+    /// <seealso cref="PowFunction"/>
+    /// <seealso cref="SqrtFunction"/>
     internal class ExpFunction : TypedFunction
     {
         #region FunctionBase Members

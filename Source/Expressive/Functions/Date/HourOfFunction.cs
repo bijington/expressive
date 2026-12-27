@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Extracts the hour component of a date and time.</summary>
+    /// <syntax>HourOf(date)</syntax>
+    /// <argument name="date" type="DateTime">The date and time to use.</argument>
+    /// <returns>The hour as an Int32, or null for a null date.</returns>
+    /// <remarks>This returns one calendar or clock component. It does not measure elapsed time.</remarks>
+    /// <example><code>HourOf(#2024-02-28 12:30:15.123#)</code></example>
+    /// <seealso cref="AddHoursFunction"/>
+    /// <seealso cref="HoursBetweenFunction"/>
     internal sealed class HourOfFunction : TypedFunction
     {
         #region FunctionBase Members

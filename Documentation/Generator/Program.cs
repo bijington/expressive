@@ -7,7 +7,9 @@ using System.Text.RegularExpressions;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 var context = new Context(ExpressiveOptions.None);
-var functions = Functions.Describe();
+var functions = BuiltInDocumentation.Entries
+    .Where(entry => entry.Implementation.EndsWith("Function", StringComparison.Ordinal))
+    .ToDictionary(entry => entry.Implementation[..^"Function".Length], StringComparer.Ordinal);
 var operators = new Dictionary<string, (string Summary, string Example)>
 {
     ["Plus"] = ("Adds numbers. As a prefix, keeps the sign of its operand.", "7 @ 3"),
@@ -34,22 +36,24 @@ var operators = new Dictionary<string, (string Summary, string Example)>
     ["ParenthesisClose"] = ("Ends a group or function argument list. Match each closing parenthesis to an opening one.", "(2 + 3@ * 4")
 };
 
-// Validate migrated examples while the published pages still use the legacy guides.
-foreach (var entry in BuiltInDocumentation.Entries)
+// Operator pages still use the alias templates below during migration.
+foreach (var entry in BuiltInDocumentation.Entries.Where(e => e.Implementation.EndsWith("Operator", StringComparison.Ordinal)))
 {
     foreach (var example in entry.Examples)
     {
         Run(example);
     }
 }
-Console.WriteLine($"Validated XML examples from {BuiltInDocumentation.Entries.Length} implementations.");
+
 
 var pages = new List<object>();
 foreach (var function in context.RegisteredFunctions.OrderBy(f => f.Name))
 {
     var name = function.Name;
-    var guide = functions[name];
-    functions.Remove(name);
+    if (!functions.Remove(name, out var guide))
+    {
+        throw new InvalidDataException($"Missing XML documentation for {name}Function");
+    }
     var path = Directory.GetFiles("Source/Expressive/Functions", name + "Function.cs", SearchOption.AllDirectories).Single();
     var count = Regex.Match(File.ReadAllText(path), @"ValidateParameterCount\(parameters,\s*(-?\d+),\s*(\d+)\)");
     if (!count.Success)
@@ -58,9 +62,9 @@ foreach (var function in context.RegisteredFunctions.OrderBy(f => f.Name))
     }
     var exact = int.Parse(count.Groups[1].Value);
     var minimum = int.Parse(count.Groups[2].Value);
-    var parameters = guide.Parameters.Split(", ", StringSplitOptions.RemoveEmptyEntries);
-    var required = parameters.Count(p => !p.StartsWith('[') && p != "...");
-    if (required != minimum || (exact >= 0 && parameters.Length != exact))
+    var required = guide.Arguments.Count(a => !a.Optional);
+    var variableCount = guide.Arguments.Any(a => a.Optional || a.Repeatable);
+    if (required != minimum || variableCount != (exact == -1) || (exact >= 0 && guide.Arguments.Length != exact))
     {
         throw new InvalidDataException($"Review the documented signature of {name}");
     }
@@ -70,11 +74,14 @@ foreach (var function in context.RegisteredFunctions.OrderBy(f => f.Name))
         kind = "Function",
         category = Directory.GetParent(path)!.Name,
         path,
-        signature = $"{name}({guide.Parameters})",
+        signature = guide.Syntax,
+        arguments = guide.Arguments,
+        returns = guide.Returns,
+        seeAlso = guide.SeeAlso,
         arity = exact == -1 ? $"At least {minimum}" : $"Exactly {exact}",
         summary = guide.Summary,
-        note = guide.Note,
-        examples = new[] { Run($"{name}({guide.Arguments})") }
+        note = guide.Remarks,
+        examples = guide.Examples.Select(Run).ToArray()
     });
 }
 
