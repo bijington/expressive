@@ -1,4 +1,5 @@
 ﻿using Expressive.Helpers;
+using System;
 using System.Collections.Generic;
 
 namespace Expressive.Expressions.Binary.Additive
@@ -18,7 +19,7 @@ namespace Expressive.Expressions.Binary.Additive
             var value = EvaluationValue.Evaluate(right, variables);
             if (left.IsNumeric && value.IsNumeric)
             {
-                return left.Calculate(EvaluationValue.Operation.Add, value);
+                return left.Calculate(EvaluationValue.Operation.Add, value, this.Context.CheckedArithmetic);
             }
 
             if (left.Text is string text)
@@ -31,7 +32,8 @@ namespace Expressive.Expressions.Binary.Additive
                 return default;
             }
 
-            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Add));
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(),
+                this.Context.CheckedArithmetic ? (Func<object, object, object>)Numbers.CheckedAdd : Numbers.Add));
         }
     }
 }

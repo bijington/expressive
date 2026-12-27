@@ -7,6 +7,27 @@ namespace Expressive.Helpers
     /// </summary>
     public static class Numbers
     {
+        // The legacy collection path promotes many different integral pairs. Keep
+        // its result type and validate against exact decimal arithmetic only on opt-in.
+        internal static object CheckedAdd(object a, object b) =>
+            ValidateIntegerResult(a, b, Add(a, b), (x, y) => x + y);
+
+        internal static object CheckedSubtract(object a, object b) =>
+            ValidateIntegerResult(a, b, Subtract(a, b), (x, y) => x - y);
+
+        internal static object CheckedMultiply(object a, object b) =>
+            ValidateIntegerResult(a, b, Multiply(a, b), (x, y) => x * y);
+
+        private static object ValidateIntegerResult(object a, object b, object result, Func<decimal, decimal, decimal> operation)
+        {
+            if ((result is int || result is long || result is uint || result is ulong) &&
+                Convert.ToDecimal(result) != operation(Convert.ToDecimal(a), Convert.ToDecimal(b)))
+            {
+                throw new OverflowException();
+            }
+            return result;
+        }
+
         private static object ConvertIfString(object s)
         {
             if (s is String || s is char)

@@ -38,15 +38,15 @@ namespace Expressive.Functions.Mathematical
                     value = EvaluationValue.From(0);
                     foreach (var item in items)
                     {
-                        value = Add(value, EvaluationValue.FromObject(item));
+                        value = Add(value, EvaluationValue.FromObject(item), context);
                     }
                 }
-                result = Add(result, value);
+                result = Add(result, value, context);
             }
             return result;
         }
 
-        internal static EvaluationValue Add(EvaluationValue left, EvaluationValue right)
+        internal static EvaluationValue Add(EvaluationValue left, EvaluationValue right, Context context)
         {
             if (left.IsNull)
             {
@@ -59,8 +59,10 @@ namespace Expressive.Functions.Mathematical
             }
 
             return left.IsNumeric && right.IsNumeric
-                ? left.Calculate(EvaluationValue.Operation.Add, right)
-                : EvaluationValue.FromObject(Numbers.Add(left.ToObject(), right.ToObject()));
+                ? left.Calculate(EvaluationValue.Operation.Add, right, context.CheckedArithmetic)
+                : EvaluationValue.FromObject(context.CheckedArithmetic
+                    ? Numbers.CheckedAdd(left.ToObject(), right.ToObject())
+                    : Numbers.Add(left.ToObject(), right.ToObject()));
         }
 
         #endregion

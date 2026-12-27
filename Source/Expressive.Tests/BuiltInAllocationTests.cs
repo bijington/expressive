@@ -89,10 +89,17 @@ namespace Expressive.Tests
         [TestCase("Mode([n], 4, [n])")]
         [TestCase("Abs(-[n]) + Sum([n], 4)")]
         [TestCase("([n] * 2 + 1) > 3")]
-        public void CachedScalarEvaluationDoesNotAllocate(string formula)
+        public void CachedScalarEvaluationDoesNotAllocate(string formula) =>
+            VerifyCachedAllocations(formula, ExpressiveOptions.None);
+
+        [Test]
+        public void CheckedScalarEvaluationDoesNotAllocate() =>
+            VerifyCachedAllocations("Sum(-[n], [n] * 3, [n] - 1)", ExpressiveOptions.CheckedArithmetic);
+
+        private static void VerifyCachedAllocations(string formula, ExpressiveOptions options)
         {
             var variables = new Dictionary<string, ExpressiveValue> { ["n"] = 2, ["s"] = "abc", ["date"] = new DateTime(2020, 1, 1) };
-            var expression = new Expression<ExpressiveValue>(formula);
+            var expression = new Expression<ExpressiveValue>(formula, options);
             var expected = expression.Evaluate(variables);
             for (int i = 0; i < 100; i++)
             {
