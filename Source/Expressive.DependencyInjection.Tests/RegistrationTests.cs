@@ -109,4 +109,24 @@ public sealed class RegistrationTests
         using var scope = provider.CreateScope();
         Assert.AreEqual(3, new Typed.Expression<int>("Abs(-3)", scope.ServiceProvider.GetRequiredService<Context>()).Evaluate());
     }
+
+    [Test]
+    public void IdentifiesMissingRegistrationArguments()
+    {
+        using var provider = new ServiceCollection().BuildServiceProvider();
+        Assert.AreEqual("services", Assert.Throws<ArgumentNullException>(() => ExpressiveServiceCollectionExtensions.AddExpressive(null!))!.ParamName);
+        Assert.AreEqual("context", Assert.Throws<ArgumentNullException>(() => ExpressiveServiceCollectionExtensions.RegisterServices(null!, provider))!.ParamName);
+        Assert.AreEqual("provider", Assert.Throws<ArgumentNullException>(() => new Context(ExpressiveOptions.None).RegisterServices(null!))!.ParamName);
+    }
+
+    [Test]
+    public void MissingDependencyFailsWhenResolvingTheContext()
+    {
+        var services = new ServiceCollection();
+        services.AddExpressive().AddFunction<Scale>();
+        using var provider = services.BuildServiceProvider(validateScopes: true);
+        using var scope = provider.CreateScope();
+        var error = Assert.Throws<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<Context>());
+        StringAssert.Contains(nameof(Rate), error!.Message);
+    }
 }
