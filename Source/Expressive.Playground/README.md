@@ -45,6 +45,8 @@ The managed build lets the linker remove unreachable code. The Native AOT build 
 
 The library targets .NET Standard 2.0 and .NET 10. The .NET 10 build enables `IsAotCompatible` and treats trimming, single-file and Native AOT diagnostics as errors. Build both targets with `dotnet build Source/Expressive -c Release`.
 
+The headless checks also exercise constructor injection for a typed function and operator. Both a resolved context and an existing context share a scoped dependency. The checks change its value between cached evaluations and verify disposal. Only the Native AOT build roots the entire DI adapter. Full trimming uses ordinary reachability.
+
 A failed check returns a nonzero exit code. Pass a quoted expression instead of `--verify` for a single evaluation, or omit arguments for an interactive prompt.
 
 ## Native Mac Catalyst app

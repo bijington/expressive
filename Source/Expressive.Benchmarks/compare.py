@@ -11,6 +11,9 @@ LIMITS = {
     "CreateContextWithCustomExtensions": 20512,
     "CompileManualContext": 1408,
     "CachedManualContext": 0,
+    "ResolveDIContext": 21536,
+    "CompileDIContext": 1408,
+    "CachedDIContext": 0,
     "TokeniseShort": 480,
     "TokeniseChain": 4352,
     "CompileShort": 1024,
@@ -63,6 +66,19 @@ def compare(current, baseline):
     print(f"\nAdditional allocations for manual registration: {registration} B/op (limit 512).")
     if registration > 512:
         failed = True
+    scope = current["ResolveDIContext"][1] - current["CreateContextWithCustomExtensions"][1]
+    print(f"\nAdditional allocations for a fresh DI scope: {scope} B/op (limit 1024).")
+    if scope > 1024:
+        failed = True
+    for operation in ("Compile", "Cached"):
+        manual_time, manual_bytes = current[operation + "ManualContext"]
+        di_time, di_bytes = current[operation + "DIContext"]
+        ratio = di_time / manual_time
+        print(f"\n{operation} DI vs manual: {ratio - 1:+.1%} time, {di_bytes - manual_bytes:+} B/op."
+              + (" ⚠️" if ratio > 1.25 else ""))
+        if di_bytes > manual_bytes:
+            print("❌ DI introduced additional allocations.")
+            failed = True
     print("\n⚠️ Timings over 25% slower need review. ❌ Allocation limits are enforced.")
     return int(failed)
 

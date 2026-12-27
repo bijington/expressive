@@ -18,9 +18,11 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup Condition="'$(Headless)' == 'true'">
+    <ProjectReference Include="../Expressive.DependencyInjection/Expressive.DependencyInjection.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
     <Compile Include="Headless.cs;PlaygroundChecks.cs;FormulaSession.cs;EditorProtocol.cs" />
     <!-- Analyse every library member in the AOT build. The trimmed build exercises normal reachability. -->
-    <TrimmerRootAssembly Include="Expressive" Condition="'$(PublishAot)' == 'true'" />
+    <TrimmerRootAssembly Include="Expressive;Expressive.DependencyInjection" Condition="'$(PublishAot)' == 'true'" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Headless)' != 'true'">

@@ -8,6 +8,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <ProjectReference Include="../Expressive.DependencyInjection/Expressive.DependencyInjection.csproj" />
     <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <ProjectReference Include="../Expressive/Expressive.csproj" AdditionalProperties="GeneratePackageOnBuild=false" />
     <ProjectReference Include="../Expressive.Generators/Expressive.Generators.csproj"
