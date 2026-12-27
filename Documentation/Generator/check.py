@@ -25,7 +25,7 @@ class Links(HTMLParser):
 site = Path(sys.argv[1]).resolve()
 docs = site / "docs"
 examples = json.loads((docs / "examples.json").read_text())
-pages = {p: Links(p) for p in [*docs.glob("*.html"), site / "playground/index.html"]}
+pages = {p: Links(p) for p in [site / "index.html", *docs.glob("*.html"), site / "playground/index.html"]}
 linked = set()
 for page, parsed in pages.items():
     for link in parsed.links:

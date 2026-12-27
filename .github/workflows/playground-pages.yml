@@ -15,7 +15,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -33,6 +32,9 @@ jobs:
           python3 -m http.server 8172 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
           trap 'kill $!' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8172/expressive/ >/dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=5000 --dump-dom \
+            http://127.0.0.1:8172/expressive/ > "$RUNNER_TEMP/home.html"
+          grep -Fq 'id="search"' "$RUNNER_TEMP/home.html"
           google-chrome --headless --disable-gpu --virtual-time-budget=30000 --dump-dom \
             http://127.0.0.1:8172/expressive/playground/ > "$RUNNER_TEMP/rendered.html"
           grep -Eq '<output [^>]*>27([.,]0+)? \(decimal\)' "$RUNNER_TEMP/rendered.html"
