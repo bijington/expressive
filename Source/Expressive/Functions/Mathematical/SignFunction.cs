@@ -5,6 +5,12 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Returns −1 for negative numbers, 0 for zero and 1 for positive numbers.</summary>
+    /// <syntax>Sign(number)</syntax>
+    /// <argument name="number" type="Number">The numeric value to process.</argument>
+    /// <returns>An Int32 indicating the sign of the number.</returns>
+    /// <example><code>Sign(-0.5)</code></example>
+    /// <seealso cref="AbsFunction"/>
     internal class SignFunction : TypedFunction
     {
         #region FunctionBase Members

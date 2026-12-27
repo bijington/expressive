@@ -11,6 +11,15 @@ namespace Expressive.Documentation.Generators.Tests;
 public sealed class DocumentationTests
 {
     [Test]
+    public void EveryRegisteredFunctionHasExactlyOneGuide()
+    {
+        var context = new Context(ExpressiveOptions.None);
+        var names = context.RegisteredFunctions.Select(f => f.Name + "Function");
+        var guides = BuiltInDocumentation.Entries.Where(e => e.Implementation.EndsWith("Function", System.StringComparison.Ordinal));
+        CollectionAssert.AreEquivalent(names, guides.Select(e => e.Implementation));
+    }
+
+    [Test]
     public void ReadsRealFunctionComments()
     {
         var round = BuiltInDocumentation.Entries.Single(d => d.Implementation == "RoundFunction");
@@ -19,7 +28,7 @@ public sealed class DocumentationTests
         Assert.AreEqual("digits", round.Arguments[1].Name);
         Assert.IsTrue(round.Remarks.Contains("even"));
         CollectionAssert.Contains(round.SeeAlso, "FloorFunction");
-        CollectionAssert.AreEqual(new[] { 3.14, 2d }, round.Examples.Select(e => new Expression(e).Evaluate<double>()));
+        CollectionAssert.AreEqual(new[] { 2d, 3.14 }, round.Examples.Select(e => new Expression(e).Evaluate<double>()));
     }
 
     [Test]

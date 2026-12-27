@@ -4,6 +4,13 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Returns the inverse cosine in radians.</summary>
+    /// <syntax>Acos(ratio)</syntax>
+    /// <argument name="ratio" type="Number">The input ratio.</argument>
+    /// <returns>The angle in radians as a Double.</returns>
+    /// <remarks>The ratio must be between −1 and 1 inclusive for a real result.</remarks>
+    /// <example><code>Acos(0.5)</code></example>
+    /// <seealso cref="CosFunction"/>
     internal class AcosFunction : TypedFunction
     {
         #region FunctionBase Members

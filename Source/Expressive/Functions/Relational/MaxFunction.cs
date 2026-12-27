@@ -5,6 +5,12 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Relational
 {
+    /// <summary>Returns the largest of the supplied values.</summary>
+    /// <syntax>Max(value, ...)</syntax>
+    /// <argument name="value" type="Comparable" repeatable="true">A value or collection of values to compare.</argument>
+    /// <returns>The largest value, retaining the selected value’s type.</returns>
+    /// <example><code>Max(4, -2, 8)</code></example>
+    /// <seealso cref="MinFunction"/>
     internal class MaxFunction : TypedFunction
     {
         #region FunctionBase Members

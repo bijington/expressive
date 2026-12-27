@@ -4,6 +4,14 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Discards the fractional part without rounding away from zero.</summary>
+    /// <syntax>Truncate(number)</syntax>
+    /// <argument name="number" type="Number">The numeric value to process.</argument>
+    /// <returns>The integral part of the input as a Double.</returns>
+    /// <example><code>Truncate(-2.7)</code></example>
+    /// <seealso cref="FloorFunction"/>
+    /// <seealso cref="CeilingFunction"/>
+    /// <seealso cref="RoundFunction"/>
     internal class TruncateFunction : TypedFunction
     {
         #region FunctionBase Members

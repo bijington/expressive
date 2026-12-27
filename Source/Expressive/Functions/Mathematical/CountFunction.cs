@@ -3,6 +3,13 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Counts each scalar once and each collection by its item count.</summary>
+    /// <syntax>Count(value, ...)</syntax>
+    /// <argument name="value" type="Any" repeatable="true">A scalar or collection to count.</argument>
+    /// <returns>The total number of items as an Int32.</returns>
+    /// <remarks>Repeated values are counted separately.</remarks>
+    /// <example><code>Count(1, 1, 2)</code></example>
+    /// <seealso cref="SumFunction"/>
     internal class CountFunction : TypedFunction
     {
         #region FunctionBase Members

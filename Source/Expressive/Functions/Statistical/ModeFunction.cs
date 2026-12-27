@@ -4,6 +4,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Statistical
 {
+    /// <summary>Returns the most frequent value.</summary>
+    /// <syntax>Mode(value, ...)</syntax>
+    /// <argument name="value" type="Any" repeatable="true">A value or collection of observations to count.</argument>
+    /// <returns>The most frequent value in its original type.</returns>
+    /// <remarks>When frequencies tie, the first value encountered wins.</remarks>
+    /// <example><code>Mode(3, 2, 2, 3)</code></example>
+    /// <example><code>Mode(1, 2, 2)</code></example>
+    /// <seealso cref="MeanFunction"/>
+    /// <seealso cref="AverageFunction"/>
+    /// <seealso cref="MedianFunction"/>
     internal class ModeFunction : TypedFunction
     {
         // Keep up to four small buffers per thread for nested evaluations.

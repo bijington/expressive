@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Moves a date by the given number of seconds.</summary>
+    /// <syntax>AddSeconds(date, seconds)</syntax>
+    /// <argument name="date" type="DateTime">The date and time to use.</argument>
+    /// <argument name="seconds" type="Number">The signed number of seconds to add.</argument>
+    /// <returns>The adjusted DateTime, or null if either input is null.</returns>
+    /// <remarks>Pass a negative amount to move backwards.</remarks>
+    /// <example><code>AddSeconds(#2024-02-28 12:30:15#, 2)</code></example>
+    /// <seealso cref="SecondOfFunction"/>
+    /// <seealso cref="SecondsBetweenFunction"/>
     internal sealed class AddSecondsFunction : TypedFunction
     {
         #region FunctionBase Members

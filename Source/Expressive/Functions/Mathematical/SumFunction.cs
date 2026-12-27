@@ -5,6 +5,14 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Adds the supplied values. A collection input contributes its elements.</summary>
+    /// <syntax>Sum(value, ...)</syntax>
+    /// <argument name="value" type="Number or collection" repeatable="true">A numeric value or collection of numbers to include.</argument>
+    /// <returns>The total, with the numeric type determined by the operands.</returns>
+    /// <remarks>Null values contribute zero.</remarks>
+    /// <example><code>Sum(10, 20, 30)</code></example>
+    /// <example><code>Sum(1, null, 3)</code></example>
+    /// <seealso cref="CountFunction"/>
     internal class SumFunction : TypedFunction
     {
         #region IFunction Members

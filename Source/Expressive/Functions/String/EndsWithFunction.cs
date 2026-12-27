@@ -3,6 +3,17 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Tests the end of a string.</summary>
+    /// <syntax>EndsWith(text, suffix)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <argument name="suffix" type="String">The text to look for at the end.</argument>
+    /// <returns>True when the suffix matches. A null input returns false.</returns>
+    /// <remarks>The context’s equality comparison controls case matching.</remarks>
+    /// <example><code>EndsWith('report.csv', '.csv')</code></example>
+    /// <seealso cref="StartsWithFunction"/>
+    /// <seealso cref="ContainsFunction"/>
+    /// <seealso cref="IndexOfFunction"/>
+    /// <seealso cref="RegexFunction"/>
     internal class EndsWithFunction : TypedFunction
     {
         #region FunctionBase Members

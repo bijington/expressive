@@ -4,6 +4,17 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Tests the start of a string.</summary>
+    /// <syntax>StartsWith(text, prefix)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <argument name="prefix" type="String">The text to look for at the beginning.</argument>
+    /// <returns>True when the prefix matches. A null input returns false.</returns>
+    /// <remarks>The context’s equality comparison controls case matching.</remarks>
+    /// <example><code>StartsWith('invoice-42', 'invoice-')</code></example>
+    /// <seealso cref="EndsWithFunction"/>
+    /// <seealso cref="ContainsFunction"/>
+    /// <seealso cref="IndexOfFunction"/>
+    /// <seealso cref="RegexFunction"/>
     internal class StartsWithFunction : TypedFunction
     {
         #region FunctionBase Members

@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Moves a date by the given number of days.</summary>
+    /// <syntax>AddDays(date, days)</syntax>
+    /// <argument name="date" type="DateTime">The date and time to use.</argument>
+    /// <argument name="days" type="Number">The signed number of days to add.</argument>
+    /// <returns>The adjusted DateTime, or null if either input is null.</returns>
+    /// <remarks>Pass a negative amount to move backwards.</remarks>
+    /// <example><code>AddDays(#2024-02-28 12:30:15#, 2)</code></example>
+    /// <seealso cref="DayOfFunction"/>
+    /// <seealso cref="DaysBetweenFunction"/>
     internal sealed class AddDaysFunction : TypedFunction
     {
         #region FunctionBase Members

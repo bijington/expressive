@@ -3,6 +3,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Measures the elapsed time from start to end in total days.</summary>
+    /// <syntax>DaysBetween(start, end)</syntax>
+    /// <argument name="start" type="DateTime">The starting date and time.</argument>
+    /// <argument name="end" type="DateTime">The ending date and time.</argument>
+    /// <returns>The signed interval as a Double, or null if either input is null.</returns>
+    /// <remarks>The result can contain a fraction. Reversing the dates changes the sign.</remarks>
+    /// <example><code>DaysBetween(#2024-02-28 12:00:00#, #2024-02-29 18:30:00#)</code></example>
+    /// <example><code>DaysBetween(#2024-03-01#, #2024-02-28#)</code></example>
+    /// <seealso cref="AddDaysFunction"/>
+    /// <seealso cref="DayOfFunction"/>
     internal sealed class DaysBetweenFunction : TypedFunction
     {
         #region FunctionBase Members

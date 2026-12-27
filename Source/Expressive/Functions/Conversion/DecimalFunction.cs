@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Conversion
 {
+    /// <summary>Converts a value to a base-10 decimal for calculations such as prices.</summary>
+    /// <syntax>Decimal(value)</syntax>
+    /// <argument name="value" type="Any">The value to convert.</argument>
+    /// <returns>The converted Decimal, or null for a null input.</returns>
+    /// <remarks>Number parsing uses the context culture. Null stays null.</remarks>
+    /// <example><code>Decimal('19.95')</code></example>
+    /// <seealso cref="DoubleFunction"/>
+    /// <seealso cref="IntegerFunction"/>
+    /// <seealso cref="LongFunction"/>
     internal sealed class DecimalFunction : TypedFunction
     {
         #region FunctionBase Members

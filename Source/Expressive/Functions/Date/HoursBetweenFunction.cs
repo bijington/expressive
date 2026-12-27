@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Date
 {
+    /// <summary>Measures the elapsed time from start to end in total hours.</summary>
+    /// <syntax>HoursBetween(start, end)</syntax>
+    /// <argument name="start" type="DateTime">The starting date and time.</argument>
+    /// <argument name="end" type="DateTime">The ending date and time.</argument>
+    /// <returns>The signed interval as a Double, or null if either input is null.</returns>
+    /// <remarks>The result can contain a fraction. Reversing the dates changes the sign.</remarks>
+    /// <example><code>HoursBetween(#2024-02-28 12:00:00#, #2024-02-29 18:30:00#)</code></example>
+    /// <seealso cref="AddHoursFunction"/>
+    /// <seealso cref="HourOfFunction"/>
     internal sealed class HoursBetweenFunction : TypedFunction
     {
         #region FunctionBase Members

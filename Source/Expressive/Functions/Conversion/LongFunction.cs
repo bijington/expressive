@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Conversion
 {
+    /// <summary>Converts a value to a signed 64-bit integer.</summary>
+    /// <syntax>Long(value)</syntax>
+    /// <argument name="value" type="Any">The value to convert.</argument>
+    /// <returns>The converted Int64, or null for a null input.</returns>
+    /// <example><code>Long('3000000000')</code></example>
+    /// <seealso cref="DecimalFunction"/>
+    /// <seealso cref="DoubleFunction"/>
+    /// <seealso cref="IntegerFunction"/>
     internal sealed class LongFunction : TypedFunction
     {
         #region FunctionBase Members

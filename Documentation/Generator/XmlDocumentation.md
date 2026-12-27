@@ -2,7 +2,7 @@
 
 The new schema lives on the implementation class. The generator reads C# source comments at build time in Debug and Release. The library does not reference the generator. The first examples are [RoundFunction](../../Source/Expressive/Functions/Mathematical/RoundFunction.cs) and [MultiplyOperator](../../Source/Expressive/Operators/Multiplicative/MultiplyOperator.cs).
 
-During migration the existing [Pages catalogue](README.md) still supplies the published descriptions. Keep its entries until the renderer switches to the generated metadata. Adding a class-level `<syntax>` or `<argument>` element opts a built-in into validation. Ordinary XML comments on other classes are ignored.
+All registered functions must supply XML documentation. The generated catalogue supplies the function pages, including the parameter types and descriptions, return values, examples and related entries. Operator migration is opt-in through a class-level `<syntax>` or `<argument>` element. The operator templates still supply published pages.
 
 ## Functions
 
@@ -15,8 +15,8 @@ Place consecutive `///` lines directly above the class declaration. For a class 
 /// <argument name="digits" type="Integer">The number of decimal places, from 0 to 15.</argument>
 /// <returns>The rounded value as a Double.</returns>
 /// <remarks>Midpoint ties go to the nearest even neighbour.</remarks>
-/// <example><code>Round(3.14159, 2)</code></example>
 /// <example><code>Round(2.5, 0)</code></example>
+/// <example><code>Round(3.14159, 2)</code></example>
 /// <seealso cref="FloorFunction"/>
 ```
 

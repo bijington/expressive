@@ -5,6 +5,17 @@ using System.Text.RegularExpressions;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Tests whether a .NET regular expression matches the input.</summary>
+    /// <syntax>Regex(text, pattern)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <argument name="pattern" type="String">The .NET regular expression to match.</argument>
+    /// <returns>True if the pattern matches anywhere in the text, otherwise false.</returns>
+    /// <remarks>Anchor a pattern with ^ and $ when it should match a full line.</remarks>
+    /// <example><code>Regex('AB42', '^[A-Z]{2}[0-9]+$')</code></example>
+    /// <seealso cref="StartsWithFunction"/>
+    /// <seealso cref="EndsWithFunction"/>
+    /// <seealso cref="ContainsFunction"/>
+    /// <seealso cref="IndexOfFunction"/>
     internal class RegexFunction : TypedFunction
     {
         // Keep only the last pattern. Inline case-insensitive options depend on the current culture.

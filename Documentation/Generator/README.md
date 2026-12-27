@@ -17,12 +17,12 @@ Open [the reference](http://127.0.0.1:8172/docs/). The playground links require 
 
 ## XML migration
 
-See the [XML authoring guide](XmlDocumentation.md) for the build-time schema. The reference build validates the migrated examples alongside the existing catalogue. Keep the catalogue entries below during the transition.
+Function pages now read the implementation comments directly. See the [XML authoring guide](XmlDocumentation.md) for the schema. Operator pages still use the existing templates.
 
 ## Adding a built-in
 
 1. Register the implementation in the library. The generator reads the default `Context` at build time. It excludes unregistered classes and application-specific extensions.
-2. For a function, add a `Guide` in [Functions.cs](Functions.cs). Enter parameter labels, a summary, example arguments and any usage notes. Mark optional labels with square brackets and use an ellipsis for a repeatable argument. Add descriptions for new parameter labels in [render.py](render.py).
+2. For a function, document its class with XML comments. Include the signature, argument types and descriptions, return behaviour and runnable examples. Use simple implementation names such as `FloorFunction` for related entries.
 3. For an operator, add its description and an example template in [Program.cs](Program.cs). Use `@` where the operator goes. The generator reads all registered tags and asks the implementation for its precedence with and without a preceding operand.
 4. Choose reproducible examples that can run with default options and no supplied variables. The generator evaluates each formula with invariant culture and records its actual result and CLR type. Keep the first example stable because the playground uses its entry name and example index in links. The Pages workflow also checks the Pow example in Chrome.
 5. Run the full build. Inspect the example outputs as part of review. Successful evaluation alone cannot detect a change in intended semantics.

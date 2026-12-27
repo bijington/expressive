@@ -3,6 +3,12 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Returns the magnitude of a number without its sign.</summary>
+    /// <syntax>Abs(number)</syntax>
+    /// <argument name="number" type="Number">The numeric value to process.</argument>
+    /// <returns>The absolute value, preserving the input type for Int32, Int64, Decimal and Double.</returns>
+    /// <example><code>Abs(-12)</code></example>
+    /// <seealso cref="SignFunction"/>
     internal class AbsFunction : TypedFunction
     {
         #region IFunction Members

@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.String
 {
+    /// <summary>Extracts length characters from a zero-based start index.</summary>
+    /// <syntax>Substring(text, start, length)</syntax>
+    /// <argument name="text" type="String">The source text.</argument>
+    /// <argument name="start" type="Integer">The zero-based position in the original text.</argument>
+    /// <argument name="length" type="Integer">The number of UTF-16 code units to extract.</argument>
+    /// <returns>The extracted String, or null for a null input.</returns>
+    /// <remarks>Keep start and length nonnegative and their sum within the text length.</remarks>
+    /// <example><code>Substring('abcdef', 2, 3)</code></example>
+    /// <seealso cref="LengthFunction"/>
     internal class SubstringFunction : TypedFunction
     {
         #region FunctionBase Members
