@@ -7,11 +7,11 @@ from pathlib import Path
 
 # Managed bytes per operation. Allow modest runtime variation outside the cached typed paths.
 LIMITS = {
-    "CreateContext": 20000,
-    "CreateContextWithCustomExtensions": 20512,
+    "CreateContext": 6400,
+    "CreateContextWithCustomExtensions": 6912,
     "CompileManualContext": 1408,
     "CachedManualContext": 0,
-    "ResolveDIContext": 21536,
+    "ResolveDIContext": 7936,
     "CompileDIContext": 1408,
     "CachedDIContext": 0,
     "TokeniseShort": 480,
@@ -20,7 +20,7 @@ LIMITS = {
     "CompileChain": 10752,
     "Construct": 208,
     "FirstSharedContext": 2752,
-    "FirstFreshContext": 26624,
+    "FirstFreshContext": 11264,
     "CachedDictionary": 0,
     "CachedModel": 0,
     "CachedExtension": 0,

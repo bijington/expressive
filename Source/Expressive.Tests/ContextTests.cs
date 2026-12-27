@@ -14,6 +14,39 @@ namespace Expressive.Tests
     public static class ContextTests
     {
         [Test]
+        public static void ContextChangesAreIsolatedAfterKeywordLookup()
+        {
+            var custom = new Context(ExpressiveOptions.IgnoreCaseForParsing);
+            var original = new Context(ExpressiveOptions.None);
+            Assert.That(new Expression("abs(-4) MOD 3", custom).Evaluate(), Is.EqualTo(1));
+            Assert.That(new Expression("Abs(-4) mod 3", original).Evaluate(), Is.EqualTo(1));
+            custom.UnregisterOperator("MOD");
+            custom.RegisterTypedFunction("abs", _ => 7, force: true);
+            custom.RegisterTypedOperator("**", OperatorPrecedence.Multiply, _ => 42);
+            Assert.That(custom.OperatorNames, Does.Not.Contain("mod"));
+            Assert.That(new Expression("Abs(-4)", custom).Evaluate(), Is.EqualTo(7));
+            Assert.That(new Expression("2 ** 3", custom).Evaluate(), Is.EqualTo(42));
+
+            foreach (var other in new[] { original, new Context(ExpressiveOptions.None) })
+            {
+                Assert.That(other.OperatorNames, Does.Not.Contain("**"));
+                Assert.That(other.TryGetOperator("MOD", out _), Is.False);
+                Assert.That(new Expression("Abs(-4) mod 3", other).Evaluate(), Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public static void TypedFunctionsRemainAvailableToLegacyCallbacks()
+        {
+            var context = new Context(ExpressiveOptions.None);
+            context.RegisterTypedFunction("Twice", args => 2 * args.Evaluate<int>(0));
+            context.RegisterFunction("Legacy", (args, variables) => args[0].Evaluate(variables));
+            var expression = new Expression("Legacy(Twice(Abs([value])))", context);
+            Assert.That(expression.Evaluate(new Dictionary<string, object> { ["value"] = -3 }), Is.EqualTo(6));
+            Assert.That(expression.Evaluate(new Dictionary<string, object> { ["value"] = -7 }), Is.EqualTo(14));
+        }
+
+        [Test]
         public static void RegisteredMetadataTracksChangesAndListsEachOperatorOnce()
         {
             var context = new Context(ExpressiveOptions.None);
@@ -116,7 +149,7 @@ namespace Expressive.Tests
             context.RegisterFunction(function.Object, true);
 
             Assert.That(context.FunctionNames, Does.Contain(functionName));
-            context.TryGetFunction(functionName, out var ifFunction);
+            context.TryGetFunction(functionName, out var ifFunction, out _);
 #pragma warning disable CA1825
             ifFunction.Invoke(new IExpression[0], new Dictionary<string, object>());
 #pragma warning restore CA1825
@@ -204,7 +237,7 @@ namespace Expressive.Tests
         {
             var context = new Context(ExpressiveOptions.None);
 
-            Assert.That(context.TryGetFunction("If", out var function), Is.True);
+            Assert.That(context.TryGetFunction("If", out _, out var function), Is.True);
             Assert.That(function, Is.Not.Null);
         }
 
@@ -213,7 +246,7 @@ namespace Expressive.Tests
         {
             var context = new Context(ExpressiveOptions.None);
 
-            Assert.That(context.TryGetFunction("Non existent function", out var function), Is.False);
+            Assert.That(context.TryGetFunction("Non existent function", out _, out var function), Is.False);
             Assert.That(function, Is.Null);
         }
 
@@ -241,12 +274,12 @@ namespace Expressive.Tests
             const string functionName = "If";
             var context = new Context(ExpressiveOptions.None);
 
-            Assert.That(context.TryGetFunction(functionName, out var function), Is.True);
+            Assert.That(context.TryGetFunction(functionName, out _, out var function), Is.True);
             Assert.That(function, Is.Not.Null);
 
             context.UnregisterFunction(functionName);
 
-            Assert.That(context.TryGetFunction(functionName, out function), Is.False);
+            Assert.That(context.TryGetFunction(functionName, out _, out function), Is.False);
             Assert.That(function, Is.Null);
         }
 
