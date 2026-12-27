@@ -20,6 +20,7 @@ public class GeneratorDiagnosticTests
         CSharpCompilation.Create("Consumer", new[] { CSharpSyntaxTree.ParseText("using Expressive;\n" + source) },
             References, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
+    [TestCase("[ExpressiveModel] partial record A(System.DateTimeOffset? Created);", "EXP002")]
     [TestCase("[ExpressiveModel] class A {}", "EXP001")]
     [TestCase("class Outer { [ExpressiveModel] partial class A {} }", "EXP001")]
     [TestCase("[ExpressiveModel] static partial class A {}", "EXP001")]
@@ -44,7 +45,7 @@ public class GeneratorDiagnosticTests
             {
                 [ExpressiveModel] partial class @class { public int @event => 1; }
                 partial class @class { [ExpressiveName("a\"b")] public string Text => "hello"; }
-                [ExpressiveModel] partial record @class<T>(int X);
+                [ExpressiveModel] partial record @class<T>(int X, decimal? Amount);
             }
             """);
         var driver = CSharpGeneratorDriver.Create(new ModelGenerator())
