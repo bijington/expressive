@@ -42,3 +42,9 @@ Published versions are available from
 
 * [GitHub releases](https://github.com/bijington/expressive/releases/latest)
 * [NuGet package](https://www.nuget.org/packages/ExpressiveParser/)
+
+## Test coverage
+
+Run `python3 eng/coverage.py /tmp/expressive-coverage` with the .NET 11 SDK and .NET 10 runtime. Open `index.html` in the output directory for missed lines and branches. Add `--base /path/to/base-checkout` to compare two checkouts. The script installs a pinned Coverlet console tool in a temporary directory.
+
+The coverage workflow measures each production assembly with its own Release test suite. It excludes playground, packaging and browser checks. Generated code compiled into those assemblies counts towards the totals. Pull requests fail if line or branch coverage drops in any assembly. Download the coverage artifact for the HTML report and raw JSON.
