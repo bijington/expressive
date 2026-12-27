@@ -57,6 +57,11 @@ namespace Expressive
             }
         }
 
+        // Only stateless built-in operators belong here. Each context owns its mutable lookup.
+        private static readonly Dictionary<string, IOperator> BuiltInOperators = CreateBuiltInOperators();
+        private static readonly string[] BuiltInOperatorNames = BuiltInOperators.Keys.OrderByDescending(k => k.Length).ToArray();
+
+        private const int BuiltInFunctionCount = 66;
         private string[] functionNames;
         private string[] operatorNames;
         private readonly IDictionary<string, FunctionRegistration> registeredFunctions;
@@ -151,41 +156,9 @@ namespace Expressive
             this.DecimalCurrentCulture = decimalCurrentCulture ?? throw new ArgumentNullException(nameof(decimalCurrentCulture));
 
             DecimalSeparator = Convert.ToChar(this.DecimalCurrentCulture.NumberFormat.NumberDecimalSeparator, this.DecimalCurrentCulture);
-            this.registeredFunctions = new Dictionary<string, FunctionRegistration>(this.ParsingStringComparer);
-            this.registeredOperators = new Dictionary<string, IOperator>(this.ParsingStringComparer);
-
-            #region Operators
-            // TODO: Do we allow for turning off operators?
-            // Additive
-            this.RegisterOperator(new PlusOperator());
-            this.RegisterOperator(new SubtractOperator());
-            // Bitwise
-            this.RegisterOperator(new BitwiseAndOperator());
-            this.RegisterOperator(new BitwiseOrOperator());
-            this.RegisterOperator(new BitwiseExclusiveOrOperator());
-            this.RegisterOperator(new LeftShiftOperator());
-            this.RegisterOperator(new RightShiftOperator());
-            // Conditional
-            this.RegisterOperator(new NullCoalescingOperator());
-            // Grouping
-            this.RegisterOperator(new ParenthesisCloseOperator());
-            this.RegisterOperator(new ParenthesisOpenOperator());
-            // Logic
-            this.RegisterOperator(new AndOperator());
-            this.RegisterOperator(new NotOperator());
-            this.RegisterOperator(new OrOperator());
-            // Multiplicative
-            this.RegisterOperator(new DivideOperator());
-            this.RegisterOperator(new ModulusOperator());
-            this.RegisterOperator(new MultiplyOperator());
-            // Relational
-            this.RegisterOperator(new EqualOperator());
-            this.RegisterOperator(new GreaterThanOperator());
-            this.RegisterOperator(new GreaterThanOrEqualOperator());
-            this.RegisterOperator(new LessThanOperator());
-            this.RegisterOperator(new LessThanOrEqualOperator());
-            this.RegisterOperator(new NotEqualOperator());
-            #endregion
+            this.registeredFunctions = new Dictionary<string, FunctionRegistration>(BuiltInFunctionCount, this.ParsingStringComparer);
+            this.registeredOperators = new Dictionary<string, IOperator>(BuiltInOperators, this.ParsingStringComparer);
+            this.operatorNames = BuiltInOperatorNames;
 
             #region Functions
             // Conversion
@@ -373,14 +346,9 @@ namespace Expressive
             var name = function.Name;
             this.CheckForExistingFunctionName(name, force);
             this.functionNames = null;
-            this.registeredFunctions[name] = new FunctionRegistration(
-                (p, a) =>
-                {
-                    function.Variables = a;
-
-                    return function.Evaluate(p, this);
-                },
-                function as TypedFunction);
+            this.registeredFunctions[name] = function is TypedFunction typed
+                ? new FunctionRegistration(null, typed)
+                : new FunctionRegistration(this.BindLegacyFunction(function));
         }
 
         /// <summary>
@@ -439,11 +407,6 @@ namespace Expressive
 
         #region Internal Methods
 
-        internal bool TryGetFunction(string functionName, out Func<IExpression[], IDictionary<string, object>, object> value)
-        {
-            return this.TryGetFunction(functionName, out value, out _);
-        }
-
         internal bool TryGetFunction(string functionName, out Func<IExpression[], IDictionary<string, object>, object> value, out TypedFunction typed)
         {
             var found = this.registeredFunctions.TryGetValue(functionName, out var registration);
@@ -460,6 +423,57 @@ namespace Expressive
         #endregion
 
         #region Private Methods
+
+        // Keep the closure in a separate method so typed registrations never allocate it.
+        private Func<IExpression[], IDictionary<string, object>, object> BindLegacyFunction(IFunction function) =>
+            (parameters, variables) =>
+            {
+                function.Variables = variables;
+                return function.Evaluate(parameters, this);
+            };
+
+        private static Dictionary<string, IOperator> CreateBuiltInOperators()
+        {
+            var operators = new Dictionary<string, IOperator>();
+            void Add(IOperator op)
+            {
+                foreach (var tag in op.Tags)
+                {
+                    operators.Add(tag, op);
+                }
+            }
+
+            // Additive
+            Add(new PlusOperator());
+            Add(new SubtractOperator());
+            // Bitwise
+            Add(new BitwiseAndOperator());
+            Add(new BitwiseOrOperator());
+            Add(new BitwiseExclusiveOrOperator());
+            Add(new LeftShiftOperator());
+            Add(new RightShiftOperator());
+            // Conditional
+            Add(new NullCoalescingOperator());
+            // Grouping
+            Add(new ParenthesisCloseOperator());
+            Add(new ParenthesisOpenOperator());
+            // Logic
+            Add(new AndOperator());
+            Add(new NotOperator());
+            Add(new OrOperator());
+            // Multiplicative
+            Add(new DivideOperator());
+            Add(new ModulusOperator());
+            Add(new MultiplyOperator());
+            // Relational
+            Add(new EqualOperator());
+            Add(new GreaterThanOperator());
+            Add(new GreaterThanOrEqualOperator());
+            Add(new LessThanOperator());
+            Add(new LessThanOrEqualOperator());
+            Add(new NotEqualOperator());
+            return operators;
+        }
 
         private void CheckForExistingFunctionName(string functionName, bool force)
         {

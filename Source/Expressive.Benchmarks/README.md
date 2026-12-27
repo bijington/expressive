@@ -61,3 +61,17 @@ Measured against `57d322e` on Apple M1 with SDK 11.0.101 using the short CI conf
 | CachedManualContext | 71.8 | 71.8 | 0 | 0 |
 
 Constructing and registering the two extensions added 448 B on .NET 10 and 392 B on .NET 11. CI caps this difference at 512 B independently of the overall context budgets. Cached evaluation must remain allocation-free.
+
+## Context allocation changes
+
+Local Release measurements on Apple M1, SDK 11.0.101, using the short CI configuration. The comparison uses the earlier DI validation run (`e102afc`) on the same machine. The intervening playground and packaging changes left the engine and benchmarks unchanged. These runs measure repeated construction after static initialisation.
+
+| Case | .NET 10 B/op before → after | .NET 11 B/op before → after |
+|---|---:|---:|
+| CreateContext | 17,936 → 5,520 | 17,408 → 5,520 |
+| CreateContextWithCustomExtensions | 18,352 → 5,840 | 17,800 → 5,792 |
+| ResolveDIContext | 19,152 → 6,640 | 18,600 → 6,624 |
+| FirstFreshContext | 23,320 → 9,824 | 22,776 → 9,816 |
+| CachedManualContext and CachedDIContext | 0 → 0 | 0 → 0 |
+
+The median for default construction fell from 3,391 to 1,531 ns on .NET 10 and from 3,409 to 1,471 ns on .NET 11. Timing varies between short runs. Contexts copy a lookup of stateless operators and initially share their sorted tags. Registering or removing an operator invalidates only the local keyword cache. Functions and their state stay local. Typed functions skip the legacy callback allocation and the initial dictionary capacity covers the built-ins.
