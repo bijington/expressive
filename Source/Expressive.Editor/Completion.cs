@@ -72,7 +72,9 @@ public sealed partial class FormulaLanguage
         {
             foreach (var name in this.variables)
             {
-                Offer($"[{name}]", $"[{name}]");
+                var escaped = name.Replace(@"\", @"\\").Replace("[", @"\[").Replace("]", @"\]");
+                var token = $"[{escaped}]";
+                Offer(token, token);
             }
         }
         if (!variable && !afterValue)

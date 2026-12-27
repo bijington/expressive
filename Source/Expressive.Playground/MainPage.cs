@@ -107,7 +107,7 @@ public sealed class MainPage : ContentPage
                     calculate, result,
                     new Label { Text = "Try Scale([Quantity]) ** 4. Scale doubles its input and ** doubles the product." },
                     new Label { Text = "Variables", FontSize = 21, FontAttributes = FontAttributes.Bold },
-                    new Label { Text = "Enter names without brackets. Type [ in the expression for suggestions." },
+                    new Label { Text = "Enter the exact variable name. Type [ in the expression for suggestions." },
                     rows, add, reset, verify
                 }
             }

@@ -235,7 +235,7 @@ namespace Expressive
                     CheckForExistingParticipant(leftHandSide, currentToken, isWithinFunction);
 
                     tokens.Dequeue();
-                    var variableName = currentToken.CurrentToken.Replace("[", "").Replace("]", "");
+                    var variableName = VariableName.Decode(currentToken.CurrentToken);
                     leftHandSide = new VariableExpression(variableName);
 
                     if (!variables.Contains(variableName, this.context.ParsingStringComparer))

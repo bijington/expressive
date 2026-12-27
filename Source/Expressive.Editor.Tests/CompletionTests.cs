@@ -5,6 +5,15 @@ namespace Expressive.Editor.Tests;
 
 public partial class LanguageTests
 {
+    [Test]
+    public void EscapedVariableCompletionMatchesDiagnostics()
+    {
+        var editor = new FormulaLanguage(new Context(ExpressiveOptions.None), [@"[a]\b"]);
+        var item = editor.Assist("[", 1).Suggestions.Single();
+        Assert.AreEqual(@"[\[a\]\\b]", item.Insert);
+        Assert.IsEmpty(editor.Assist(item.Insert, item.Insert.Length).Issues);
+    }
+
     [TestCase("If([Pri", 7, "[Price]", "If([Price]", 10)]
     [TestCase("[Prce] + 1", 3, "[Price]", "[Price] + 1", 7)]
     [TestCase("ro", 2, "Round()", "Round()", 6)]

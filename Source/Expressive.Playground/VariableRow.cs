@@ -13,7 +13,7 @@ internal sealed class VariableRow : VerticalStackLayout
         this.name.Text = input.Name;
         this.type.SelectedItem = input.Type;
         this.value.Text = input.Text;
-        SemanticProperties.SetHint(this.name, "Variable name without brackets");
+        SemanticProperties.SetHint(this.name, "Exact variable name");
         SemanticProperties.SetHint(this.value, "Variable value");
         var delete = new Button { Text = "Remove" };
         delete.Clicked += (_, _) => remove(this);

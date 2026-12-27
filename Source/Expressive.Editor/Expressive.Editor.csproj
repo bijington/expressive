@@ -8,6 +8,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Expressive/VariableName.cs" Link="VariableName.cs" />
     <ProjectReference Include="../Expressive/Expressive.csproj" AdditionalProperties="GeneratePackageOnBuild=false" />
   </ItemGroup>
   <Import Project="../Expressive.Documentation.Generators/Documentation.targets" />

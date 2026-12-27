@@ -52,9 +52,9 @@ internal sealed class FormulaSession(Context context)
         foreach (var item in inputs)
         {
             var name = item.Name.Trim();
-            if (name.Length == 0 || name.Contains('[') || name.Contains(']') || name.Contains('\\'))
+            if (name.Length == 0)
             {
-                throw new FormatException("Enter a variable name without brackets or backslashes.");
+                throw new FormatException("Enter a variable name.");
             }
             if (!this.values.TryAdd(name, item.Read()))
             {
