@@ -29,3 +29,26 @@ No new warnings or removals are proposed. A future proposal should identify affe
 5. Review preview feedback before approving stable publication. Update the compatibility baseline after the stable package is available.
 
 A local rehearsal produced the preview core package, symbols, optional analyser and DI adapter. A package-only consumer evaluated its generated order model and a discounted order using injected extensions. This rehearsal did not publish a release.
+
+## Publish from main
+
+The [NuGet workflow](../.github/workflows/nuget-release.yml) runs when a matching tag is pushed. A merge updates GitHub Pages independently. Before tagging, check the repository Actions secret `NUGET_API_KEY` and its [NuGet permissions](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys). First publication of a new ID requires permission to push new packages. Check the key has not expired.
+
+From a clean checkout, verify the release commit and rehearse the packages locally.
+
+```sh
+git switch main
+git pull --ff-only origin main
+git status --short --branch
+git log -1 --oneline
+bash eng/check-packages.sh
+```
+
+Confirm that HEAD matches the tested origin/main commit and all checks passed. Choose an unused version. For example, use `v3.1.0-preview1` for a preview or `v3.1.0` for a stable release. The following example publishes the stable version. **Pushing the tag starts live publication.**
+
+```sh
+git tag -a v3.1.0 -m "Release 3.1.0" HEAD
+git push origin refs/tags/v3.1.0
+```
+
+Watch [the release run](https://github.com/bijington/expressive/actions/workflows/nuget-release.yml). Verify the core package, its symbols and both companion packages. A separate GitHub Release is optional.
