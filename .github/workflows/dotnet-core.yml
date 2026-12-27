@@ -40,6 +40,10 @@ jobs:
         -p:PackageValidationBaselineVersion=3.0.1
         -p:ApiCompatEnableRuleCannotChangeParameterName=true
         -p:AssemblyVersion=3.0.1.0
+    - name: Pack optional dependency injection for both targets
+      run: dotnet pack Source/Expressive.DependencyInjection -c Release -p:GeneratePackageOnBuild=false
+    - name: Test optional dependency injection
+      run: dotnet test Source/Expressive.DependencyInjection.Tests -c Release -p:GeneratePackageOnBuild=false
     - name: Test
       run: dotnet test --verbosity normal .\Source\Expressive.Tests\Expressive.Tests.csproj
 
