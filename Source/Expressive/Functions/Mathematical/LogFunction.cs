@@ -10,7 +10,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="base" type="Number">A positive logarithm base other than one.</argument>
     /// <returns>The logarithm in the specified base as a Double.</returns>
     /// <remarks>For a real finite result use a positive number and a positive base other than 1.</remarks>
-    /// <example><code>Log(8, 2)</code></example>
+    /// <example><code>Log(8, 2)</code><expected type="Double">3</expected></example>
     /// <seealso cref="ExpFunction"/>
     /// <seealso cref="EFunction"/>
     /// <seealso cref="Log10Function"/>

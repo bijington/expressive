@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>Sign(number)</syntax>
     /// <argument name="number" type="Number">The numeric value to process.</argument>
     /// <returns>An Int32 indicating the sign of the number.</returns>
-    /// <example><code>Sign(-0.5)</code></example>
+    /// <example><code>Sign(-0.5)</code><expected type="Int32">-1</expected></example>
     /// <seealso cref="AbsFunction"/>
     internal class SignFunction : TypedFunction
     {

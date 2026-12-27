@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="number" type="Number">The numeric value to process.</argument>
     /// <returns>The largest integer less than or equal to the input, as a Double.</returns>
     /// <remarks>Compare with Truncate, which moves toward zero.</remarks>
-    /// <example><code>Floor(-2.7)</code></example>
+    /// <example><code>Floor(-2.7)</code><expected type="Double">-3</expected></example>
     /// <seealso cref="CeilingFunction"/>
     /// <seealso cref="TruncateFunction"/>
     /// <seealso cref="RoundFunction"/>

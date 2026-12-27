@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>Truncate(number)</syntax>
     /// <argument name="number" type="Number">The numeric value to process.</argument>
     /// <returns>The integral part of the input as a Double.</returns>
-    /// <example><code>Truncate(-2.7)</code></example>
+    /// <example><code>Truncate(-2.7)</code><expected type="Double">-2</expected></example>
     /// <seealso cref="FloorFunction"/>
     /// <seealso cref="CeilingFunction"/>
     /// <seealso cref="RoundFunction"/>

@@ -9,8 +9,8 @@ namespace Expressive.Functions.Date
     /// <argument name="end" type="DateTime">The ending date and time.</argument>
     /// <returns>The signed interval as a Double, or null if either input is null.</returns>
     /// <remarks>The result can contain a fraction. Reversing the dates changes the sign.</remarks>
-    /// <example><code>DaysBetween(#2024-02-28 12:00:00#, #2024-02-29 18:30:00#)</code></example>
-    /// <example><code>DaysBetween(#2024-03-01#, #2024-02-28#)</code></example>
+    /// <example><code>DaysBetween(#2024-02-28 12:00:00#, #2024-02-29 18:30:00#)</code><expected type="Double">1.2708333333333333</expected></example>
+    /// <example><code>DaysBetween(#2024-03-01#, #2024-02-28#)</code><expected type="Double">-2</expected></example>
     /// <seealso cref="AddDaysFunction"/>
     /// <seealso cref="DayOfFunction"/>
     internal sealed class DaysBetweenFunction : TypedFunction

@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>Exp(power)</syntax>
     /// <argument name="power" type="Number">The exponent applied to Euler’s number.</argument>
     /// <returns>The exponential of the input as a Double.</returns>
-    /// <example><code>Exp(2)</code></example>
+    /// <example><code>Exp(2)</code><expected type="Double">7.38905609893065</expected></example>
     /// <seealso cref="EFunction"/>
     /// <seealso cref="LogFunction"/>
     /// <seealso cref="Log10Function"/>

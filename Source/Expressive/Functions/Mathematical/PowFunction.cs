@@ -10,8 +10,8 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="exponent" type="Number">The power to which the base is raised.</argument>
     /// <returns>The result of raising the base to the exponent as a Double.</returns>
     /// <remarks>The ^ operator performs bitwise XOR. Use Pow for exponentiation.</remarks>
-    /// <example><code>Pow(2, 8)</code></example>
-    /// <example><code>Pow(2, -1)</code></example>
+    /// <example><code>Pow(2, 8)</code><expected type="Double">256</expected></example>
+    /// <example><code>Pow(2, -1)</code><expected type="Double">0.5</expected></example>
     /// <seealso cref="ExpFunction"/>
     /// <seealso cref="EFunction"/>
     /// <seealso cref="LogFunction"/>

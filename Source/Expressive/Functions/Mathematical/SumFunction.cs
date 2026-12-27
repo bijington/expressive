@@ -10,8 +10,8 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="value" type="Number or collection" repeatable="true">A numeric value or collection of numbers to include.</argument>
     /// <returns>The total, with the numeric type determined by the operands.</returns>
     /// <remarks>Null values contribute zero.</remarks>
-    /// <example><code>Sum(10, 20, 30)</code></example>
-    /// <example><code>Sum(1, null, 3)</code></example>
+    /// <example><code>Sum(10, 20, 30)</code><expected type="Int32">60</expected></example>
+    /// <example><code>Sum(1, null, 3)</code><expected type="Int32">4</expected></example>
     /// <seealso cref="CountFunction"/>
     internal class SumFunction : TypedFunction
     {

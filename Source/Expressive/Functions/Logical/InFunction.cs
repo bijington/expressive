@@ -10,8 +10,8 @@ namespace Expressive.Functions.Logical
     /// <argument name="candidate" type="Any" repeatable="true">A possible match or a collection of possible matches.</argument>
     /// <returns>True if a candidate matches, otherwise false.</returns>
     /// <remarks>Evaluation stops on the first match.</remarks>
-    /// <example><code>In('green', 'red', 'green', 'blue')</code></example>
-    /// <example><code>In(4, 1, 2, 3)</code></example>
+    /// <example><code>In('green', 'red', 'green', 'blue')</code><expected type="Boolean">True</expected></example>
+    /// <example><code>In(4, 1, 2, 3)</code><expected type="Boolean">False</expected></example>
     /// <seealso cref="IfFunction"/>
     internal class InFunction : TypedFunction
     {

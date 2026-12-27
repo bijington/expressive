@@ -10,9 +10,9 @@ namespace Expressive.Operators.Multiplicative
     /// <argument name="right" type="Number">The divisor.</argument>
     /// <returns>The quotient. Dividing two Int32 values produces a Double.</returns>
     /// <remarks>Use Integer or Truncate explicitly if the fractional part is unwanted. Integer conversion and truncation can differ.</remarks>
-    /// <example><code>5 / 2</code></example>
-    /// <example><code>5 ÷ 2</code></example>
-    /// <example><code>Truncate(5 / 2)</code></example>
+    /// <example><code>5 / 2</code><expected type="Double">2.5</expected></example>
+    /// <example><code>5 ÷ 2</code><expected type="Double">2.5</expected></example>
+    /// <example><code>Truncate(5 / 2)</code><expected type="Double">2</expected></example>
     /// <seealso cref="ModulusOperator"/>
     /// <seealso cref="MultiplyOperator"/>
     internal class DivideOperator : OperatorBase

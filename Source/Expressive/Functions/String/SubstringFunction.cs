@@ -10,7 +10,7 @@ namespace Expressive.Functions.String
     /// <argument name="length" type="Integer">The number of UTF-16 code units to extract.</argument>
     /// <returns>The extracted String, or null for a null input.</returns>
     /// <remarks>Keep start and length nonnegative and their sum within the text length.</remarks>
-    /// <example><code>Substring('abcdef', 2, 3)</code></example>
+    /// <example><code>Substring('abcdef', 2, 3)</code><expected type="String">"cde"</expected></example>
     /// <seealso cref="LengthFunction"/>
     internal class SubstringFunction : TypedFunction
     {

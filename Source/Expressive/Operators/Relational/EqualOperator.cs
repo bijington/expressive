@@ -10,9 +10,9 @@ namespace Expressive.Operators.Relational
     /// <argument name="right" type="Comparable">The value to compare against.</argument>
     /// <returns>True when the operands are equal.</returns>
     /// <remarks>Two null values compare as equal. A null and a non-null value compare as different.</remarks>
-    /// <example><code>'a' = 'A'</code></example>
-    /// <example><code>'a' == 'A'</code></example>
-    /// <example><code>null == null</code></example>
+    /// <example><code>'a' = 'A'</code><expected type="Boolean">False</expected></example>
+    /// <example><code>'a' == 'A'</code><expected type="Boolean">False</expected></example>
+    /// <example><code>null == null</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="GreaterThanOperator"/>
     /// <seealso cref="GreaterThanOrEqualOperator"/>
     /// <seealso cref="LessThanOperator"/>

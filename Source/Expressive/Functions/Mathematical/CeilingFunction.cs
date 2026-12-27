@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="number" type="Number">The numeric value to process.</argument>
     /// <returns>The smallest integer greater than or equal to the input, as a Decimal for decimal inputs and a Double otherwise.</returns>
     /// <remarks>For negative numbers this moves toward zero.</remarks>
-    /// <example><code>Ceiling(-2.7)</code></example>
+    /// <example><code>Ceiling(-2.7)</code><expected type="Decimal">-2</expected></example>
     /// <seealso cref="FloorFunction"/>
     /// <seealso cref="TruncateFunction"/>
     /// <seealso cref="RoundFunction"/>

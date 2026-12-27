@@ -9,7 +9,7 @@ namespace Expressive.Functions.Date
     /// <argument name="hours" type="Number">The signed number of hours to add.</argument>
     /// <returns>The adjusted DateTime, or null if either input is null.</returns>
     /// <remarks>Pass a negative amount to move backwards.</remarks>
-    /// <example><code>AddHours(#2024-02-28 12:30:15#, 2)</code></example>
+    /// <example><code>AddHours(#2024-02-28 12:30:15#, 2)</code><expected type="DateTime">2024-02-28 14:30:15.000</expected></example>
     /// <seealso cref="HourOfFunction"/>
     /// <seealso cref="HoursBetweenFunction"/>
     internal sealed class AddHoursFunction : TypedFunction

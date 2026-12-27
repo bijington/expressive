@@ -10,8 +10,8 @@ namespace Expressive.Operators.Relational
     /// <argument name="right" type="Comparable">The value to compare against.</argument>
     /// <returns>True when the operands are in descending order or equal.</returns>
     /// <remarks>For a range test, write two separate comparisons and join them with and.</remarks>
-    /// <example><code>10 &gt;= 10</code></example>
-    /// <example><code>9 &gt;= 10</code></example>
+    /// <example><code>10 &gt;= 10</code><expected type="Boolean">True</expected></example>
+    /// <example><code>9 &gt;= 10</code><expected type="Boolean">False</expected></example>
     /// <seealso cref="EqualOperator"/>
     /// <seealso cref="GreaterThanOperator"/>
     /// <seealso cref="LessThanOperator"/>

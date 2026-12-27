@@ -9,7 +9,7 @@ namespace Expressive.Functions.String
     /// <argument name="width" type="Integer">The target width including the original text.</argument>
     /// <argument name="character" type="String">Nonempty text whose first character supplies the padding.</argument>
     /// <returns>The padded String, or null if the text or width is null.</returns>
-    /// <example><code>PadRight('AB', 5, '.')</code></example>
+    /// <example><code>PadRight('AB', 5, '.')</code><expected type="String">"AB..."</expected></example>
     /// <seealso cref="PadLeftFunction"/>
     internal class PadRightFunction : TypedFunction
     {

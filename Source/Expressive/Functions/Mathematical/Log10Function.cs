@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>Log10(number)</syntax>
     /// <argument name="number" type="Number">The numeric value to process.</argument>
     /// <returns>The base-10 logarithm as a Double.</returns>
-    /// <example><code>Log10(1000)</code></example>
+    /// <example><code>Log10(1000)</code><expected type="Double">3</expected></example>
     /// <seealso cref="ExpFunction"/>
     /// <seealso cref="EFunction"/>
     /// <seealso cref="LogFunction"/>

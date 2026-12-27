@@ -10,9 +10,9 @@ namespace Expressive.Operators.Logical
     /// <argument name="right" type="Boolean">The condition to check only when the first is true.</argument>
     /// <returns>True when both conditions are true.</returns>
     /// <remarks>Short-circuiting can guard an expression that would otherwise fail.</remarks>
-    /// <example><code>true &amp;&amp; false</code></example>
-    /// <example><code>true and false</code></example>
-    /// <example><code>false &amp;&amp; [Missing]</code></example>
+    /// <example><code>true &amp;&amp; false</code><expected type="Boolean">False</expected></example>
+    /// <example><code>true and false</code><expected type="Boolean">False</expected></example>
+    /// <example><code>false &amp;&amp; [Missing]</code><expected type="Boolean">False</expected></example>
     /// <seealso cref="NotOperator"/>
     /// <seealso cref="OrOperator"/>
     internal class AndOperator : OperatorBase

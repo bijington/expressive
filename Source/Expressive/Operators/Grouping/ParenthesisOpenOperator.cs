@@ -8,8 +8,8 @@ namespace Expressive.Operators.Grouping
     /// <syntax>(</syntax>
     /// <returns>The value of the grouped expression.</returns>
     /// <remarks>An opening parenthesis after a function name starts its argument list. Match it with a closing parenthesis.</remarks>
-    /// <example><code>(2 + 3) * 4</code></example>
-    /// <example><code>2 + 3 * 4</code></example>
+    /// <example><code>(2 + 3) * 4</code><expected type="Int32">20</expected></example>
+    /// <example><code>2 + 3 * 4</code><expected type="Int32">14</expected></example>
     /// <seealso cref="ParenthesisCloseOperator"/>
     internal class ParenthesisOpenOperator : IOperator
     {

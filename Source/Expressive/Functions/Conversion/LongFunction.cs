@@ -7,7 +7,7 @@ namespace Expressive.Functions.Conversion
     /// <syntax>Long(value)</syntax>
     /// <argument name="value" type="Any">The value to convert.</argument>
     /// <returns>The converted Int64, or null for a null input.</returns>
-    /// <example><code>Long('3000000000')</code></example>
+    /// <example><code>Long('3000000000')</code><expected type="Int64">3000000000</expected></example>
     /// <seealso cref="DecimalFunction"/>
     /// <seealso cref="DoubleFunction"/>
     /// <seealso cref="IntegerFunction"/>

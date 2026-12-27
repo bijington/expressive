@@ -9,8 +9,8 @@ namespace Expressive.Functions.Date
     /// <argument name="months" type="Integer">The signed number of whole months to add.</argument>
     /// <returns>The adjusted DateTime, or null if either input is null.</returns>
     /// <remarks>Pass a negative amount to move backwards.</remarks>
-    /// <example><code>AddMonths(#2024-02-28 12:30:15#, 2)</code></example>
-    /// <example><code>AddMonths(#2024-01-31#, 1)</code></example>
+    /// <example><code>AddMonths(#2024-02-28 12:30:15#, 2)</code><expected type="DateTime">2024-04-28 12:30:15.000</expected></example>
+    /// <example><code>AddMonths(#2024-01-31#, 1)</code><expected type="DateTime">2024-02-29 00:00:00.000</expected></example>
     /// <seealso cref="MonthOfFunction"/>
     internal sealed class AddMonthsFunction : TypedFunction
     {

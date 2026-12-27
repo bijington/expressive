@@ -8,7 +8,7 @@ namespace Expressive.Functions.Conversion
     /// <argument name="value" type="Any">The value to convert.</argument>
     /// <returns>The converted Double, or null for a null input.</returns>
     /// <remarks>Use Decimal for decimal arithmetic when binary rounding matters.</remarks>
-    /// <example><code>Double('2.5')</code></example>
+    /// <example><code>Double('2.5')</code><expected type="Double">2.5</expected></example>
     /// <seealso cref="DecimalFunction"/>
     /// <seealso cref="IntegerFunction"/>
     /// <seealso cref="LongFunction"/>

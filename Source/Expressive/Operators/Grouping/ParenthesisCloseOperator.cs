@@ -7,8 +7,8 @@ namespace Expressive.Operators.Grouping
     /// <syntax>)</syntax>
     /// <returns>The value of the completed group or function call.</returns>
     /// <remarks>Nested calls close from the inside out. Each closing parenthesis completes the most recent unclosed group or call.</remarks>
-    /// <example><code>(2 + 3) * 4</code></example>
-    /// <example><code>Abs(2 - (3 + 4))</code></example>
+    /// <example><code>(2 + 3) * 4</code><expected type="Int32">20</expected></example>
+    /// <example><code>Abs(2 - (3 + 4))</code><expected type="Int32">5</expected></example>
     /// <seealso cref="ParenthesisOpenOperator"/>
     internal class ParenthesisCloseOperator : OperatorBase
     {

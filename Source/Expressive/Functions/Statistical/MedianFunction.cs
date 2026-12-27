@@ -9,8 +9,8 @@ namespace Expressive.Functions.Statistical
     /// <argument name="value" type="Number or collection" repeatable="true">A numeric value or collection of numbers to include.</argument>
     /// <returns>The middle value or the mean of the middle pair as a Decimal.</returns>
     /// <remarks>For an even number of observations the two middle values are averaged.</remarks>
-    /// <example><code>Median(9, 1, 4)</code></example>
-    /// <example><code>Median(2, 4, 6, 8)</code></example>
+    /// <example><code>Median(9, 1, 4)</code><expected type="Decimal">4</expected></example>
+    /// <example><code>Median(2, 4, 6, 8)</code><expected type="Decimal">5</expected></example>
     /// <seealso cref="MeanFunction"/>
     /// <seealso cref="AverageFunction"/>
     /// <seealso cref="ModeFunction"/>

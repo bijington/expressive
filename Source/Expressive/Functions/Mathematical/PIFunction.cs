@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>PI()</syntax>
     /// <returns>The value of π as a Double.</returns>
     /// <remarks>Multiply degrees by PI() and divide by 180 to obtain radians.</remarks>
-    /// <example><code>PI()</code></example>
+    /// <example><code>PI()</code><expected type="Double">3.141592653589793</expected></example>
     internal class PIFunction : TypedFunction
     {
         public override string Name

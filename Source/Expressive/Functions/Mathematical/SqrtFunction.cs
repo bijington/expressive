@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="number" type="Number">The numeric value to process.</argument>
     /// <returns>The square root as a Double.</returns>
     /// <remarks>A negative input produces NaN.</remarks>
-    /// <example><code>Sqrt(81)</code></example>
+    /// <example><code>Sqrt(81)</code><expected type="Double">9</expected></example>
     /// <seealso cref="ExpFunction"/>
     /// <seealso cref="EFunction"/>
     /// <seealso cref="LogFunction"/>

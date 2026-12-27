@@ -7,8 +7,8 @@ namespace Expressive.Functions.String
     /// <syntax>Length(text)</syntax>
     /// <argument name="text" type="String">The source text.</argument>
     /// <returns>The length as an Int32, or null for a null input.</returns>
-    /// <example><code>Length('hello')</code></example>
-    /// <example><code>Length('')</code></example>
+    /// <example><code>Length('hello')</code><expected type="Int32">5</expected></example>
+    /// <example><code>Length('')</code><expected type="Int32">0</expected></example>
     /// <seealso cref="SubstringFunction"/>
     internal class LengthFunction : TypedFunction
     {

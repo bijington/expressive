@@ -8,7 +8,7 @@ namespace Expressive.Functions.Date
     /// <argument name="date" type="DateTime">The date and time to use.</argument>
     /// <returns>The second as an Int32, or null for a null date.</returns>
     /// <remarks>This returns one calendar or clock component. It does not measure elapsed time.</remarks>
-    /// <example><code>SecondOf(#2024-02-28 12:30:15.123#)</code></example>
+    /// <example><code>SecondOf(#2024-02-28 12:30:15.123#)</code><expected type="Int32">15</expected></example>
     /// <seealso cref="AddSecondsFunction"/>
     /// <seealso cref="SecondsBetweenFunction"/>
     internal sealed class SecondOfFunction : TypedFunction

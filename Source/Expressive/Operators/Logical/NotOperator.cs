@@ -9,9 +9,9 @@ namespace Expressive.Operators.Logical
     /// <argument name="value" type="Boolean">The condition to invert.</argument>
     /// <returns>True for a false condition and false for a true condition.</returns>
     /// <remarks>Group a compound condition in parentheses to invert it as a whole.</remarks>
-    /// <example><code>! false</code></example>
-    /// <example><code>not false</code></example>
-    /// <example><code>!(2 &lt; 3)</code></example>
+    /// <example><code>! false</code><expected type="Boolean">True</expected></example>
+    /// <example><code>not false</code><expected type="Boolean">True</expected></example>
+    /// <example><code>!(2 &lt; 3)</code><expected type="Boolean">False</expected></example>
     /// <seealso cref="AndOperator"/>
     /// <seealso cref="OrOperator"/>
     internal class NotOperator : OperatorBase

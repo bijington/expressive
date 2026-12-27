@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="ratio" type="Number">The input ratio.</argument>
     /// <returns>The angle in radians as a Double.</returns>
     /// <remarks>The result lies between −π/2 and π/2.</remarks>
-    /// <example><code>Atan(0.5)</code></example>
+    /// <example><code>Atan(0.5)</code><expected type="Double">0.46364760900080615</expected></example>
     /// <seealso cref="TanFunction"/>
     internal class AtanFunction : TypedFunction
     {

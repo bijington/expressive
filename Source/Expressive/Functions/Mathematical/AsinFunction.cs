@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="ratio" type="Number">The input ratio.</argument>
     /// <returns>The angle in radians as a Double.</returns>
     /// <remarks>The ratio must be between −1 and 1 inclusive for a real result.</remarks>
-    /// <example><code>Asin(0.5)</code></example>
+    /// <example><code>Asin(0.5)</code><expected type="Double">0.5235987755982988</expected></example>
     /// <seealso cref="SinFunction"/>
     internal class AsinFunction : TypedFunction
     {

@@ -8,7 +8,7 @@ namespace Expressive.Functions.Conversion
     /// <argument name="value" type="Any">The value to convert.</argument>
     /// <returns>The converted Decimal, or null for a null input.</returns>
     /// <remarks>Number parsing uses the context culture. Null stays null.</remarks>
-    /// <example><code>Decimal('19.95')</code></example>
+    /// <example><code>Decimal('19.95')</code><expected type="Decimal">19.95</expected></example>
     /// <seealso cref="DoubleFunction"/>
     /// <seealso cref="IntegerFunction"/>
     /// <seealso cref="LongFunction"/>
