@@ -8,11 +8,26 @@ Explore the [language reference](https://bijington.github.io/expressive/docs/). 
 
 See [Choosing an evaluation API](https://github.com/bijington/expressive/blob/main/Documentation/TypedMigration.md) for migration examples and compatibility notes.
 
-## Usage Example
+## Evaluate a formula with typed inputs
 
 ```csharp
-var expression = new Expression("1+2");
-var result = expression.Evaluate();
+using Expressive;
+using Expressive.Typed;
+using System.Collections.Generic;
+
+var total = new Expression<decimal>(
+    "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]");
+
+var order = new Dictionary<string, ExpressiveValue>
+{
+    ["Price"] = 10m,
+    ["Quantity"] = 3,
+    ["Discounted"] = true
+};
+
+decimal discounted = total.Evaluate(order); // 27
+order["Discounted"] = false;
+decimal regular = total.Evaluate(order);    // 30
 ```
 
-For further detail of usage please see the ([Usage wiki page](https://github.com/bijington/expressive/wiki/Usage))
+[Try the browser playground](https://bijington.github.io/expressive/playground/) or [bind a C# model with the optional source generator](https://github.com/bijington/expressive/blob/main/Source/Expressive.Generators/README.md).

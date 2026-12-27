@@ -21,5 +21,3 @@ The build script expects a fresh destination. The site root redirects to the gen
 ## Publish
 
 The Playground Pages workflow tests pull requests. Deployment runs only from `main`. In the Expressive repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. After merging, run **Actions → Playground Pages → Run workflow** on `main` if needed. Verify the [homepage](https://bijington.github.io/expressive/) and [playground](https://bijington.github.io/expressive/playground/).
-
-The [original playground](https://bijington.github.io/expressive-playground/) has its own URL and deployment. Keep it available until the new site is verified. A redirect from that URL would be a separate change in the old repository.
