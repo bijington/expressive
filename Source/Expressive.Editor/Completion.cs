@@ -1,24 +1,16 @@
 namespace Expressive.Editor;
 
 public sealed record Suggestion(string Label, string Insert, int Start, int End, int Caret);
-public sealed record Assistance(IReadOnlyList<Fragment> Parts, IReadOnlyList<Suggestion> Suggestions, string? Signature, IReadOnlyList<Issue> Issues);
+public sealed record Assistance(IReadOnlyList<Fragment> Parts, IReadOnlyList<Suggestion> Suggestions, string? Signature, IReadOnlyList<Issue> Issues)
+{
+    public string? ParameterHelp
+    {
+        get; init;
+    }
+}
 
 public sealed partial class FormulaLanguage
 {
-    // Context metadata exposes names only. Never invoke a function to infer its parameters.
-    private static readonly Dictionary<string, string[]> Parameters = new()
-    {
-        ["If"] = ["condition", "whenTrue", "whenFalse"],
-        ["Round"] = ["number", "digits"],
-        ["Abs"] = ["number"],
-        ["Length"] = ["text"],
-        ["Contains"] = ["text", "value"],
-        ["StartsWith"] = ["text", "prefix"],
-        ["EndsWith"] = ["text", "suffix"],
-        ["Substring"] = ["text", "start", "length"],
-        ["AddDays"] = ["date", "days"]
-    };
-
     public Assistance Assist(string text, int caret)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(caret);
@@ -26,7 +18,11 @@ public sealed partial class FormulaLanguage
         var parts = Scan(text);
         var current = parts.LastOrDefault(p => p.Start < caret);
         var issues = Diagnose(text, parts);
-        var signature = Signature(text, parts, caret);
+        var signature = Signature(text, parts, caret, out var detail);
+        Assistance Result(IReadOnlyList<Suggestion> items) => new(parts, items, signature, issues)
+        {
+            ParameterHelp = detail
+        };
         int start = caret;
         int end = caret;
         bool variable = false;
@@ -39,17 +35,17 @@ public sealed partial class FormulaLanguage
             }
             else if (current.Kind is TokenKind.Number or TokenKind.Literal or TokenKind.Variable || first == ')')
             {
-                return new(parts, [], signature, issues);
+                return Result([]);
             }
             else if (current.Kind == TokenKind.Operator && !char.IsLetter(first))
             {
-                return new(parts, [], signature, issues);
+                return Result([]);
             }
             else if (first != '(' && first != ',')
             {
                 if (!char.IsLetter(first) && first != '_')
                 {
-                    return new(parts, [], signature, issues);
+                    return Result([]);
                 }
             }
 
@@ -101,11 +97,12 @@ public sealed partial class FormulaLanguage
                 }
             }
         }
-        return new(parts, suggestions, signature, issues);
+        return Result(suggestions);
     }
 
-    private static string? Signature(string text, IReadOnlyList<Fragment> parts, int caret)
+    private string? Signature(string text, IReadOnlyList<Fragment> parts, int caret, out string? detail)
     {
+        detail = null;
         int depth = 0;
         int argument = 0;
         for (int i = parts.Count - 1; i >= 0; i--)
@@ -128,11 +125,25 @@ public sealed partial class FormulaLanguage
                     break;
                 case '(' when i > 0 && parts[i - 1].Kind == TokenKind.Function:
                     var name = text[parts[i - 1].Start..parts[i - 1].End];
-                    if (Parameters.TryGetValue(name, out var names))
+                    if (this.overrides.Contains(name) || !Functions.TryGetValue(name, out var guide))
                     {
-                        return $"{name}({string.Join(", ", names)}) · {names.ElementAtOrDefault(argument) ?? "extra argument"}";
+                        return $"{name} · argument {argument + 1}";
                     }
-                    return $"{name} · argument {argument + 1}";
+
+                    var args = guide.Arguments;
+                    if (args.Length == 0)
+                    {
+                        detail = guide.Summary;
+                        return guide.Syntax;
+                    }
+                    if (argument >= args.Length && !args[^1].Repeatable)
+                    {
+                        return $"{guide.Syntax} · extra argument";
+                    }
+                    var parameter = args[Math.Min(argument, args.Length - 1)];
+                    var qualifier = parameter.Optional ? ", optional" : parameter.Repeatable ? ", repeatable" : "";
+                    detail = $"{parameter.Type}{qualifier} · {parameter.Description}";
+                    return $"{guide.Syntax} · {parameter.Name}";
             }
         }
         return null;

@@ -14,6 +14,7 @@ Choose Decimal, Int, Long, Double, Bool, String, Date or Null. Use `true` or `fa
 
 The app bundles a local MAUI HybridWebView editor. No external scripts or network requests are needed. The editable textarea retains native selection and composition. A separate, screen-reader-hidden layer highlights the formula. The [language service](../Expressive.Editor/README.md) processes changes without compiling the formula. Changing only variable inputs reuses the last expression.
 
+- Type `Po` and highlight **Pow()** using the arrow keys or a pointer. Check that the signature and summary appear. Enter `Pow(2, ` to see help for the exponent. Hover over a function or operator in the expression for its return information and remarks.
 - Type `Ro`, press Down and Enter, or tap **Round()**. The caret should land inside the parentheses. Escape dismisses suggestions.
 - Enter `If([Pri` and select **[Price]**. Complete the expression with ` > 0, Round([Price], 2), 0)`. Check that signature help follows the innermost call.
 - Try `[Missing]` or delete a closing parenthesis. Check the underline and character location. Incomplete expressions pause automatic evaluation. Explicit evaluation remains available.

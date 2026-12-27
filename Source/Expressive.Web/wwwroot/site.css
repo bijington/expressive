@@ -16,7 +16,8 @@ p { color: var(--muted); margin: 6px 0 18px; }
 section { background: var(--card); padding: clamp(14px, 3vw, 26px); border: 1px solid var(--edge); border-radius: 16px; margin: 20px 0; }
 .surface { background: var(--paper); height: 96px; margin-top: 12px; }
 pre, textarea { padding: 16px; }
-#signature:empty, #choices:empty { display: none; }
+#signature { height: auto; min-height: 60px; }
+#signature:empty:has(~ #choices:empty), #choices:empty { display: none; }
 #problem { color: light-dark(#a92246, #ff99be); margin: 12px 0; }
 .answer { padding: 16px; background: var(--wash); border-radius: 10px; color: var(--green); }
 small { font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }

@@ -10,4 +10,5 @@
   <ItemGroup>
     <ProjectReference Include="../Expressive/Expressive.csproj" AdditionalProperties="GeneratePackageOnBuild=false" />
   </ItemGroup>
+  <Import Project="../Expressive.Documentation.Generators/Documentation.targets" />
 </Project>

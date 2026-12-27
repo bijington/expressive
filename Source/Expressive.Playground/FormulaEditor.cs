@@ -21,7 +21,7 @@ internal sealed class FormulaEditor : HybridWebView
     internal FormulaEditor()
     {
         this.language = new FormulaLanguage(this.context, []);
-        HeightRequest = 210;
+        HeightRequest = 268;
         HybridRoot = "wwwroot";
         DefaultFile = "index.html";
         RawMessageReceived += (_, args) =>
@@ -30,6 +30,7 @@ internal sealed class FormulaEditor : HybridWebView
             {
                 this.ready = true;
                 this.lastId = -1;
+                SendRawMessage("help:" + JsonSerializer.Serialize(this.language.Help, EditorJson.Default.Help));
                 SendRawMessage("set:" + Text);
                 return;
             }

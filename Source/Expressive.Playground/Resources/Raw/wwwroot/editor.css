@@ -25,7 +25,9 @@ textarea.painted { color: transparent; -webkit-text-fill-color: transparent; }
   .Literal { color: #7ae1ad; }
   .Operator { color: #ff99be; }
 }
-#signature { min-height: 24px; padding: 3px; font: 14px/22px system-ui; }
+#paint [data-help] { pointer-events: auto; }
+#signature { height: 82px; overflow: auto; padding: 4px; font: 14px/20px system-ui; }
+#signature strong { display: block; color: var(--accent); font: 600 14px/20px ui-monospace, monospace; }
 #choices { display: flex; gap: 6px; overflow-x: auto; padding: 2px; }
 button { flex: none; font: inherit; border-radius: 8px; border: 1px solid var(--accent);
   color: var(--accent); background: var(--paper); min-height: 44px; padding: 0 12px; }
