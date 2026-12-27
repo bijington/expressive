@@ -10,7 +10,7 @@ namespace Expressive.Playground
     // Both the MAUI app and the headless target run this code.
     internal static partial class PlaygroundChecks
     {
-        private const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
+        internal const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
 
         [ExpressiveModel]
         private readonly partial record struct Order(
@@ -24,6 +24,9 @@ namespace Expressive.Playground
 
         internal static string Run()
         {
+            Check(Evaluate(Total, "10", "3", true).StartsWith("27", StringComparison.Ordinal), "Editor total");
+            Check(Evaluate("[Quantity] > 0", "10", "3", false).StartsWith("True", StringComparison.Ordinal), "Editor boolean");
+            Check(Evaluate("null", "10", "3", false).StartsWith("null", StringComparison.Ordinal), "Editor null");
             var total = new Expression<Order, decimal>(Total);
             var order = new Order(10m, 3, true);
             Check(total.Evaluate(order) == 27m, "Discounted model total");
