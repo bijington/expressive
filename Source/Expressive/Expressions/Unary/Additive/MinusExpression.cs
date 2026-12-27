@@ -7,8 +7,11 @@ namespace Expressive.Expressions.Unary.Additive
     {
         #region Constructors
 
-        public MinusExpression(IExpression expression) : base(expression)
+        private readonly bool checkOverflow;
+
+        public MinusExpression(IExpression expression, bool checkOverflow = false) : base(expression)
         {
+            this.checkOverflow = checkOverflow;
         }
 
         #endregion
@@ -17,7 +20,7 @@ namespace Expressive.Expressions.Unary.Additive
         {
             var value = EvaluationValue.Evaluate(this.expression, variables);
             return value.IsNumeric
-                ? EvaluationValue.From(0).Calculate(EvaluationValue.Operation.Subtract, value)
+                ? EvaluationValue.From(0).Calculate(EvaluationValue.Operation.Subtract, value, this.checkOverflow)
                 : EvaluationValue.FromObject(Numbers.Subtract(0, value.ToObject()));
         }
     }

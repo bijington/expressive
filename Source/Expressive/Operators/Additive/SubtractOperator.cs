@@ -28,7 +28,7 @@ namespace Expressive.Operators.Additive
         {
             if (IsUnary(previousToken))
             {
-                return new MinusExpression(expressions[0] ?? expressions[1]);
+                return new MinusExpression(expressions[0] ?? expressions[1], context?.CheckedArithmetic ?? false);
             }
 
             return new SubtractExpression(expressions[0], expressions[1], context);

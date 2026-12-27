@@ -447,7 +447,7 @@ namespace Expressive.Expressions
         }
 
         // Called only for two supported numeric values. Integral division promotes to double.
-        internal EvaluationValue Calculate(Operation operation, EvaluationValue right)
+        internal EvaluationValue Calculate(Operation operation, EvaluationValue right, bool checkOverflow = false)
         {
             if (this.kind == Kind.Int32 && right.kind == Kind.Int32)
             {
@@ -455,11 +455,11 @@ namespace Expressive.Expressions
                 switch (operation)
                 {
                     case Operation.Add:
-                        return From(x + y);
+                        return From(checkOverflow ? checked(x + y) : x + y);
                     case Operation.Subtract:
-                        return From(x - y);
+                        return From(checkOverflow ? checked(x - y) : x - y);
                     case Operation.Multiply:
-                        return From(x * y);
+                        return From(checkOverflow ? checked(x * y) : x * y);
                     case Operation.Divide:
                         return From((double)x / y);
                     default:
@@ -517,11 +517,11 @@ namespace Expressive.Expressions
             switch (operation)
             {
                 case Operation.Add:
-                    return From(lhs + rhs);
+                    return From(checkOverflow ? checked(lhs + rhs) : lhs + rhs);
                 case Operation.Subtract:
-                    return From(lhs - rhs);
+                    return From(checkOverflow ? checked(lhs - rhs) : lhs - rhs);
                 case Operation.Multiply:
-                    return From(lhs * rhs);
+                    return From(checkOverflow ? checked(lhs * rhs) : lhs * rhs);
                 default:
                     return From(lhs % rhs);
             }

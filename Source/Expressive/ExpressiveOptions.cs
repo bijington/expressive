@@ -45,7 +45,12 @@ namespace Expressive
         IgnoreCaseAll = IgnoreCaseForParsing | IgnoreCaseForEquality,
 
         /// <summary>
-        /// All options are used.
+        /// Throw on integer overflow in addition, subtraction, negation, multiplication and summation.
+        /// </summary>
+        CheckedArithmetic = 128,
+
+        /// <summary>
+        /// All original options. CheckedArithmetic requires explicit opt-in for compatibility.
         /// </summary>
 #pragma warning disable 618 // As it is our own warning this is safe enough until we actually get rid
         All = IgnoreCase | NoCache | RoundAwayFromZero | IgnoreCaseAll

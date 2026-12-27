@@ -78,6 +78,8 @@ namespace Expressive
             get;
         }
 
+        internal bool CheckedArithmetic => (this.Options & ExpressiveOptions.CheckedArithmetic) != 0;
+
         internal CultureInfo CurrentCulture
         {
             get;

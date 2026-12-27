@@ -23,10 +23,10 @@ namespace Expressive.Functions.Statistical
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            return Mean(parameters, variables);
+            return Mean(parameters, variables, context);
         }
 
-        internal static EvaluationValue Mean(IExpression[] parameters, IDictionary<string, object> variables)
+        internal static EvaluationValue Mean(IExpression[] parameters, IDictionary<string, object> variables, Context context)
         {
             var count = 0;
             var result = EvaluationValue.From(0);
@@ -49,7 +49,7 @@ namespace Expressive.Functions.Statistical
                         }
 
                         enumerableCount++;
-                        enumerableSum = SumFunction.Add(enumerableSum, EvaluationValue.FromObject(item));
+                        enumerableSum = SumFunction.Add(enumerableSum, EvaluationValue.FromObject(item), context);
                     }
 
                     increment = enumerableCount;
@@ -60,7 +60,7 @@ namespace Expressive.Functions.Statistical
                     continue;
                 }
 
-                result = SumFunction.Add(result, evaluatedValue);
+                result = SumFunction.Add(result, evaluatedValue, context);
                 count += increment;
             }
 
