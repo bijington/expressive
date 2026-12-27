@@ -43,11 +43,13 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(Headless)' != 'true'">
     <Compile Remove="Headless.cs" />
+    <MauiAsset Include="Resources/Raw/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#252D47" />
     <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#252D47" BaseSize="128,128" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../Expressive.Editor/Expressive.Editor.csproj" />
     <ProjectReference Include="../Expressive.Generators/Expressive.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../Expressive/Expressive.csproj" AdditionalProperties="GeneratePackageOnBuild=false" />
