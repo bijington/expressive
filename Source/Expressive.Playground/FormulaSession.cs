@@ -35,7 +35,7 @@ internal readonly record struct Variable(string Name, string Type, string Text)
     }
 }
 
-internal sealed class FormulaSession
+internal sealed class FormulaSession(Context context)
 {
     private readonly Dictionary<string, ExpressiveValue> values = new(StringComparer.Ordinal);
     private string? source;
@@ -64,7 +64,7 @@ internal sealed class FormulaSession
 
         if (this.expression == null || this.source != formula)
         {
-            this.expression = new Expression<ExpressiveValue>(formula);
+            this.expression = new Expression<ExpressiveValue>(formula, context);
             this.source = formula;
         }
         var result = this.expression.Evaluate(this.values);

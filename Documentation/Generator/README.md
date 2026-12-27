@@ -30,3 +30,5 @@ Function and operator pages read their implementation comments directly. See the
 The public metadata supplies function names and operator tags. It does not expose formal function signatures. The generator checks the documented argument counts against the existing `ValidateParameterCount(parameters, exact, minimum)` calls and derives function categories from the implementation paths. A change to that pattern or the file naming convention needs a corresponding update in the generator. Missing or obsolete guides, invalid examples, missing source files and broken internal links fail the build.
 
 The [existing wiki](https://github.com/bijington/expressive/wiki) remains available. The Pages build uses only versioned repository sources and does not fetch or modify the wiki. Edit [guide.html](guide.html) for the getting-started tutorial.
+
+The [DI guide](dependency-injection.html) embeds the [package consumer sample](../../eng/PackageConsumer/DependencyInjectionSample.cs). Edit the C# file to change the displayed example. Run `bash eng/check-packages.sh` to compile and execute it against locally packed dependencies.

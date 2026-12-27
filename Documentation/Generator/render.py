@@ -61,7 +61,7 @@ counts = [sum(e["kind"] == kind for e in entries) for kind in ("Function", "Oper
 body = f"""<p class="eyebrow">Language reference</p>
 <h1>Functions &amp; operators</h1>
 <p>Explore {counts[0]} functions and {counts[1]} operators. Each example runs against the library when this site is built.</p>
-<p><a href="guide.html">Start with your first formula →</a> &nbsp; <a href="precedence.html">Compare operator precedence →</a></p>
+<p><a href="guide.html">Start with your first formula →</a> &nbsp; <a href="precedence.html">Compare operator precedence →</a> &nbsp; <a href="dependency-injection.html">Dependency injection →</a></p>
 <label for="search">Search the reference</label>
 <input type="search" id="search" placeholder="Try Round, date, &gt;= or XOR" autocomplete="off">
 <p role="status" id="matches"></p><script defer src="search.js"></script>"""
@@ -144,6 +144,9 @@ Use parentheses when mixing operators, especially where Expressive assigns diffe
 for rank, item, suffix in sorted(ranks, key=lambda row: -row[0]):
     body += f'<article><span>{rank} &nbsp; {link(item)}{suffix}</span><code>{syntax(item)}</code></article>'
 page("precedence.html", "Operator precedence", body)
+sample = (assets.parent.parent / "eng/PackageConsumer/DependencyInjectionSample.cs").read_text()
+integration = (assets / "dependency-injection.html").read_text().replace("{{sample}}", esc(sample.rstrip()))
+page("dependency-injection.html", "Dependency injection", integration)
 page("guide.html", "Getting started", (assets / "guide.html").read_text())
 (destination / "examples.json").write_text(json.dumps(examples, ensure_ascii=False), encoding="utf-8")
 print(f"Rendered {counts[0]} functions, {counts[1]} operators and {len(examples)} examples.")

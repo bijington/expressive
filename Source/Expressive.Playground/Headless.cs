@@ -1,6 +1,5 @@
 using Expressive;
-using Expressive.Functions;
-using Expressive.Operators;
+using Expressive.Editor;
 using Expressive.Playground;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -42,8 +41,7 @@ static string Verify()
 {
     var checks = PlaygroundChecks.Run();
     var services = new ServiceCollection();
-    services.AddScoped<Factor>();
-    services.AddExpressive().AddFunction<ScaleFunction>().AddOperator<ScaledMultiplyOperator>();
+    services.AddPlaygroundExpressions();
     using var provider = services.BuildServiceProvider(validateScopes: true);
     Factor factor;
     using (var scope = provider.CreateScope())
@@ -51,6 +49,13 @@ static string Verify()
         var scoped = scope.ServiceProvider;
         factor = scoped.GetRequiredService<Factor>();
         var injected = scoped.GetRequiredService<Context>();
+        var language = new FormulaLanguage(injected, ["Quantity"]);
+        var session = new FormulaSession(injected);
+        if (!language.Assist("Sca", 3).Suggestions.Any(item => item.Label == "Scale()") ||
+            !session.Evaluate("Scale([Quantity]) ** 4", Variable.Example()).StartsWith("48 (int)", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Playground registrations missing from the editor or evaluator.");
+        }
         var existing = new Context(ExpressiveOptions.None).RegisterServices(scoped);
         foreach (var context in new[] { injected, existing })
         {
@@ -72,33 +77,4 @@ static string Verify()
         throw new InvalidOperationException("Scope did not dispose the injected dependency.");
     }
     return checks + Environment.NewLine + "Scoped dependency injection checks passed.";
-}
-
-internal sealed class Factor : IDisposable
-{
-    internal int Value
-    {
-        get; set;
-    }
-    internal bool Disposed
-    {
-        get; private set;
-    }
-
-    public void Dispose() => Disposed = true;
-}
-
-internal sealed class ScaleFunction(Factor factor) : ITypedFunction
-{
-    public string Name => "Scale";
-    public ExpressiveValue Evaluate(ExpressionArguments arguments) => factor.Value * arguments.Evaluate<int>(0);
-}
-
-internal sealed class ScaledMultiplyOperator(Factor factor) : ITypedOperator
-{
-    public string Tag => "**";
-    public OperatorPrecedence Precedence => OperatorPrecedence.Multiply;
-    public int OperandCount => 2;
-    public ExpressiveValue Evaluate(ExpressionArguments arguments) =>
-        factor.Value * arguments.Evaluate<int>(0) * arguments.Evaluate<int>(1);
 }

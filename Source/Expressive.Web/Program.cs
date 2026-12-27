@@ -12,7 +12,7 @@ namespace Expressive.Web;
 internal static partial class Program
 {
     private static readonly Context Context = new(ExpressiveOptions.None);
-    private static readonly FormulaSession Session = new();
+    private static readonly FormulaSession Session = new(Context);
     private static FormulaLanguage language = new(Context, []);
 
     private static void Main()
