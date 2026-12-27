@@ -1,5 +1,7 @@
 using BenchmarkDotNet.Attributes;
 using Expressive.Expressions;
+using Expressive.Functions;
+using Expressive.Operators;
 using System.Reflection;
 
 // CI also compiles these benchmarks against the pre-namespace library.
@@ -11,6 +13,25 @@ internal readonly partial record struct Order(decimal Price, int Quantity, bool 
 [MemoryDiagnoser]
 public class ExpressionBenchmarks
 {
+    private const string Manual = "DoublePrice([Price]) ** [Quantity]";
+    private Func<string, IList<string>, IExpression> compileManual = null!;
+    private Expression<decimal> manual = null!;
+
+    private sealed class DoublePriceFunction : ITypedFunction
+    {
+        public string Name => "DoublePrice";
+        public ExpressiveValue Evaluate(ExpressionArguments arguments) => 2m * arguments.Evaluate<decimal>(0);
+    }
+
+    private sealed class MultiplyOperator : ITypedOperator
+    {
+        public string Tag => "**";
+        public OperatorPrecedence Precedence => OperatorPrecedence.Multiply;
+        public int OperandCount => 2;
+        public ExpressiveValue Evaluate(ExpressionArguments arguments) =>
+            arguments.Evaluate<decimal>(0) * arguments.Evaluate<int>(1);
+    }
+
     private const string Short = "1 + 2 * 3";
     private const string Total = "If([Discounted], [Price] * 0.9, [Price]) * [Quantity]";
     private readonly string chain = string.Join("+", Enumerable.Repeat("1", 32));
@@ -45,8 +66,12 @@ public class ExpressionBenchmarks
         var parser = Activator.CreateInstance(parserType, flags, null, new object[] { context }, null)!;
         var scanner = parserType.GetField("tokeniser", flags)!.GetValue(parser)!;
         tokenise = scanner.GetType().GetMethod("Tokenise", flags)!.CreateDelegate<Func<string, IList<Token>>>(scanner);
-        compile = parserType.GetMethod("CompileExpression", flags, new[] { typeof(string), typeof(IList<string>) })!
-            .CreateDelegate<Func<string, IList<string>, IExpression>>(parser);
+        var custom = CreateContextWithCustomExtensions();
+        var customParser = Activator.CreateInstance(parserType, flags, null, new object[] { custom }, null)!;
+        manual = new(Manual, custom);
+        var compileMethod = parserType.GetMethod("CompileExpression", flags, new[] { typeof(string), typeof(IList<string>) })!;
+        compile = compileMethod.CreateDelegate<Func<string, IList<string>, IExpression>>(parser);
+        compileManual = compileMethod.CreateDelegate<Func<string, IList<string>, IExpression>>(customParser);
 
         context.RegisterTypedFunction("Cost", args => args.Evaluate<decimal>(0) * args.Evaluate<int>(1));
         dictionary = new(Total, context);
@@ -54,7 +79,8 @@ public class ExpressionBenchmarks
         extension = new("Cost([Price], [Quantity])", context);
         legacy = new(Total, context);
 
-        if (TokeniseShort().Count != 5 || TokeniseChain().Count != 63 ||
+        if (CachedManualContext() != 60m || !Equals(CompileManualContext().Evaluate(legacyValues), 60m) ||
+            TokeniseShort().Count != 5 || TokeniseChain().Count != 63 ||
             !Equals(CompileShort().Evaluate(null), 7) || !Equals(CompileChain().Evaluate(null), 32) ||
             FirstSharedContext() != 27m || FirstFreshContext() != 27m || CachedDictionary() != 27m ||
             CachedModel() != 27m || CachedExtension() != 30m || !Equals(CachedObject(), 27m))
@@ -63,6 +89,19 @@ public class ExpressionBenchmarks
         }
     }
 
+    [Benchmark] public Context CreateContext() => new(ExpressiveOptions.None);
+
+    [Benchmark]
+    public Context CreateContextWithCustomExtensions()
+    {
+        var custom = CreateContext();
+        custom.RegisterTypedFunction(new DoublePriceFunction());
+        custom.RegisterTypedOperator(new MultiplyOperator());
+        return custom;
+    }
+
+    [Benchmark] public IExpression CompileManualContext() => compileManual(Manual, new List<string>());
+    [Benchmark] public decimal CachedManualContext() => manual.Evaluate(values);
     [Benchmark] public IList<Token> TokeniseShort() => tokenise(Short);
     [Benchmark] public IList<Token> TokeniseChain() => tokenise(chain);
     [Benchmark] public IExpression CompileShort() => compile(Short, new List<string>());
