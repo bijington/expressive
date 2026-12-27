@@ -1,8 +1,8 @@
 # Documenting built-ins with XML
 
-The new schema lives on the implementation class. The generator reads C# source comments at build time in Debug and Release. The library does not reference the generator. The first examples are [RoundFunction](../../Source/Expressive/Functions/Mathematical/RoundFunction.cs) and [MultiplyOperator](../../Source/Expressive/Operators/Multiplicative/MultiplyOperator.cs).
+The schema lives on the implementation class. The generator reads C# source comments at build time in Debug and Release. The library does not reference the generator. The first examples are [RoundFunction](../../Source/Expressive/Functions/Mathematical/RoundFunction.cs) and [MultiplyOperator](../../Source/Expressive/Operators/Multiplicative/MultiplyOperator.cs).
 
-All registered functions must supply XML documentation. The generated catalogue supplies the function pages, including the parameter types and descriptions, return values, examples and related entries. Operator migration is opt-in through a class-level `<syntax>` or `<argument>` element. The operator templates still supply published pages.
+Every registered function and operator must have an XML guide. The generator reads class-level documentation containing `<syntax>` or `<argument>`. The Pages build checks coverage against the default context, so an unregistered implementation such as `ExponentOperator` does not appear in the reference.
 
 ## Functions
 
@@ -40,6 +40,21 @@ Use `<argument>` for expression-language inputs. The C# evaluation methods recei
 ## Operators
 
 Follow the same schema. Separate operands and the primary operator symbol with spaces. Use `left * right` for a binary operator, `! value` for a prefix operator and a single literal token for a grouping delimiter. Declare each named operand once in syntax order. Use remarks and additional examples for alternate forms such as unary minus. The runtime registry remains the authority for aliases and precedence.
+
+For example, document both the symbolic and word forms of logical AND. Escape XML characters in the syntax and code blocks. Keep each example self-contained and append extra examples after existing ones to preserve playground links.
+
+```xml
+/// <summary>Combines two conditions and stops at the first false value.</summary>
+/// <syntax>left &amp;&amp; right</syntax>
+/// <argument name="left" type="Boolean">The first condition to check.</argument>
+/// <argument name="right" type="Boolean">The condition to check only when the first is true.</argument>
+/// <returns>True when both conditions are true.</returns>
+/// <example><code>true &amp;&amp; false</code></example>
+/// <example><code>true and false</code></example>
+/// <seealso cref="OrOperator"/>
+```
+
+The site generator checks that the documented symbol is registered for the operator. It reads precedence in both prefix and binary contexts. For grouping delimiters, omit operand tags and show a complete grouped expression in the examples.
 
 ## Build and validation
 

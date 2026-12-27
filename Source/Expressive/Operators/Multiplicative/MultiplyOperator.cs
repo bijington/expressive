@@ -8,11 +8,13 @@ namespace Expressive.Operators.Multiplicative
     /// <syntax>left * right</syntax>
     /// <argument name="left" type="Number">The first factor.</argument>
     /// <argument name="right" type="Number">The second factor.</argument>
-    /// <returns>The product of the two operands.</returns>
+    /// <returns>The product of the operands.</returns>
     /// <remarks>Multiplication binds more tightly than addition.</remarks>
     /// <example><code>6 * 7</code></example>
+    /// <example><code>6 × 7</code></example>
     /// <example><code>2 + 3 × 4</code></example>
     /// <seealso cref="DivideOperator"/>
+    /// <seealso cref="ModulusOperator"/>
     internal class MultiplyOperator : OperatorBase
     {
         #region OperatorBase Members

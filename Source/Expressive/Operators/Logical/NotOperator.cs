@@ -4,6 +4,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Logical
 {
+    /// <summary>Inverts the truth value of its operand.</summary>
+    /// <syntax>! value</syntax>
+    /// <argument name="value" type="Boolean">The condition to invert.</argument>
+    /// <returns>True for a false condition and false for a true condition.</returns>
+    /// <remarks>Group a compound condition in parentheses to invert it as a whole.</remarks>
+    /// <example><code>! false</code></example>
+    /// <example><code>not false</code></example>
+    /// <example><code>!(2 &lt; 3)</code></example>
+    /// <seealso cref="AndOperator"/>
+    /// <seealso cref="OrOperator"/>
     internal class NotOperator : OperatorBase
     {
         #region IOperator Members

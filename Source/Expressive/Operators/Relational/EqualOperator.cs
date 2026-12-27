@@ -4,6 +4,20 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Relational
 {
+    /// <summary>Tests for equality. IgnoreCaseForEquality enables case-insensitive text comparisons.</summary>
+    /// <syntax>left = right</syntax>
+    /// <argument name="left" type="Comparable">The value being tested.</argument>
+    /// <argument name="right" type="Comparable">The value to compare against.</argument>
+    /// <returns>True when the operands are equal.</returns>
+    /// <remarks>Two null values compare as equal. A null and a non-null value compare as different.</remarks>
+    /// <example><code>'a' = 'A'</code></example>
+    /// <example><code>'a' == 'A'</code></example>
+    /// <example><code>null == null</code></example>
+    /// <seealso cref="GreaterThanOperator"/>
+    /// <seealso cref="GreaterThanOrEqualOperator"/>
+    /// <seealso cref="LessThanOperator"/>
+    /// <seealso cref="LessThanOrEqualOperator"/>
+    /// <seealso cref="NotEqualOperator"/>
     internal class EqualOperator : OperatorBase
     {
         #region OperatorBase Members

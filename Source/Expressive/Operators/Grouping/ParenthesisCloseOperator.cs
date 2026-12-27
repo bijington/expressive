@@ -3,6 +3,13 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Grouping
 {
+    /// <summary>Ends a group or function argument list. Match each closing parenthesis to an opening one.</summary>
+    /// <syntax>)</syntax>
+    /// <returns>The value of the completed group or function call.</returns>
+    /// <remarks>Nested calls close from the inside out. Each closing parenthesis completes the most recent unclosed group or call.</remarks>
+    /// <example><code>(2 + 3) * 4</code></example>
+    /// <example><code>Abs(2 - (3 + 4))</code></example>
+    /// <seealso cref="ParenthesisOpenOperator"/>
     internal class ParenthesisCloseOperator : OperatorBase
     {
         #region OperatorBase Members

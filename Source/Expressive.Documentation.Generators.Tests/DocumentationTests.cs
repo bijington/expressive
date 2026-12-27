@@ -32,12 +32,34 @@ public sealed class DocumentationTests
     }
 
     [Test]
+    public void EveryRegisteredOperatorHasExactlyOneGuide()
+    {
+        var context = new Context(ExpressiveOptions.None);
+        var names = context.RegisteredOperators.Select(op => op.GetType().Name);
+        var guides = BuiltInDocumentation.Entries.Where(e => e.Implementation.EndsWith("Operator", System.StringComparison.Ordinal));
+        CollectionAssert.AreEquivalent(names, guides.Select(e => e.Implementation));
+    }
+
+    [TestCase("ParenthesisOpenOperator", "(", 0)]
+    [TestCase("ParenthesisCloseOperator", ")", 0)]
+    [TestCase("NotOperator", "! value", 1)]
+    [TestCase("AndOperator", "left && right", 2)]
+    [TestCase("LeftShiftOperator", "left << right", 2)]
+    [TestCase("LessThanOrEqualOperator", "left <= right", 2)]
+    public void ReadsOperatorSyntaxAndEscapedSymbols(string implementation, string syntax, int count)
+    {
+        var guide = BuiltInDocumentation.Entries.Single(e => e.Implementation == implementation);
+        Assert.AreEqual(syntax, guide.Syntax);
+        Assert.AreEqual(count, guide.Arguments.Length);
+    }
+
+    [Test]
     public void ReadsRealOperatorComments()
     {
         var multiply = BuiltInDocumentation.Entries.Single(d => d.Implementation == "MultiplyOperator");
         Assert.AreEqual("left * right", multiply.Syntax);
         CollectionAssert.AreEqual(new[] { "left", "right" }, multiply.Arguments.Select(a => a.Name));
-        CollectionAssert.AreEqual(new[] { 42, 14 }, multiply.Examples.Select(e => new Expression(e).Evaluate<int>()));
+        CollectionAssert.AreEqual(new[] { 42, 42, 14 }, multiply.Examples.Select(e => new Expression(e).Evaluate<int>()));
     }
 
     private const string Sample = """

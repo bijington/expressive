@@ -4,6 +4,20 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Relational
 {
+    /// <summary>Tests whether two values differ.</summary>
+    /// <syntax>left != right</syntax>
+    /// <argument name="left" type="Comparable">The value being tested.</argument>
+    /// <argument name="right" type="Comparable">The value to compare against.</argument>
+    /// <returns>True when the operands are different.</returns>
+    /// <remarks>Two null values compare as equal. A null and a non-null value compare as different.</remarks>
+    /// <example><code>3 != 4</code></example>
+    /// <example><code>3 &lt;&gt; 4</code></example>
+    /// <example><code>null != 0</code></example>
+    /// <seealso cref="EqualOperator"/>
+    /// <seealso cref="GreaterThanOperator"/>
+    /// <seealso cref="GreaterThanOrEqualOperator"/>
+    /// <seealso cref="LessThanOperator"/>
+    /// <seealso cref="LessThanOrEqualOperator"/>
     internal class NotEqualOperator : OperatorBase
     {
         #region OperatorBase Members

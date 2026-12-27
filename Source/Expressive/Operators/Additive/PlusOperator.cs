@@ -7,6 +7,16 @@ using System.Linq;
 
 namespace Expressive.Operators.Additive
 {
+    /// <summary>Adds numbers or appends a value to a string.</summary>
+    /// <syntax>left + right</syntax>
+    /// <argument name="left" type="Number or String">The first addend or the text to start with.</argument>
+    /// <argument name="right" type="Any">The second addend or the value to append.</argument>
+    /// <returns>The sum, or a String if the left operand is text.</returns>
+    /// <remarks>A leading plus keeps the sign of a numeric operand. Use Concat for an explicit text join.</remarks>
+    /// <example><code>7 + 3</code></example>
+    /// <example><code>+5</code></example>
+    /// <example><code>'Order ' + 42</code></example>
+    /// <seealso cref="SubtractOperator"/>
     internal class PlusOperator : OperatorBase
     {
         #region IOperator Members
