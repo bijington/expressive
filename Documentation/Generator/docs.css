@@ -1,0 +1,36 @@
+:root { color-scheme: light dark; --ink: #172439; --paper: #fff; --accent: #006954; --wash: #eff8f5; --edge: #d9e3eb; --muted: #52627b; }
+@media(prefers-color-scheme:dark) {
+  :root { --ink: #eff4ff; --paper: #151d2b; --accent: #7ae1ad; --wash: #203533; --edge: #43516a; --muted: #bdc9dc; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+nav, main, footer { margin: auto; width: min(92%, 900px); }
+nav, .links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
+nav { padding: 16px 0; font-weight: 550; }
+nav a, .links a, article a { text-decoration: none; }
+header, article { border-bottom: 1px solid var(--edge); }
+.brand { margin-right: auto; font-size: 20px; color: var(--ink); }
+b { padding: 4px 10px; margin-right: 6px; background: var(--accent); color: var(--paper); border-radius: 9px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration: underline; }
+main { padding: 36px 0; overflow-wrap: anywhere; }
+.eyebrow, label { text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-size: 13px; font-weight: 700; }
+h1 { margin: 12px 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.12; letter-spacing: -.04em; }
+h2 { margin: 32px 0 8px; font-size: 22px; letter-spacing: -.02em; }
+p, li { max-width: 76ch; }
+article { display: grid; grid-template-columns: 40% 1fr; gap: 8px 16px; padding: 16px 0; }
+article a, dt { font-weight: 650; }
+article code { display: block; color: var(--muted); font-size: 14px; white-space: pre-wrap; }
+input, .sample, pre, aside { display: block; background: var(--wash); color: inherit; padding: 16px; border-radius: 12px; margin: 10px 0; }
+pre { white-space: pre-wrap; }
+input { width: 100%; border: 1px solid var(--edge); font: inherit; }
+dd { margin: 2px 0 12px; }
+.links { margin: 14px 0; }
+footer, .muted { font-size: 14px; color: var(--muted); }
+footer { padding: 20px 0 48px; border-top: 1px solid var(--edge); }
+@media(max-width:620px) {
+  article { grid-template-columns: 1fr; }
+  .brand { width: 100%; }
+  nav { font-size: 14px; gap: 8px 14px; }
+}

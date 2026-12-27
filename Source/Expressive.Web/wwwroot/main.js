@@ -44,10 +44,10 @@ function append({ Name = '', Type = 'Decimal', Text = '' }) {
     return name;
 }
 
-function reset() {
+function reset(example) {
     rows.replaceChildren();
     JSON.parse(api.Example()).forEach(append);
-    formula.value = 'If([Discounted], [Price] * 0.9, [Price]) * [Quantity]';
+    formula.value = example ?? 'If([Discounted], [Price] * 0.9, [Price]) * [Quantity]';
     refreshNames();
     evaluate();
 }
@@ -66,9 +66,19 @@ try {
     await import('./editor.js');
     formula.addEventListener('input', schedule);
     get('run').onclick = evaluate;
-    get('reset').onclick = reset;
+    get('reset').onclick = () => reset();
     get('add').onclick = () => { append({}).focus(); refreshNames(); };
-    reset();
+    // Only load formulas checked into the generated reference, never arbitrary query text.
+    const key = new URLSearchParams(location.search).get('example');
+    let example;
+    if (key) {
+        const response = await fetch('../docs/examples.json');
+        if (response.ok) {
+            const examples = await response.json();
+            if (Object.hasOwn(examples, key)) example = examples[key];
+        }
+    }
+    reset(example);
     get('loading').hidden = true;
     get('workspace').hidden = false;
 } catch (error) {
