@@ -102,7 +102,12 @@ object Run(Example example)
     {
         var result = new Expression(formula, context).Evaluate();
         var (display, type) = ExampleVerifier.Verify(example, result);
-        return new { formula, display, type };
+        return new
+        {
+            formula,
+            display,
+            type
+        };
     }
     catch (Exception error)
     {
