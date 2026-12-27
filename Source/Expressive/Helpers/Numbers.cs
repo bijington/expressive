@@ -7,6 +7,27 @@ namespace Expressive.Helpers
     /// </summary>
     public static class Numbers
     {
+        // The legacy collection path promotes many different integral pairs. Keep
+        // its result type and validate against exact decimal arithmetic only on opt-in.
+        internal static object CheckedAdd(object a, object b) =>
+            ValidateIntegerResult(a, b, Add(a, b), (x, y) => x + y);
+
+        internal static object CheckedSubtract(object a, object b) =>
+            ValidateIntegerResult(a, b, Subtract(a, b), (x, y) => x - y);
+
+        internal static object CheckedMultiply(object a, object b) =>
+            ValidateIntegerResult(a, b, Multiply(a, b), (x, y) => x * y);
+
+        private static object ValidateIntegerResult(object a, object b, object result, Func<decimal, decimal, decimal> operation)
+        {
+            if ((result is int || result is long || result is uint || result is ulong) &&
+                Convert.ToDecimal(result) != operation(Convert.ToDecimal(a), Convert.ToDecimal(b)))
+            {
+                throw new OverflowException();
+            }
+            return result;
+        }
+
         private static object ConvertIfString(object s)
         {
             if (s is String || s is char)
@@ -448,6 +469,8 @@ namespace Expressive.Helpers
                             return (Byte)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Byte)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Byte)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Byte)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -475,6 +498,8 @@ namespace Expressive.Helpers
                             return (SByte)a / (SByte)b;
                         case TypeCode.Int16:
                             return (SByte)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (SByte)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (SByte)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -503,6 +528,8 @@ namespace Expressive.Helpers
                             return (Int16)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Int16)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int16)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Int16)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -531,6 +558,8 @@ namespace Expressive.Helpers
                             return (UInt16)a / (SByte)b;
                         case TypeCode.Int16:
                             return (UInt16)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt16)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt16)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -559,6 +588,8 @@ namespace Expressive.Helpers
                             return (Int32)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Int32)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int32)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Int32)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -587,6 +618,8 @@ namespace Expressive.Helpers
                             return (UInt32)a / (SByte)b;
                         case TypeCode.Int16:
                             return (UInt32)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt32)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt32)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -615,6 +648,8 @@ namespace Expressive.Helpers
                             return (Int64)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Int64)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int64)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Int64)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -643,6 +678,8 @@ namespace Expressive.Helpers
                             throw new InvalidOperationException("Operator '/' can't be applied to operands of types 'ulong' and 'sbyte'");
                         case TypeCode.Int16:
                             throw new InvalidOperationException("Operator '/' can't be applied to operands of types 'ulong' and 'short'");
+                        case TypeCode.Byte:
+                            return (UInt64)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt64)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -671,6 +708,8 @@ namespace Expressive.Helpers
                             return (Single)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Single)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Single)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Single)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -699,6 +738,8 @@ namespace Expressive.Helpers
                             return (Double)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Double)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Double)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Double)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -727,6 +768,8 @@ namespace Expressive.Helpers
                             return (Decimal)a / (SByte)b;
                         case TypeCode.Int16:
                             return (Decimal)a / (Int16)b;
+                        case TypeCode.Byte:
+                            return (Decimal)a / (Byte)b;
                         case TypeCode.UInt16:
                             return (Decimal)a / (UInt16)b;
                         case TypeCode.Int32:
@@ -789,6 +832,8 @@ namespace Expressive.Helpers
                             return (Byte)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Byte)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Byte)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Byte)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -816,6 +861,8 @@ namespace Expressive.Helpers
                             return (SByte)a * (SByte)b;
                         case TypeCode.Int16:
                             return (SByte)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (SByte)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (SByte)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -844,6 +891,8 @@ namespace Expressive.Helpers
                             return (Int16)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Int16)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int16)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Int16)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -872,6 +921,8 @@ namespace Expressive.Helpers
                             return (UInt16)a * (SByte)b;
                         case TypeCode.Int16:
                             return (UInt16)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt16)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt16)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -900,6 +951,8 @@ namespace Expressive.Helpers
                             return (Int32)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Int32)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int32)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Int32)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -928,6 +981,8 @@ namespace Expressive.Helpers
                             return (UInt32)a * (SByte)b;
                         case TypeCode.Int16:
                             return (UInt32)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt32)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt32)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -956,6 +1011,8 @@ namespace Expressive.Helpers
                             return (Int64)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Int64)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int64)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Int64)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -984,6 +1041,8 @@ namespace Expressive.Helpers
                             throw new InvalidOperationException("Operator '*' can't be applied to operands of types 'ulong' and 'sbyte'");
                         case TypeCode.Int16:
                             throw new InvalidOperationException("Operator '*' can't be applied to operands of types 'ulong' and 'short'");
+                        case TypeCode.Byte:
+                            return (UInt64)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt64)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -1012,6 +1071,8 @@ namespace Expressive.Helpers
                             return (Single)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Single)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Single)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Single)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -1040,6 +1101,8 @@ namespace Expressive.Helpers
                             return (Double)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Double)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Double)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Double)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -1068,6 +1131,8 @@ namespace Expressive.Helpers
                             return (Decimal)a * (SByte)b;
                         case TypeCode.Int16:
                             return (Decimal)a * (Int16)b;
+                        case TypeCode.Byte:
+                            return (Decimal)a * (Byte)b;
                         case TypeCode.UInt16:
                             return (Decimal)a * (UInt16)b;
                         case TypeCode.Int32:
@@ -1159,6 +1224,8 @@ namespace Expressive.Helpers
                             return (Byte)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Byte)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Byte)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Byte)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1186,6 +1253,8 @@ namespace Expressive.Helpers
                             return (SByte)a - (SByte)b;
                         case TypeCode.Int16:
                             return (SByte)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (SByte)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (SByte)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1214,6 +1283,8 @@ namespace Expressive.Helpers
                             return (Int16)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Int16)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int16)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Int16)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1242,6 +1313,8 @@ namespace Expressive.Helpers
                             return (UInt16)a - (SByte)b;
                         case TypeCode.Int16:
                             return (UInt16)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt16)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt16)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1270,6 +1343,8 @@ namespace Expressive.Helpers
                             return (Int32)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Int32)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int32)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Int32)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1298,6 +1373,8 @@ namespace Expressive.Helpers
                             return (UInt32)a - (SByte)b;
                         case TypeCode.Int16:
                             return (UInt32)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt32)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt32)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1326,6 +1403,8 @@ namespace Expressive.Helpers
                             return (Int64)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Int64)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int64)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Int64)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1354,6 +1433,8 @@ namespace Expressive.Helpers
                             throw new InvalidOperationException("Operator '-' can't be applied to operands of types 'ulong' and 'double'");
                         case TypeCode.Int16:
                             throw new InvalidOperationException("Operator '-' can't be applied to operands of types 'ulong' and 'short'");
+                        case TypeCode.Byte:
+                            return (UInt64)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt64)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1382,6 +1463,8 @@ namespace Expressive.Helpers
                             return (Single)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Single)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Single)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Single)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1410,6 +1493,8 @@ namespace Expressive.Helpers
                             return (Double)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Double)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Double)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Double)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1438,6 +1523,8 @@ namespace Expressive.Helpers
                             return (Decimal)a - (SByte)b;
                         case TypeCode.Int16:
                             return (Decimal)a - (Int16)b;
+                        case TypeCode.Byte:
+                            return (Decimal)a - (Byte)b;
                         case TypeCode.UInt16:
                             return (Decimal)a - (UInt16)b;
                         case TypeCode.Int32:
@@ -1500,6 +1587,8 @@ namespace Expressive.Helpers
                             return (Byte)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Byte)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Byte)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Byte)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1527,6 +1616,8 @@ namespace Expressive.Helpers
                             return (SByte)a % (SByte)b;
                         case TypeCode.Int16:
                             return (SByte)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (SByte)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (SByte)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1555,6 +1646,8 @@ namespace Expressive.Helpers
                             return (Int16)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Int16)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int16)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Int16)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1583,6 +1676,8 @@ namespace Expressive.Helpers
                             return (UInt16)a % (SByte)b;
                         case TypeCode.Int16:
                             return (UInt16)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt16)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt16)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1611,6 +1706,8 @@ namespace Expressive.Helpers
                             return (Int32)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Int32)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int32)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Int32)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1639,6 +1736,8 @@ namespace Expressive.Helpers
                             return (UInt32)a % (SByte)b;
                         case TypeCode.Int16:
                             return (UInt32)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (UInt32)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt32)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1667,6 +1766,8 @@ namespace Expressive.Helpers
                             return (Int64)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Int64)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Int64)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Int64)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1695,6 +1796,8 @@ namespace Expressive.Helpers
                             throw new InvalidOperationException("Operator '%' can't be applied to operands of types 'ulong' and 'sbyte'");
                         case TypeCode.Int16:
                             throw new InvalidOperationException("Operator '%' can't be applied to operands of types 'ulong' and 'short'");
+                        case TypeCode.Byte:
+                            return (UInt64)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (UInt64)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1723,6 +1826,8 @@ namespace Expressive.Helpers
                             return (Single)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Single)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Single)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Single)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1751,6 +1856,8 @@ namespace Expressive.Helpers
                             return (Double)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Double)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Double)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Double)a % (UInt16)b;
                         case TypeCode.Int32:
@@ -1779,6 +1886,8 @@ namespace Expressive.Helpers
                             return (Decimal)a % (SByte)b;
                         case TypeCode.Int16:
                             return (Decimal)a % (Int16)b;
+                        case TypeCode.Byte:
+                            return (Decimal)a % (Byte)b;
                         case TypeCode.UInt16:
                             return (Decimal)a % (UInt16)b;
                         case TypeCode.Int32:

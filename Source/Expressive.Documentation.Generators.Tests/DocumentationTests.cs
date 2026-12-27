@@ -113,6 +113,8 @@ public sealed class DocumentationTests
     [TestCase("<expected type=\"String\">", "<expected>")]
     [TestCase("</example>", "<expected type=\"Double\">2</expected></example>")]
     [TestCase("\"x\"</expected>", "</expected>")]
+    [TestCase("name=\"a\"", "name=\"1a\"")]
+    [TestCase("name=\"a\"", "name=\"a\" repeatable=\"true\"")]
     [TestCase("First", "")]
     [TestCase("name=\"b\"", "name=\"a\"")]
     [TestCase("Demo(a, [b])", "Demo(a)")]
@@ -128,10 +130,18 @@ public sealed class DocumentationTests
     }
 
     [Test]
-    public void RejectsUndocumentedOperatorOperands()
+    public void RejectsOptionalOperatorOperands()
+    {
+        var input = Sample.Replace("DemoFunction", "DemoOperator").Replace("Demo(a, [b])", "a + b");
+        Assert.AreEqual("EXPDOC001", Run(input).Diagnostics.Single().Id);
+    }
+
+    [TestCase("a &amp; missing")]
+    [TestCase("a + b + c")]
+    public void RejectsUndocumentedOperatorOperands(string syntax)
     {
         var source = Sample.Replace("DemoFunction", "DemoOperator")
-            .Replace("Demo(a, [b])", "a &amp; missing")
+            .Replace("Demo(a, [b])", syntax)
             .Replace(" optional=\"true\"", "");
         Assert.AreEqual("EXPDOC001", Run(source).Diagnostics.Single().Id);
     }

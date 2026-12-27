@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Expressive.Exceptions;
+using System.Collections.Generic;
 
 namespace Expressive.Expressions.Unary
 {
@@ -12,7 +13,7 @@ namespace Expressive.Expressions.Unary
 
         internal UnaryExpressionBase(IExpression expression)
         {
-            this.expression = expression;
+            this.expression = expression ?? throw new MissingParticipantException("The right hand side of the operation is missing.");
         }
 
         #region IExpression Members

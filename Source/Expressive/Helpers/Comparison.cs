@@ -39,6 +39,17 @@ namespace Expressive.Helpers
                 throw new ArgumentNullException(nameof(context));
             }
 
+            // Single is outside the typed scalar set. Preserve its fraction and avoid
+            // rounding integers to Single when comparing mixed numeric operands.
+            if (lhs is float left && IsIntegral(rhs))
+            {
+                return CompareSingleToInteger(left, rhs, context);
+            }
+            if (rhs is float right && IsIntegral(lhs))
+            {
+                return -CompareSingleToInteger(right, lhs, context);
+            }
+
             var mostPreciseType = GetMostPreciseType(lhs?.GetType(), rhs?.GetType());
 
             if (mostPreciseType == typeof(string))
@@ -51,6 +62,32 @@ namespace Expressive.Helpers
 
             return Comparison.Compare(lhs, rhs, mostPreciseType, context);
         }
+
+        private static int CompareSingleToInteger(float number, object integer, Context context)
+        {
+            var result = ((double)number).CompareTo(Convert.ToDouble(integer, context.CurrentCulture));
+            if (result != 0)
+            {
+                return result;
+            }
+
+            // A Double can round two adjacent 64-bit integers to the same value.
+            // A tie here means the Single is integral. Guard the exclusive upper
+            // bounds before converting, since MaxValue rounds up to a power of two.
+            if (integer is long signed)
+            {
+                return number >= 9223372036854775808d ? 1 : ((long)number).CompareTo(signed);
+            }
+            if (integer is ulong unsigned)
+            {
+                return number >= 18446744073709551616d ? 1 : ((ulong)number).CompareTo(unsigned);
+            }
+            return 0;
+        }
+
+        private static bool IsIntegral(object value) =>
+            value is int || value is long || value is short || value is sbyte ||
+            value is uint || value is ulong || value is ushort || value is byte;
 
         private static Type GetMostPreciseType(Type a, Type b)
         {
@@ -132,7 +169,7 @@ namespace Expressive.Helpers
             // Attempt to convert the LHS to match the RHS.
             try
             {
-                return Comparer<object>.Default.Compare(lhs, Convert.ChangeType(rhs, lhsType, context.CurrentCulture));
+                return Comparer<object>.Default.Compare(Convert.ChangeType(lhs, rhsType, context.CurrentCulture), rhs);
             }
 #pragma warning disable CA1031 // Do not catch general exception types
             catch (Exception)

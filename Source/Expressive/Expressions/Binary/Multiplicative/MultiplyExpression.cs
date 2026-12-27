@@ -1,4 +1,5 @@
 ﻿using Expressive.Helpers;
+using System;
 using System.Collections.Generic;
 
 namespace Expressive.Expressions.Binary.Multiplicative
@@ -18,7 +19,7 @@ namespace Expressive.Expressions.Binary.Multiplicative
             var value = EvaluationValue.Evaluate(right, variables);
             if (left.IsNumeric && value.IsNumeric)
             {
-                return left.Calculate(EvaluationValue.Operation.Multiply, value);
+                return left.Calculate(EvaluationValue.Operation.Multiply, value, this.Context.CheckedArithmetic);
             }
 
             if ((left.IsNull || value.IsNull) && !left.IsCollection && !value.IsCollection)
@@ -26,7 +27,8 @@ namespace Expressive.Expressions.Binary.Multiplicative
                 return default;
             }
 
-            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(), Numbers.Multiply));
+            return EvaluationValue.FromObject(EvaluateAggregateValues(left.ToObject(), value.ToObject(),
+                this.Context.CheckedArithmetic ? (Func<object, object, object>)Numbers.CheckedMultiply : Numbers.Multiply));
         }
     }
 }

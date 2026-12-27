@@ -36,7 +36,7 @@ namespace Expressive
     {
         #region Fields
 
-        private IExpression compiledExpression;
+        private volatile IExpression compiledExpression;
         private readonly Context context;
         private readonly string originalExpression;
         private readonly ExpressionParser parser;
@@ -53,9 +53,8 @@ namespace Expressive
         {
             get
             {
-                this.CompileExpression();
-
-                return this.referencedVariables;
+                this.CompileExpression(out var names);
+                return names;
             }
         }
 
@@ -111,10 +110,10 @@ namespace Expressive
         {
             try
             {
-                this.CompileExpression();
+                var expression = this.CompileExpression(out _);
 
                 var values = ApplyStringComparerSettings(variables, this.context.ParsingStringComparer);
-                return EvaluationValue.Evaluate(this.compiledExpression, values);
+                return EvaluationValue.Evaluate(expression, values);
             }
             catch (Exception ex)
             {
@@ -278,19 +277,43 @@ namespace Expressive
 
         #region Private Methods
 
-        private void CompileExpression()
+        private IExpression CompileExpression(out string[] names)
         {
-            // Cache the expression to save us having to recompile.
-            if (!(this.compiledExpression is null) && (this.context.Options & ExpressiveOptions.NoCache) == 0)
+            var expression = this.compiledExpression;
+            if (expression is null)
             {
-                return;
+                return this.CompileUncached(out names);
+            }
+            names = this.referencedVariables;
+            return expression;
+        }
+
+        private IExpression CompileUncached(out string[] names)
+        {
+            if ((this.context.Options & ExpressiveOptions.NoCache) != 0)
+            {
+                return this.CompileFresh(out names);
             }
 
+            // Only this expression owns the parser. Publish the tree after its
+            // variable names so readers of the volatile field see both.
+            lock (this.parser)
+            {
+                if (this.compiledExpression is null)
+                {
+                    this.compiledExpression = this.CompileFresh(out this.referencedVariables);
+                }
+                names = this.referencedVariables;
+                return this.compiledExpression;
+            }
+        }
+
+        private IExpression CompileFresh(out string[] names)
+        {
             var variables = new List<string>();
-
-            this.compiledExpression = this.parser.CompileExpression(this.originalExpression, variables);
-
-            this.referencedVariables = variables.ToArray();
+            var expression = this.parser.CompileExpression(this.originalExpression, variables);
+            names = variables.ToArray();
+            return expression;
         }
 
         private static IDictionary<string, object> ApplyStringComparerSettings(IDictionary<string, object> variables, IEqualityComparer<string> desiredStringComparer)

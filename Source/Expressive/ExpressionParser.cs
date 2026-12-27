@@ -1,6 +1,8 @@
 using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Operators;
+using Expressive.Operators.Additive;
+using Expressive.Operators.Logical;
 using Expressive.Tokenisation;
 using System;
 using System.Collections.Generic;
@@ -114,7 +116,8 @@ namespace Expressive
                     // A prefix operator can start an operand even when the enclosing operator
                     // has the same precedence, as in two consecutive negations.
                     if (precedence > minimumPrecedence ||
-                        (leftHandSide is null && op is CallbackOperator prefix && prefix.IsPrefix))
+                        (leftHandSide is null && (op is PlusOperator || op is SubtractOperator ||
+                            op is NotOperator || (op is CallbackOperator prefix && prefix.IsPrefix))))
                     {
                         tokens.Dequeue();
 
@@ -232,7 +235,7 @@ namespace Expressive
                     CheckForExistingParticipant(leftHandSide, currentToken, isWithinFunction);
 
                     tokens.Dequeue();
-                    var variableName = currentToken.CurrentToken.Replace("[", "").Replace("]", "");
+                    var variableName = VariableName.Decode(currentToken.CurrentToken);
                     leftHandSide = new VariableExpression(variableName);
 
                     if (!variables.Contains(variableName, this.context.ParsingStringComparer))
@@ -269,24 +272,22 @@ namespace Expressive
 
                     var dateToken = currentToken.CurrentToken.Replace(DateSeparator, "");
 
-                    // If we can't parse the date let's check for some known tags.
-                    if (!DateTime.TryParse(dateToken, out var date))
+                    if (string.Equals("TODAY", dateToken, StringComparison.OrdinalIgnoreCase))
                     {
-                        if (string.Equals("TODAY", dateToken, StringComparison.OrdinalIgnoreCase))
-                        {
-                            date = DateTime.Today;
-                        }
-                        else if (string.Equals("NOW", dateToken, StringComparison.OrdinalIgnoreCase))
-                        {
-                            date = DateTime.Now;
-                        }
-                        else
-                        {
-                            throw new UnrecognisedTokenException(dateToken);
-                        }
+                        leftHandSide = ClockExpression.Today;
                     }
-
-                    leftHandSide = new ConstantValueExpression(date);
+                    else if (string.Equals("NOW", dateToken, StringComparison.OrdinalIgnoreCase))
+                    {
+                        leftHandSide = ClockExpression.Now;
+                    }
+                    else if (DateTime.TryParse(dateToken, out var date))
+                    {
+                        leftHandSide = new ConstantValueExpression(date);
+                    }
+                    else
+                    {
+                        throw new UnrecognisedTokenException(dateToken);
+                    }
                 }
                 else if ((currentToken.CurrentToken.StartsWith("'") && currentToken.CurrentToken.EndsWith("'")) ||
                     (currentToken.CurrentToken.StartsWith("\"") && currentToken.CurrentToken.EndsWith("\"")))

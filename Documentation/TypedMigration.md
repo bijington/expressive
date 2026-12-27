@@ -44,3 +44,23 @@ Reuse the expression across evaluations. For reflection-free model access, imple
 - **LINQ expression trees.** Importing both `Expressive.Typed` and `System.Linq.Expressions` makes unqualified `Expression<T>` ambiguous. Alias the LINQ namespace with `using Linq = System.Linq.Expressions;` and write `Linq.Expression<Func<int, int>>` for a tree.
 
 See the [public API review](PublicApiReview.md) for compatibility evidence and open decisions.
+
+## Sharing compiled expressions
+
+Finish configuring the context before sharing an expression. Initial compilation publishes the expression tree and variable names together. Cached evaluation uses each call's inputs. Give each caller its own inputs or use read-only data. Avoid concurrent changes to registrations. A DI scope must remain alive while any expression using its services is running.
+
+Use stateless typed functions, operators and callbacks for parallel work. Legacy `IFunction` exposes a mutable `Variables` property. Expressive serializes calls on the same instance and restores its prior variables when the call ends. If a nested legacy call would block on another thread, it fails with an exception to avoid deadlock. Avoid waiting for another evaluation inside such a callback. Use independent instances for concurrent workflows with interdependent callbacks.
+
+`#Now#` and `#Today#` read the local clock when the token is evaluated, including in cached expressions. For a fixed timestamp throughout a calculation, pass a DateTime variable instead.
+
+## Detect integer overflow
+
+Set `ExpressiveOptions.CheckedArithmetic` on an expression or context to check integer addition, subtraction, negation, multiplication and the sums used by `Sum`, `Mean` and `Average`. The check applies to the intermediate result type. The default and the existing `All` flag retain their previous behaviour. Floating-point operations and user callbacks keep their own arithmetic rules.
+
+```csharp
+var options = ExpressiveOptions.CheckedArithmetic;
+var total = new Expressive.Typed.Expression<long>("Long(123456) * 789456", options);
+var result = total.Evaluate(); // 97463079936
+```
+
+Without `Long`, the two Int32 operands overflow before the result is converted. With checking enabled, evaluation throws an `ExpressiveException` whose base exception is an `OverflowException`. Widen an operand before the calculation when a larger result is intended.

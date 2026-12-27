@@ -16,7 +16,7 @@ public sealed partial class FormulaLanguage
             {
                 issues.Add(new(p.Start, p.Length, $"Finish the {p.Kind.ToString().ToLowerInvariant()}.", true));
             }
-            else if (p.Kind == TokenKind.Variable && !this.variables.Contains(token[1..^1]))
+            else if (p.Kind == TokenKind.Variable && !this.variables.Contains(VariableName.Decode(token)))
             {
                 issues.Add(new(p.Start, p.Length, $"Unknown variable {token}."));
             }

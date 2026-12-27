@@ -23,7 +23,7 @@ namespace Expressive.Functions.Statistical
         {
             this.ValidateParameterCount(parameters, -1, 1);
 
-            return MeanFunction.Mean(parameters, variables);
+            return MeanFunction.Mean(parameters, variables, context);
         }
 
         #endregion
