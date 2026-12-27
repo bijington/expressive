@@ -4,6 +4,16 @@ using System.Collections.Generic;
 
 namespace Expressive.Functions.Mathematical
 {
+    /// <summary>Rounds a number to a specified number of decimal places.</summary>
+    /// <syntax>Round(number, digits)</syntax>
+    /// <argument name="number" type="Number">The value to round.</argument>
+    /// <argument name="digits" type="Integer">The number of decimal places, from 0 to 15.</argument>
+    /// <returns>The rounded value as a Double.</returns>
+    /// <remarks>Midpoint ties go to the nearest even neighbour.</remarks>
+    /// <example><code>Round(3.14159, 2)</code></example>
+    /// <example><code>Round(2.5, 0)</code></example>
+    /// <seealso cref="FloorFunction"/>
+    /// <seealso cref="CeilingFunction"/>
     internal class RoundFunction : TypedFunction
     {
         #region FunctionBase Members

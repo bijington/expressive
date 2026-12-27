@@ -1,4 +1,5 @@
 using Expressive;
+using Expressive.Documentation;
 using Expressive.Operators;
 using System.Globalization;
 using System.Text.Json;
@@ -32,6 +33,16 @@ var operators = new Dictionary<string, (string Summary, string Example)>
     ["ParenthesisOpen"] = ("Starts a group. The enclosed expression is evaluated as a unit.", "@2 + 3) * 4"),
     ["ParenthesisClose"] = ("Ends a group or function argument list. Match each closing parenthesis to an opening one.", "(2 + 3@ * 4")
 };
+
+// Validate migrated examples while the published pages still use the legacy guides.
+foreach (var entry in BuiltInDocumentation.Entries)
+{
+    foreach (var example in entry.Examples)
+    {
+        Run(example);
+    }
+}
+Console.WriteLine($"Validated XML examples from {BuiltInDocumentation.Entries.Length} implementations.");
 
 var pages = new List<object>();
 foreach (var function in context.RegisteredFunctions.OrderBy(f => f.Name))

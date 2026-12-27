@@ -15,6 +15,10 @@ python3 -m http.server 8172 --bind 127.0.0.1 --directory "$output"
 
 Open [the reference](http://127.0.0.1:8172/docs/). The playground links require the combined build. Generated output stays outside the source tree.
 
+## XML migration
+
+See the [XML authoring guide](XmlDocumentation.md) for the build-time schema. The reference build validates the migrated examples alongside the existing catalogue. Keep the catalogue entries below during the transition.
+
 ## Adding a built-in
 
 1. Register the implementation in the library. The generator reads the default `Context` at build time. It excludes unregistered classes and application-specific extensions.

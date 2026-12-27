@@ -1,0 +1,114 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
+using NUnit.Framework;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Threading;
+
+namespace Expressive.Documentation.Generators.Tests;
+
+public sealed class DocumentationTests
+{
+    [Test]
+    public void ReadsRealFunctionComments()
+    {
+        var round = BuiltInDocumentation.Entries.Single(d => d.Implementation == "RoundFunction");
+        Assert.AreEqual("Round(number, digits)", round.Syntax);
+        Assert.AreEqual("Integer", round.Arguments[1].Type);
+        Assert.AreEqual("digits", round.Arguments[1].Name);
+        Assert.IsTrue(round.Remarks.Contains("even"));
+        CollectionAssert.Contains(round.SeeAlso, "FloorFunction");
+        CollectionAssert.AreEqual(new[] { 3.14, 2d }, round.Examples.Select(e => new Expression(e).Evaluate<double>()));
+    }
+
+    [Test]
+    public void ReadsRealOperatorComments()
+    {
+        var multiply = BuiltInDocumentation.Entries.Single(d => d.Implementation == "MultiplyOperator");
+        Assert.AreEqual("left * right", multiply.Syntax);
+        CollectionAssert.AreEqual(new[] { "left", "right" }, multiply.Arguments.Select(a => a.Name));
+        CollectionAssert.AreEqual(new[] { 42, 14 }, multiply.Examples.Select(e => new Expression(e).Evaluate<int>()));
+    }
+
+    private const string Sample = """
+        /// <summary>Compare &lt; &amp; "quoted" text.</summary>
+        /// <syntax>Demo(a, [b])</syntax>
+        /// <argument name="a" type="String">First</argument>
+        /// <argument name="b" type="String" optional="true">Second</argument>
+        /// <returns>Text</returns>
+        /// <example><code>Demo("x")</code></example>
+        internal class DemoFunction {}
+        """;
+
+    [Test]
+    public void EscapesCodeAndUnderstandsOptionalArguments()
+    {
+        var result = Run(Sample);
+        Assert.IsEmpty(result.Diagnostics);
+        var source = result.GeneratedTrees.Single().ToString();
+        StringAssert.Contains("Compare < & \\\"quoted\\\" text.", source);
+        StringAssert.Contains("\"Second\", true, false", source);
+    }
+
+    [Test]
+    public void SupportsRepeatedArguments()
+    {
+        var result = Run(Sample.Replace("[b]", "b, ...").Replace("optional", "repeatable"));
+        Assert.IsEmpty(result.Diagnostics);
+        StringAssert.Contains("\"Second\", false, true", result.GeneratedTrees.Single().ToString());
+    }
+
+    [TestCase("First", "")]
+    [TestCase("name=\"b\"", "name=\"a\"")]
+    [TestCase("Demo(a, [b])", "Demo(a)")]
+    [TestCase("</summary>", "")]
+    [TestCase("type=\"String\"", "")]
+    [TestCase("Demo(\"x\")", "")]
+    [TestCase("optional=\"true\"", "optional=\"unknown\"")]
+    public void RejectsInvalidMetadataAtItsSource(string before, string after)
+    {
+        var diagnostic = Run(Sample.Replace(before, after)).Diagnostics.Single();
+        Assert.AreEqual("EXPDOC001", diagnostic.Id);
+        Assert.AreEqual("Input.cs", diagnostic.Location.GetLineSpan().Path);
+    }
+
+    [Test]
+    public void RejectsUndocumentedOperatorOperands()
+    {
+        var source = Sample.Replace("DemoFunction", "DemoOperator")
+            .Replace("Demo(a, [b])", "a &amp; missing")
+            .Replace(" optional=\"true\"", "");
+        Assert.AreEqual("EXPDOC001", Run(source).Diagnostics.Single().Id);
+    }
+
+    [Test]
+    public void RejectsDuplicateEntries()
+    {
+        Assert.AreEqual("EXPDOC002", Run(Sample + "\n" + Sample).Diagnostics.Single().Id);
+    }
+
+    [Test]
+    public void LeavesUnmigratedClassesAlone()
+    {
+        var result = Run("/// <summary>Existing docs</summary>\nclass OtherFunction {}");
+        Assert.IsEmpty(result.Diagnostics);
+        StringAssert.DoesNotContain("OtherFunction", result.GeneratedTrees.Single().ToString());
+    }
+
+    private static GeneratorDriverRunResult Run(string input)
+    {
+        var driver = CSharpGeneratorDriver.Create(
+            new[] { new DocumentationGenerator().AsSourceGenerator() },
+            additionalTexts: ImmutableArray.Create<AdditionalText>(new Input(input)));
+        return driver.RunGenerators(CSharpCompilation.Create("Tests")).GetRunResult();
+    }
+
+    private sealed class Input : AdditionalText
+    {
+        private readonly string source;
+        internal Input(string source) => this.source = source;
+        public override string Path => "Input.cs";
+        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(this.source);
+    }
+}

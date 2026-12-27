@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <ReferenceDocumentationGenerator Condition="'$(ReferenceDocumentationGenerator)' == ''">false</ReferenceDocumentationGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Expressive.Documentation.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="$(ReferenceDocumentationGenerator)" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../Expressive/Functions/**/*Function.cs;$(MSBuildThisFileDirectory)../Expressive/Operators/**/*Operator.cs" />
+  </ItemGroup>
+</Project>
