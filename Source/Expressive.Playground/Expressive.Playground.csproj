@@ -18,9 +18,8 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup Condition="'$(Headless)' == 'true'">
-    <ProjectReference Include="../Expressive.DependencyInjection/Expressive.DependencyInjection.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
-    <Compile Include="Headless.cs;PlaygroundChecks.cs;FormulaSession.cs;EditorProtocol.cs" />
+    <Compile Include="Headless.cs;PlaygroundServices.cs;PlaygroundChecks.cs;FormulaSession.cs;EditorProtocol.cs" />
     <!-- Analyse every library member in the AOT build. The trimmed build exercises normal reachability. -->
     <TrimmerRootAssembly Include="Expressive;Expressive.DependencyInjection" Condition="'$(PublishAot)' == 'true'" />
   </ItemGroup>
@@ -52,6 +51,7 @@
     <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#252D47" BaseSize="128,128" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../Expressive.DependencyInjection/Expressive.DependencyInjection.csproj" />
     <ProjectReference Include="../Expressive.Editor/Expressive.Editor.csproj" />
     <ProjectReference Include="../Expressive.Generators/Expressive.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

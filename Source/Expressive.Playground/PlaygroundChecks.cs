@@ -35,7 +35,7 @@ namespace Expressive.Playground
             Check(catalogue.Contains("Pow(base, exponent)") && language.Help["×"] == language.Help["*"], "Generated tooltips");
             var power = language.Assist("Pow(2, ", 7);
             Check(power.ParameterHelp?.Contains("power") == true, "Generated parameter help");
-            var session = new FormulaSession();
+            var session = new FormulaSession(new Context(ExpressiveOptions.None));
             var sample = Variable.Example();
             Check(session.Evaluate(Total, sample).StartsWith("27", StringComparison.Ordinal), "Editor total");
             sample[1] = new("Quantity", "Int", "4");

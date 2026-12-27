@@ -2,12 +2,12 @@ namespace Expressive.Playground;
 
 public sealed class MainPage : ContentPage
 {
-    public MainPage()
+    public MainPage(Context context)
     {
         Title = "Expressive Playground";
         var heading = new Label { Text = "Expression playground", FontSize = 28, FontAttributes = FontAttributes.Bold };
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
-        var formula = new FormulaEditor();
+        var formula = new FormulaEditor(context);
         var rows = new VerticalStackLayout { Spacing = 16 };
         var add = new Button { Text = "+ Add variable" };
         SemanticProperties.SetHint(formula, "Expression");
@@ -20,7 +20,7 @@ public sealed class MainPage : ContentPage
         var timer = Dispatcher.CreateTimer();
         timer.Interval = TimeSpan.FromMilliseconds(300);
         timer.IsRepeating = false;
-        var session = new FormulaSession();
+        var session = new FormulaSession(context);
 
         IEnumerable<Variable> Inputs() => rows.Children.Cast<VariableRow>().Select(row => row.Input);
 
@@ -105,6 +105,7 @@ public sealed class MainPage : ContentPage
                     heading,
                     new Label { Text = "Expression" }, formula, warning,
                     calculate, result,
+                    new Label { Text = "Try Scale([Quantity]) ** 4. Scale doubles its input and ** doubles the product." },
                     new Label { Text = "Variables", FontSize = 21, FontAttributes = FontAttributes.Bold },
                     new Label { Text = "Enter names without brackets. Type [ in the expression for suggestions." },
                     rows, add, reset, verify

@@ -6,6 +6,8 @@ Explore the [language reference](https://bijington.github.io/expressive/docs/) o
 
 See [Choosing an evaluation API](Documentation/TypedMigration.md) for migration examples and compatibility notes.
 
+For scoped application services, see [dependency injection](https://bijington.github.io/expressive/docs/dependency-injection.html) and the [optional integration package](Source/Expressive.DependencyInjection/README.md).
+
 ## Usage Example
 
 ```csharp

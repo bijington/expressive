@@ -5,7 +5,7 @@ namespace Expressive.Playground;
 
 internal sealed class FormulaEditor : HybridWebView
 {
-    private readonly Context context = new(ExpressiveOptions.None);
+    private readonly Context context;
     private FormulaLanguage language;
     private bool ready;
     private int lastId = -1;
@@ -18,8 +18,9 @@ internal sealed class FormulaEditor : HybridWebView
 
     internal string Text { get; private set; } = PlaygroundChecks.Total;
 
-    internal FormulaEditor()
+    internal FormulaEditor(Context context)
     {
+        this.context = context;
         this.language = new FormulaLanguage(this.context, []);
         HeightRequest = 268;
         HybridRoot = "wwwroot";

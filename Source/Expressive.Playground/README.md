@@ -4,6 +4,10 @@ The .NET 11 MAUI app lets you edit a formula and a list of typed variables. The 
 
 **Run evaluation checks** exercises scalar dictionaries, a [source-generated](../Expressive.Generators/README.md) order model, short-circuiting, missing variables, numeric operations and the legacy API. The old WPF editor is available in Git history.
 
+## Dependency injection
+
+Each window owns a DI scope. The editor and evaluator share the same context, including the [sample registrations](PlaygroundServices.cs). Type `Sca` for the `Scale()` suggestion. With the default integer quantity, `Scale([Quantity]) ** 4` returns 48. The function doubles its input and the custom operator doubles the product. Use `Pow` for exponentiation. Closing the window disposes its scope. The browser playground keeps the built-in language.
+
 ## Variables
 
 Select **+ Add variable**, enter `Shipping` as the name, choose **Decimal** and enter `5`. Try `[Price] * [Quantity] + [Shipping]` for a result of 35. Add, rename or remove rows to update suggestions and diagnostics. Names are case-sensitive. Renaming a variable leaves the expression untouched.

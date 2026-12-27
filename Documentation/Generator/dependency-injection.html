@@ -1,0 +1,18 @@
+<p class="eyebrow">Application integration</p>
+<h1>Inject functions and operators</h1>
+<p>Use the optional <code>ExpressiveParser.DependencyInjection</code> package when your expressions need application services. A scoped <code>Context</code> stores the registered callbacks. Compiling or evaluating an expression does not resolve those services again.</p>
+<h2>Calculate a discounted order</h2>
+<p>In a .NET 10 console project, install the integration and the Microsoft container. If your application already supplies a container, use its service collection. Choose the same version of the integration as your ExpressiveParser package. For preview builds, specify the preview version explicitly.</p>
+<pre>dotnet add package ExpressiveParser.DependencyInjection
+dotnet add package Microsoft.Extensions.DependencyInjection --version 10.0.0</pre>
+<p>Save the following as <code>DependencyInjectionSample.cs</code> and replace the contents of <code>Program.cs</code> with <code>DependencyInjectionSample.Run();</code>. The check succeeds silently. The function applies a 10% discount to an integer price of 20. The custom operator multiplies that decimal price by three, giving a total of 54.</p>
+<pre><code>{{sample}}</code></pre>
+<p>This is the same sample the package checks compile and run. In a hosted app, register the services at startup and inject <code>Context</code> into a scoped consumer. Let the host build the provider and manage the scope.</p>
+<h2>Configure an existing context</h2>
+<p>To choose your own options, replace the context resolution line in the sample with the following code. This also works with services registered directly as <code>ITypedFunction</code> or <code>ITypedOperator</code>.</p>
+<pre>var context = new Context(ExpressiveOptions.IgnoreCaseForParsing);
+context.RegisterServices(scope.ServiceProvider);</pre>
+<p>Call <code>RegisterServices</code> once before compiling expressions. The first context registration wins. If you register your own factory, populate the context inside that factory. Duplicate names or operator tags throw and earlier registrations remain in place.</p>
+<h2>Keep the scope alive</h2>
+<p>Keep cached expressions within the scope that supplied their dependencies. Avoid sharing mutable services across concurrent evaluations. Never inject the same context into the services that construct it.</p>
+<p>The MAUI playground creates one scope per window. Try <code>Scale([Quantity]) ** 4</code> there with the default quantity of 3. Its custom function doubles 3, then its custom operator doubles the product of 6 and 4, giving 48. The <a href="../playground/">web playground</a> uses the built-in language only.</p>

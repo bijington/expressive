@@ -42,6 +42,9 @@ jobs:
       - name: Pack optional model generator
         run: dotnet pack Source/Expressive.Generators -c Release -p:Version=${{ steps.get_version.outputs.version-without-v }} --output .
 
+      - name: Pack optional dependency injection integration
+        run: dotnet pack Source/Expressive.DependencyInjection -c Release -p:GeneratePackageOnBuild=false -p:Version=${{ steps.get_version.outputs.version-without-v }} --output .
+
       - name: Push
         run: dotnet nuget push ExpressiveParser.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
         env:
@@ -54,3 +57,6 @@ jobs:
 
       - name: Push optional model generator
         run: dotnet nuget push ExpressiveParser.Generators.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
+
+      - name: Push optional dependency injection integration
+        run: dotnet nuget push ExpressiveParser.DependencyInjection.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
