@@ -272,24 +272,22 @@ namespace Expressive
 
                     var dateToken = currentToken.CurrentToken.Replace(DateSeparator, "");
 
-                    // If we can't parse the date let's check for some known tags.
-                    if (!DateTime.TryParse(dateToken, out var date))
+                    if (string.Equals("TODAY", dateToken, StringComparison.OrdinalIgnoreCase))
                     {
-                        if (string.Equals("TODAY", dateToken, StringComparison.OrdinalIgnoreCase))
-                        {
-                            date = DateTime.Today;
-                        }
-                        else if (string.Equals("NOW", dateToken, StringComparison.OrdinalIgnoreCase))
-                        {
-                            date = DateTime.Now;
-                        }
-                        else
-                        {
-                            throw new UnrecognisedTokenException(dateToken);
-                        }
+                        leftHandSide = ClockExpression.Today;
                     }
-
-                    leftHandSide = new ConstantValueExpression(date);
+                    else if (string.Equals("NOW", dateToken, StringComparison.OrdinalIgnoreCase))
+                    {
+                        leftHandSide = ClockExpression.Now;
+                    }
+                    else if (DateTime.TryParse(dateToken, out var date))
+                    {
+                        leftHandSide = new ConstantValueExpression(date);
+                    }
+                    else
+                    {
+                        throw new UnrecognisedTokenException(dateToken);
+                    }
                 }
                 else if ((currentToken.CurrentToken.StartsWith("'") && currentToken.CurrentToken.EndsWith("'")) ||
                     (currentToken.CurrentToken.StartsWith("\"") && currentToken.CurrentToken.EndsWith("\"")))

@@ -21,6 +21,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace Expressive
 {
@@ -424,13 +426,57 @@ namespace Expressive
 
         #region Private Methods
 
-        // Keep the closure in a separate method so typed registrations never allocate it.
-        private Func<IExpression[], IDictionary<string, object>, object> BindLegacyFunction(IFunction function) =>
-            (parameters, variables) =>
+        // A legacy instance may be registered in several contexts. Use one private
+        // gate per instance without keeping discarded extensions alive.
+        private static class LegacyFunctions
+        {
+            [ThreadStatic]
+            internal static int Depth;
+
+            internal static readonly ConditionalWeakTable<IFunction, object> Gates = new ConditionalWeakTable<IFunction, object>();
+        }
+
+        private Func<IExpression[], IDictionary<string, object>, object> BindLegacyFunction(IFunction function)
+        {
+            var gate = LegacyFunctions.Gates.GetOrCreateValue(function);
+            return (parameters, variables) =>
             {
-                function.Variables = variables;
-                return function.Evaluate(parameters, this);
+                // Nested legacy functions can be called in opposite orders. Never
+                // wait for a second instance while holding another instance's gate.
+                bool entered = false;
+                try
+                {
+                    if (LegacyFunctions.Depth == 0)
+                    {
+                        Monitor.Enter(gate, ref entered);
+                    }
+                    else if (!(entered = Monitor.TryEnter(gate)))
+                    {
+                        throw new InvalidOperationException("A nested legacy function is already in use. Use independent instances or typed functions for concurrent evaluation.");
+                    }
+
+                    LegacyFunctions.Depth++;
+                    var previous = function.Variables;
+                    try
+                    {
+                        function.Variables = variables;
+                        return function.Evaluate(parameters, this);
+                    }
+                    finally
+                    {
+                        function.Variables = previous;
+                    }
+                }
+                finally
+                {
+                    if (entered)
+                    {
+                        LegacyFunctions.Depth--;
+                        Monitor.Exit(gate);
+                    }
+                }
             };
+        }
 
         private static Dictionary<string, IOperator> CreateBuiltInOperators()
         {
