@@ -1,0 +1,40 @@
+:root { --card: #fff; --edge: #d7dfe9; --muted: #52627b; --green: #006e58; --wash: #e8f8f1; }
+@media(prefers-color-scheme:dark) {
+  :root { --card: #202c40; --edge: #43516a; --muted: #bdc9dc; --green: #71ecc5; --wash: #133933; }
+}
+header { background: var(--card); border-bottom: 1px solid var(--edge); }
+header div, main { width: min(920px, 92%); margin: auto; }
+header div, .row, nav, b { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+header div { min-height: 68px; }
+b { font-size: 19px; }
+i { color: var(--wash); background: var(--green); border-radius: 10px; padding: 4px 10px; }
+a { color: var(--accent); text-decoration: none; font-size: 14px; }
+a:hover { text-decoration: underline; }
+h1 { margin: 32px 0 0; letter-spacing: -.04em; font-size: clamp(26px, 4vw, 36px); }
+h2, label { margin: 0; font-size: 19px; font-weight: 650; }
+p { color: var(--muted); margin: 6px 0 18px; }
+section { background: var(--card); padding: clamp(14px, 3vw, 26px); border: 1px solid var(--edge); border-radius: 16px; margin: 20px 0; }
+.surface { background: var(--paper); height: 96px; margin-top: 12px; }
+pre, textarea { padding: 16px; }
+#signature:empty, #choices:empty { display: none; }
+#problem { color: light-dark(#a92246, #ff99be); margin: 12px 0; }
+.answer { padding: 16px; background: var(--wash); border-radius: 10px; color: var(--green); }
+small { font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+output { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+output::first-line { font: bold 22px/1.65 ui-monospace, monospace; }
+button { cursor: pointer; font-weight: 550; }
+button:hover { background: var(--accent); color: var(--paper); }
+#run { background: var(--green); color: var(--wash); border: none; padding: 0 20px; }
+.variable { display: grid; grid-template-columns: 1fr 22% 1fr 44px; gap: 10px; margin-top: 10px; }
+input, select { min-width: 0; color: inherit; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px; font: inherit; padding: 10px; }
+.variable button, #reset { border-color: var(--edge); background: transparent; color: var(--muted); }
+.variable button:hover, #reset:hover { color: var(--accent); border-color: currentColor; }
+.variable button { font-size: 22px; }
+@media(max-width:560px) {
+  .variable { grid-template-columns: 1fr 106px 44px; }
+  .variable input:last-of-type { grid-column: 1/3; }
+  .variable button { grid-area: 1/3/3; }
+  .answer { align-items: start; flex-direction: column; }
+  nav a { font-size: 12px; }
+  b { gap: 5px; font-size: 16px; }
+}
