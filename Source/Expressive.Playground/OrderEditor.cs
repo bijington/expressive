@@ -7,28 +7,39 @@ namespace Expressive.Playground;
 
 internal static partial class PlaygroundChecks
 {
-    internal static string Evaluate(string formula, string price, string quantity, bool discounted)
+    internal sealed class Session
     {
-        if (string.IsNullOrWhiteSpace(formula))
+        private string? source;
+        private Expression<Order, ExpressiveValue>? expression;
+
+        internal string Evaluate(string formula, string price, string quantity, bool discounted)
         {
-            throw new FormatException("Enter an expression.");
+            if (string.IsNullOrWhiteSpace(formula))
+            {
+                throw new FormatException("Enter an expression.");
+            }
+
+            if (!decimal.TryParse(price, NumberStyles.Float, CultureInfo.CurrentCulture, out var unitPrice))
+            {
+                throw new FormatException("Enter a valid unit price.");
+            }
+
+            if (!int.TryParse(quantity, out var count))
+            {
+                throw new FormatException("Enter a whole number for quantity.");
+            }
+
+            if (this.expression == null || this.source != formula)
+            {
+                this.expression = new Expression<Order, ExpressiveValue>(formula);
+                this.source = formula;
+            }
+            var result = this.expression.Evaluate(new Order(unitPrice, count, discounted));
+            var names = this.expression.ReferencedVariables;
+            var variables = names.Count == 0 ? "none" : string.Join(", ", names.OrderBy(name => name));
+            return $"{Describe(result)}\nReferenced variables: {variables}";
         }
 
-        if (!decimal.TryParse(price, NumberStyles.Float, CultureInfo.CurrentCulture, out var unitPrice))
-        {
-            throw new FormatException("Enter a valid unit price.");
-        }
-
-        if (!int.TryParse(quantity, out var count))
-        {
-            throw new FormatException("Enter a whole number for quantity.");
-        }
-
-        var expression = new Expression<Order, ExpressiveValue>(formula);
-        var result = expression.Evaluate(new Order(unitPrice, count, discounted));
-        var names = expression.ReferencedVariables;
-        var variables = names.Count == 0 ? "none" : string.Join(", ", names.OrderBy(name => name));
-        return $"{Describe(result)}\nReferenced variables: {variables}";
     }
 
     private static string Describe(ExpressiveValue result)
