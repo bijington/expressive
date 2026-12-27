@@ -21,4 +21,4 @@ A .NET 10 client compiled once against 3.0.1 ran with each current assembly (net
 | Object results and callback-based `EvaluateAsync` | Typed wrappers are synchronous. `ExpressiveValue.TryGet<T>` now supports exact scalar probes. | Gather async use cases separately. |
 | Object functions and `IOperator` | Callbacks can depend on full dictionary access or custom token capture. | Verify equivalent extension behaviour before suggesting migration. |
 
-The release workflow currently publishes the core package only. Keep manual model implementations documented until the generator has a tested distribution path. Before retiring any individual member, identify its replacement, test representative consumers and review the versioning impact.
+The tag workflow now packs the optional generator separately at the core version. CI runs a package-only consumer against a local feed. Manual model implementations remain supported without the generator.

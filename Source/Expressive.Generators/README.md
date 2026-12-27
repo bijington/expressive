@@ -2,7 +2,18 @@
 
 The optional `ExpressiveParser.Generators` analyser generates an explicit implementation of `Expressive.IExpressiveModel` in the assembly that declares the model. The generator runs at compile time. It uses no runtime reflection, expression compilation or property dictionaries.
 
-Reference the analyser alongside a version of ExpressiveParser that provides `IExpressiveModel` and `ExpressiveValue`. The build needs Roslyn 4.8 or newer. Use `PrivateAssets="all"` on the generator package reference. When building from source, add these references with paths relative to your project.
+Reference the analyser alongside a version of ExpressiveParser that provides `IExpressiveModel` and `ExpressiveValue`. The build needs Roslyn 4.8 or newer. Use `PrivateAssets="all"` on the generator package reference. For releases containing the generator, set `ExpressiveVersion` to the same published version for both packages.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="ExpressiveParser" Version="$(ExpressiveVersion)" />
+  <PackageReference Include="ExpressiveParser.Generators" Version="$(ExpressiveVersion)" PrivateAssets="all" />
+</ItemGroup>
+```
+
+Run `bash eng/check-packages.sh` at the repository root to build and test both packages in an isolated local feed.
+
+When building from source, add these references with paths relative to your project.
 
 ```xml
 <ItemGroup>
