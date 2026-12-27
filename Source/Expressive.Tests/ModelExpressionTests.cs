@@ -8,6 +8,17 @@ namespace Expressive.Tests
     [TestFixture]
     public class ModelExpressionTests
     {
+        [Test]
+        public void DiscoversVariablesAcrossBranchesWithoutEvaluating()
+        {
+            const string formula = "If(true, [Quantity], [Missing])";
+            var expected = new[] { "Quantity", "Missing" };
+            CollectionAssert.AreEquivalent(expected, new Expression<int>(formula).ReferencedVariables);
+            var expression = new Expression<Line, int>(formula);
+            CollectionAssert.AreEquivalent(expected, expression.ReferencedVariables);
+            Assert.AreEqual(4, expression.Evaluate(new Line(4)));
+        }
+
         private readonly struct Line : IExpressiveModel
         {
             private readonly int quantity;

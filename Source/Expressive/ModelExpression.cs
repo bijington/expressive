@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Expressive
 {
     /// <summary>Supplies scalar variables directly from a model without inspecting its members.</summary>
@@ -31,6 +33,9 @@ namespace Expressive.Typed
         // Keep the receiver generic. Converting a struct to IExpressiveModel here would box it.
         private static bool Lookup(TModel model, string name, out ExpressiveValue value) =>
             model.TryGetValue(name, out value);
+
+        /// <summary>Gets all variable names, including variables in branches that may never run.</summary>
+        public IReadOnlyCollection<string> ReferencedVariables => this.evaluator.ReferencedVariables;
 
         /// <summary>Evaluates with the supplied model, reading only variables used by the selected branches.</summary>
         public TResult Evaluate(TModel model) => this.evaluator.Evaluate(model);

@@ -32,6 +32,9 @@ namespace Expressive.Typed
             return false;
         }
 
+        /// <summary>Gets all variable names, including variables in branches that may never run.</summary>
+        public IReadOnlyCollection<string> ReferencedVariables => this.evaluator.ReferencedVariables;
+
         /// <summary>Evaluates using the current variable values.</summary>
         public TResult Evaluate(IReadOnlyDictionary<string, ExpressiveValue> variables = null) =>
             this.evaluator.Evaluate(variables);
@@ -54,6 +57,8 @@ namespace Expressive
             this.expression = expression;
             this.lookup = lookup;
         }
+
+        internal IReadOnlyCollection<string> ReferencedVariables => this.expression.ReferencedVariables;
 
         internal TResult Evaluate(T input)
         {

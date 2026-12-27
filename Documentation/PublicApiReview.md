@@ -17,8 +17,8 @@ A .NET 10 client compiled once against 3.0.1 ran with each current assembly (net
 | --- | --- | --- |
 | `Expression`, `IExpression`, object dictionaries and `IVariableProvider` | Collections such as `Sum([items])`, nested expressions and existing integrations exceed the scalar model. | Retain these contracts for heterogeneous inputs. |
 | `Evaluate<T>` on the original expression | Callers can specify a result without replacing their input source. | Keep this incremental migration path. |
-| `ReferencedVariables`, registration metadata and expression-level registration | Neither typed wrapper exposes variable discovery. A shared context supports registration but changes its scope. | Consider read-only variable discovery on both typed wrappers. |
-| Object results and callback-based `EvaluateAsync` | Typed wrappers are synchronous. `ExpressiveValue` offers no public type discriminator or non-throwing typed read for unknown scalar results. | Evaluate a `TryGet<T>` API and gather async use cases separately. |
+| `ReferencedVariables`, registration metadata and expression-level registration | Both typed wrappers now expose variable discovery. A shared context supports registration but changes its scope. | Review metadata access separately. |
+| Object results and callback-based `EvaluateAsync` | Typed wrappers are synchronous. `ExpressiveValue.TryGet<T>` now supports exact scalar probes. | Gather async use cases separately. |
 | Object functions and `IOperator` | Callbacks can depend on full dictionary access or custom token capture. | Verify equivalent extension behaviour before suggesting migration. |
 
 The release workflow currently publishes the core package only. Keep manual model implementations documented until the generator has a tested distribution path. Before retiring any individual member, identify its replacement, test representative consumers and review the versioning impact.
