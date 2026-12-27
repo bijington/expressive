@@ -9,7 +9,7 @@ namespace Expressive.Functions.Relational
     /// <syntax>Min(value, ...)</syntax>
     /// <argument name="value" type="Comparable" repeatable="true">A value or collection of values to compare.</argument>
     /// <returns>The smallest value, retaining the selected value’s type.</returns>
-    /// <example><code>Min(4, -2, 8)</code></example>
+    /// <example><code>Min(4, -2, 8)</code><expected type="Int32">-2</expected></example>
     /// <seealso cref="MaxFunction"/>
     internal class MinFunction : TypedFunction
     {

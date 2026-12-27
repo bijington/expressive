@@ -10,8 +10,8 @@ namespace Expressive.Operators.Bitwise
     /// <argument name="right" type="Integer">The number of positions to shift.</argument>
     /// <returns>An Int32 containing the shifted value.</returns>
     /// <remarks>Both operands are converted to UInt16 before the operation. Use whole numbers from 0 to 65535. Only the low five bits of the shift count are used.</remarks>
-    /// <example><code>12 &gt;&gt; 2</code></example>
-    /// <example><code>7 &gt;&gt; 1</code></example>
+    /// <example><code>12 &gt;&gt; 2</code><expected type="Int32">3</expected></example>
+    /// <example><code>7 &gt;&gt; 1</code><expected type="Int32">3</expected></example>
     /// <seealso cref="BitwiseAndOperator"/>
     /// <seealso cref="BitwiseExclusiveOrOperator"/>
     /// <seealso cref="BitwiseOrOperator"/>

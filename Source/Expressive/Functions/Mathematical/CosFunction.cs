@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>Cos(radians)</syntax>
     /// <argument name="radians" type="Number">The angle in radians. Multiply degrees by PI() / 180 to convert.</argument>
     /// <returns>The trigonometric result as a Double.</returns>
-    /// <example><code>Cos(PI() / 4)</code></example>
+    /// <example><code>Cos(PI() / 4)</code><expected type="Double">0.7071067811865476</expected></example>
     /// <seealso cref="AcosFunction"/>
     internal class CosFunction : TypedFunction
     {

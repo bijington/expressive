@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>E()</syntax>
     /// <returns>Euler’s number as a Double.</returns>
     /// <remarks>Call E with empty parentheses. Use Log(value, E()) for the natural logarithm.</remarks>
-    /// <example><code>E()</code></example>
+    /// <example><code>E()</code><expected type="Double">2.718281828459045</expected></example>
     /// <seealso cref="ExpFunction"/>
     /// <seealso cref="LogFunction"/>
     /// <seealso cref="Log10Function"/>

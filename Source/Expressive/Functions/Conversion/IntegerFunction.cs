@@ -8,8 +8,8 @@ namespace Expressive.Functions.Conversion
     /// <argument name="value" type="Any">The value to convert.</argument>
     /// <returns>The converted Int32, or null for a null input.</returns>
     /// <remarks>For values outside the Int32 range, try Long. Use Truncate first to discard a fractional part.</remarks>
-    /// <example><code>Integer('42')</code></example>
-    /// <example><code>Integer(null)</code></example>
+    /// <example><code>Integer('42')</code><expected type="Int32">42</expected></example>
+    /// <example><code>Integer(null)</code><expected type="null">null</expected></example>
     /// <seealso cref="DecimalFunction"/>
     /// <seealso cref="DoubleFunction"/>
     /// <seealso cref="LongFunction"/>

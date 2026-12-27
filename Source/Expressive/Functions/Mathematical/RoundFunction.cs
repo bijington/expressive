@@ -10,8 +10,8 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="digits" type="Integer">The number of decimal places, from 0 to 15.</argument>
     /// <returns>The rounded value as a Double.</returns>
     /// <remarks>Midpoint ties go to the nearest even neighbour.</remarks>
-    /// <example><code>Round(2.5, 0)</code></example>
-    /// <example><code>Round(3.14159, 2)</code></example>
+    /// <example><code>Round(2.5, 0)</code><expected type="Double">2</expected></example>
+    /// <example><code>Round(3.14159, 2)</code><expected type="Double">3.14</expected></example>
     /// <seealso cref="FloorFunction"/>
     /// <seealso cref="CeilingFunction"/>
     internal class RoundFunction : TypedFunction

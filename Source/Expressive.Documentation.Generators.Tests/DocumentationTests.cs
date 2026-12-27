@@ -28,7 +28,7 @@ public sealed class DocumentationTests
         Assert.AreEqual("digits", round.Arguments[1].Name);
         Assert.IsTrue(round.Remarks.Contains("even"));
         CollectionAssert.Contains(round.SeeAlso, "FloorFunction");
-        CollectionAssert.AreEqual(new[] { 2d, 3.14 }, round.Examples.Select(e => new Expression(e).Evaluate<double>()));
+        CollectionAssert.AreEqual(new[] { 2d, 3.14 }, round.Examples.Select(e => new Expression(e.Formula).Evaluate<double>()));
     }
 
     [Test]
@@ -59,7 +59,26 @@ public sealed class DocumentationTests
         var multiply = BuiltInDocumentation.Entries.Single(d => d.Implementation == "MultiplyOperator");
         Assert.AreEqual("left * right", multiply.Syntax);
         CollectionAssert.AreEqual(new[] { "left", "right" }, multiply.Arguments.Select(a => a.Name));
-        CollectionAssert.AreEqual(new[] { 42, 42, 14 }, multiply.Examples.Select(e => new Expression(e).Evaluate<int>()));
+        CollectionAssert.AreEqual(new[] { 42, 42, 14 }, multiply.Examples.Select(e => new Expression(e.Formula).Evaluate<int>()));
+    }
+
+    [TestCase("Double", "128")]
+    [TestCase("Int32", "256")]
+    public void RejectsUnexpectedResultOrType(string type, string value)
+    {
+        var example = new Example("Pow(2, 8)", type, value);
+        var error = Assert.Throws<System.IO.InvalidDataException>(() => ExampleVerifier.Verify(example, 256d));
+        StringAssert.Contains("Pow(2, 8)", error!.Message);
+        StringAssert.Contains("got 256 (Double)", error.Message);
+    }
+
+    [Test]
+    public void AllowsOnlySmallFloatingPointRoundingDifferences()
+    {
+        var example = new Example("Sin(PI() / 4)", "Double", "0.7071067811865475");
+        var nearby = System.Math.BitIncrement(System.Math.BitIncrement(0.7071067811865475));
+        ExampleVerifier.Verify(example, nearby);
+        Assert.Throws<System.IO.InvalidDataException>(() => ExampleVerifier.Verify(example, System.Math.BitIncrement(nearby)));
     }
 
     private const string Sample = """
@@ -68,7 +87,7 @@ public sealed class DocumentationTests
         /// <argument name="a" type="String">First</argument>
         /// <argument name="b" type="String" optional="true">Second</argument>
         /// <returns>Text</returns>
-        /// <example><code>Demo("x")</code></example>
+        /// <example><code>Demo("x")</code><expected type="String">"x"</expected></example>
         internal class DemoFunction {}
         """;
 
@@ -90,6 +109,10 @@ public sealed class DocumentationTests
         StringAssert.Contains("\"Second\", false, true", result.GeneratedTrees.Single().ToString());
     }
 
+    [TestCase("<expected type=\"String\">\"x\"</expected>", "")]
+    [TestCase("<expected type=\"String\">", "<expected>")]
+    [TestCase("</example>", "<expected type=\"Double\">2</expected></example>")]
+    [TestCase("\"x\"</expected>", "</expected>")]
     [TestCase("First", "")]
     [TestCase("name=\"b\"", "name=\"a\"")]
     [TestCase("Demo(a, [b])", "Demo(a)")]

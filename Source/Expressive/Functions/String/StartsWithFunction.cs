@@ -10,7 +10,7 @@ namespace Expressive.Functions.String
     /// <argument name="prefix" type="String">The text to look for at the beginning.</argument>
     /// <returns>True when the prefix matches. A null input returns false.</returns>
     /// <remarks>The context’s equality comparison controls case matching.</remarks>
-    /// <example><code>StartsWith('invoice-42', 'invoice-')</code></example>
+    /// <example><code>StartsWith('invoice-42', 'invoice-')</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="EndsWithFunction"/>
     /// <seealso cref="ContainsFunction"/>
     /// <seealso cref="IndexOfFunction"/>

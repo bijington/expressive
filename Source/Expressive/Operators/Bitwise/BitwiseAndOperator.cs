@@ -10,8 +10,8 @@ namespace Expressive.Operators.Bitwise
     /// <argument name="right" type="Integer">The second bit pattern.</argument>
     /// <returns>An Int32 containing the bits common to both inputs.</returns>
     /// <remarks>Both operands are converted to UInt16 before the operation. Use whole numbers from 0 to 65535.</remarks>
-    /// <example><code>6 &amp; 3</code></example>
-    /// <example><code>(6 &amp; 2) = 2</code></example>
+    /// <example><code>6 &amp; 3</code><expected type="Int32">2</expected></example>
+    /// <example><code>(6 &amp; 2) = 2</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="BitwiseExclusiveOrOperator"/>
     /// <seealso cref="BitwiseOrOperator"/>
     /// <seealso cref="LeftShiftOperator"/>

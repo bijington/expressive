@@ -9,8 +9,8 @@ namespace Expressive.Functions.String
     /// <argument name="value" type="String">The substring to find.</argument>
     /// <returns>True when the substring occurs in the text. A null input returns false.</returns>
     /// <remarks>The context’s equality comparison controls case matching.</remarks>
-    /// <example><code>Contains('reading between the lines', 'the')</code></example>
-    /// <example><code>Contains('abc', 'Z')</code></example>
+    /// <example><code>Contains('reading between the lines', 'the')</code><expected type="Boolean">True</expected></example>
+    /// <example><code>Contains('abc', 'Z')</code><expected type="Boolean">False</expected></example>
     /// <seealso cref="StartsWithFunction"/>
     /// <seealso cref="EndsWithFunction"/>
     /// <seealso cref="IndexOfFunction"/>

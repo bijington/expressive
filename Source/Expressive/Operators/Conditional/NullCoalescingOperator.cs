@@ -10,9 +10,9 @@ namespace Expressive.Operators.Conditional
     /// <argument name="right" type="Any">The fallback value.</argument>
     /// <returns>The first value if present, otherwise the fallback value.</returns>
     /// <remarks>Both expressions are evaluated. A missing variable raises an error even in the fallback. Use If to evaluate only a selected branch.</remarks>
-    /// <example><code>null ?? 42</code></example>
-    /// <example><code>0 ?? 42</code></example>
-    /// <example><code>false ?? true</code></example>
+    /// <example><code>null ?? 42</code><expected type="Int32">42</expected></example>
+    /// <example><code>0 ?? 42</code><expected type="Int32">0</expected></example>
+    /// <example><code>false ?? true</code><expected type="Boolean">False</expected></example>
     internal class NullCoalescingOperator : OperatorBase
     {
         #region OperatorBase Members

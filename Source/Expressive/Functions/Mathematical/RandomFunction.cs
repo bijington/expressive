@@ -10,7 +10,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="maximum" type="Number">The upper bound, exclusive for integer inputs.</argument>
     /// <returns>An Int32 for two Int32 bounds, a Double when either bound is a Double, or null for unsupported combinations.</returns>
     /// <remarks>For two Int32 bounds the upper limit is excluded. Use Random(1, 7) for a die roll. This function is unsuitable for security-sensitive use.</remarks>
-    /// <example><code>Random(1, 2)</code></example>
+    /// <example><code>Random(1, 2)</code><expected type="Int32">1</expected></example>
     internal class RandomFunction : TypedFunction
     {
         #region FunctionBase Members

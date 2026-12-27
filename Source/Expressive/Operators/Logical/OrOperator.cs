@@ -10,9 +10,9 @@ namespace Expressive.Operators.Logical
     /// <argument name="right" type="Boolean">The condition to check only when the first is false.</argument>
     /// <returns>True when either or both conditions are true.</returns>
     /// <remarks>A true first condition avoids reading variables on the right.</remarks>
-    /// <example><code>false || true</code></example>
-    /// <example><code>false or true</code></example>
-    /// <example><code>true || [Missing]</code></example>
+    /// <example><code>false || true</code><expected type="Boolean">True</expected></example>
+    /// <example><code>false or true</code><expected type="Boolean">True</expected></example>
+    /// <example><code>true || [Missing]</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="AndOperator"/>
     /// <seealso cref="NotOperator"/>
     internal class OrOperator : OperatorBase

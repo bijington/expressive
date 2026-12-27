@@ -9,7 +9,7 @@ namespace Expressive.Functions.String
     /// <argument name="value" type="Any" repeatable="true">A value or collection to append in order.</argument>
     /// <returns>A single String containing all the supplied values in order.</returns>
     /// <remarks>Insert literal separators as separate arguments.</remarks>
-    /// <example><code>Concat('Order ', 42)</code></example>
+    /// <example><code>Concat('Order ', 42)</code><expected type="String">"Order 42"</expected></example>
     internal class ConcatFunction : TypedFunction
     {
         #region FunctionBase Members

@@ -9,7 +9,7 @@ namespace Expressive.Functions.Relational
     /// <syntax>Max(value, ...)</syntax>
     /// <argument name="value" type="Comparable" repeatable="true">A value or collection of values to compare.</argument>
     /// <returns>The largest value, retaining the selected value’s type.</returns>
-    /// <example><code>Max(4, -2, 8)</code></example>
+    /// <example><code>Max(4, -2, 8)</code><expected type="Int32">8</expected></example>
     /// <seealso cref="MinFunction"/>
     internal class MaxFunction : TypedFunction
     {

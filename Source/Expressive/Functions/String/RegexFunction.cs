@@ -11,7 +11,7 @@ namespace Expressive.Functions.String
     /// <argument name="pattern" type="String">The .NET regular expression to match.</argument>
     /// <returns>True if the pattern matches anywhere in the text, otherwise false.</returns>
     /// <remarks>Anchor a pattern with ^ and $ when it should match a full line.</remarks>
-    /// <example><code>Regex('AB42', '^[A-Z]{2}[0-9]+$')</code></example>
+    /// <example><code>Regex('AB42', '^[A-Z]{2}[0-9]+$')</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="StartsWithFunction"/>
     /// <seealso cref="EndsWithFunction"/>
     /// <seealso cref="ContainsFunction"/>

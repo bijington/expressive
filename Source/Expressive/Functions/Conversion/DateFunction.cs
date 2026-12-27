@@ -10,8 +10,8 @@ namespace Expressive.Functions.Conversion
     /// <argument name="format" type="String" optional="true">A .NET format string interpreted using the context culture.</argument>
     /// <returns>The converted DateTime, or null for a null input.</returns>
     /// <remarks>Without a format the context culture determines how ambiguous dates are interpreted.</remarks>
-    /// <example><code>Date('31/01/2025', 'dd/MM/yyyy')</code></example>
-    /// <example><code>Date('2024-02-29')</code></example>
+    /// <example><code>Date('31/01/2025', 'dd/MM/yyyy')</code><expected type="DateTime">2025-01-31 00:00:00.000</expected></example>
+    /// <example><code>Date('2024-02-29')</code><expected type="DateTime">2024-02-29 00:00:00.000</expected></example>
     /// <seealso cref="StringFunction"/>
     internal sealed class DateFunction : TypedFunction
     {

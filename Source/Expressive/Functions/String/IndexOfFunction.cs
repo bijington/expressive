@@ -11,8 +11,8 @@ namespace Expressive.Functions.String
     /// <argument name="start" type="Integer" optional="true">The zero-based position where a text search begins. Defaults to zero.</argument>
     /// <returns>The zero-based index as an Int32, −1 if absent, or null for a null source.</returns>
     /// <remarks>For text the returned index is relative to the original string. For a collection the search begins at the first element.</remarks>
-    /// <example><code>IndexOf('banana', 'na', 3)</code></example>
-    /// <example><code>IndexOf('abc', 'z')</code></example>
+    /// <example><code>IndexOf('banana', 'na', 3)</code><expected type="Int32">4</expected></example>
+    /// <example><code>IndexOf('abc', 'z')</code><expected type="Int32">-1</expected></example>
     /// <seealso cref="StartsWithFunction"/>
     /// <seealso cref="EndsWithFunction"/>
     /// <seealso cref="ContainsFunction"/>

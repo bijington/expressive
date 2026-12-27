@@ -9,7 +9,7 @@ namespace Expressive.Functions.Date
     /// <argument name="end" type="DateTime">The ending date and time.</argument>
     /// <returns>The signed interval as a Double, or null if either input is null.</returns>
     /// <remarks>The result can contain a fraction. Reversing the dates changes the sign.</remarks>
-    /// <example><code>MillisecondsBetween(#2024-02-28 12:00:00#, #2024-02-29 18:30:00#)</code></example>
+    /// <example><code>MillisecondsBetween(#2024-02-28 12:00:00#, #2024-02-29 18:30:00#)</code><expected type="Double">109800000</expected></example>
     /// <seealso cref="AddMillisecondsFunction"/>
     /// <seealso cref="MillisecondOfFunction"/>
     internal sealed class MillisecondsBetweenFunction : TypedFunction

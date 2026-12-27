@@ -9,7 +9,7 @@ namespace Expressive.Functions.Date
     /// <argument name="minutes" type="Number">The signed number of minutes to add.</argument>
     /// <returns>The adjusted DateTime, or null if either input is null.</returns>
     /// <remarks>Pass a negative amount to move backwards.</remarks>
-    /// <example><code>AddMinutes(#2024-02-28 12:30:15#, 2)</code></example>
+    /// <example><code>AddMinutes(#2024-02-28 12:30:15#, 2)</code><expected type="DateTime">2024-02-28 12:32:15.000</expected></example>
     /// <seealso cref="MinuteOfFunction"/>
     /// <seealso cref="MinutesBetweenFunction"/>
     internal sealed class AddMinutesFunction : TypedFunction

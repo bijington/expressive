@@ -15,8 +15,8 @@ Place consecutive `///` lines directly above the class declaration. For a class 
 /// <argument name="digits" type="Integer">The number of decimal places, from 0 to 15.</argument>
 /// <returns>The rounded value as a Double.</returns>
 /// <remarks>Midpoint ties go to the nearest even neighbour.</remarks>
-/// <example><code>Round(2.5, 0)</code></example>
-/// <example><code>Round(3.14159, 2)</code></example>
+/// <example><code>Round(2.5, 0)</code><expected type="Double">2</expected></example>
+/// <example><code>Round(3.14159, 2)</code><expected type="Double">3.14</expected></example>
 /// <seealso cref="FloorFunction"/>
 ```
 
@@ -27,7 +27,7 @@ Place consecutive `///` lines directly above the class declaration. For a class 
 | `argument` | One per input. Give a unique identifier in `name`, a human-readable type label in `type` and a description as text. |
 | `returns` | Required description of the output, including type-dependent behaviour when relevant. |
 | `remarks` | Optional notes about boundaries, rounding, culture or null handling. |
-| `example` | At least one. Put a complete, reproducible formula inside a single `code` child. The Pages build runs it with default options and invariant culture. |
+| `example` | At least one. Put a complete, reproducible formula inside a single `code` child followed by one `expected` child. The Pages build runs it with default options and invariant culture. |
 | `seealso` | Optional, repeatable. Use a C# implementation type in `cref`. The generator preserves the reference as written. |
 
 Use `<argument>` for expression-language inputs. The C# evaluation methods receive an array, so C# method parameter tags would describe a different contract.
@@ -49,8 +49,8 @@ For example, document both the symbolic and word forms of logical AND. Escape XM
 /// <argument name="left" type="Boolean">The first condition to check.</argument>
 /// <argument name="right" type="Boolean">The condition to check only when the first is true.</argument>
 /// <returns>True when both conditions are true.</returns>
-/// <example><code>true &amp;&amp; false</code></example>
-/// <example><code>true and false</code></example>
+/// <example><code>true &amp;&amp; false</code><expected type="Boolean">False</expected></example>
+/// <example><code>true and false</code><expected type="Boolean">False</expected></example>
 /// <seealso cref="OrOperator"/>
 ```
 
@@ -62,7 +62,9 @@ The [shared MSBuild import](../../Source/Expressive.Documentation.Generators/Doc
 
 - **EXPDOC001** reports malformed XML, missing descriptions or examples, invalid argument declarations and signature mismatches.
 - **EXPDOC002** reports duplicate implementation names.
-- The compiler checks structure. The documentation tool evaluates the examples separately. Use the test suite for assertions about expected results.
+- The compiler checks structure. The Pages build evaluates every example and rejects an unexpected result or CLR type before rendering the reference.
+
+Use the CLR type name, such as `Int32`, `Double` or `Decimal`. Write the result as displayed in the reference, using invariant culture. Use `True` or `False` for booleans, JSON quotes for strings (including `""` for an empty string), `yyyy-MM-dd HH:mm:ss.fff` for dates and `<expected type="null">null</expected>` for null. Escape XML characters in text. Double results may differ by up to two representable steps to accommodate platform math libraries. Review any changed expectation against the intended behaviour before updating it.
 
 From the repository root, run
 

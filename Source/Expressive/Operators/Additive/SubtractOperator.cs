@@ -13,10 +13,10 @@ namespace Expressive.Operators.Additive
     /// <argument name="right" type="Number">The amount to remove.</argument>
     /// <returns>The difference between the two numbers.</returns>
     /// <remarks>A leading minus negates a single operand. Parentheses let you negate an entire expression.</remarks>
-    /// <example><code>7 - 3</code></example>
-    /// <example><code>7 − 3</code></example>
-    /// <example><code>-5</code></example>
-    /// <example><code>-(2 + 3)</code></example>
+    /// <example><code>7 - 3</code><expected type="Int32">4</expected></example>
+    /// <example><code>7 − 3</code><expected type="Int32">4</expected></example>
+    /// <example><code>-5</code><expected type="Int32">-5</expected></example>
+    /// <example><code>-(2 + 3)</code><expected type="Int32">-5</expected></example>
     /// <seealso cref="PlusOperator"/>
     internal class SubtractOperator : OperatorBase
     {

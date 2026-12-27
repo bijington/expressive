@@ -10,9 +10,9 @@ namespace Expressive.Operators.Multiplicative
     /// <argument name="right" type="Number">The divisor.</argument>
     /// <returns>The remainder after division.</returns>
     /// <remarks>Use a divisor of 2 to check whether a whole number is even.</remarks>
-    /// <example><code>7 % 2</code></example>
-    /// <example><code>7 mod 2</code></example>
-    /// <example><code>(8 % 2) = 0</code></example>
+    /// <example><code>7 % 2</code><expected type="Int32">1</expected></example>
+    /// <example><code>7 mod 2</code><expected type="Int32">1</expected></example>
+    /// <example><code>(8 % 2) = 0</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="DivideOperator"/>
     /// <seealso cref="MultiplyOperator"/>
     internal class ModulusOperator : OperatorBase

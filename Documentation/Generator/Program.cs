@@ -95,22 +95,18 @@ if (functions.Count + operators.Count != 0)
 File.WriteAllText(args.Single(), JsonSerializer.Serialize(pages, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine($"Verified {pages.Count} registered entries.");
 
-object Run(string formula)
+object Run(Example example)
 {
+    var formula = example.Formula;
     try
     {
         var result = new Expression(formula, context).Evaluate();
-        var display = result switch
-        {
-            DateTime date => date.ToString("yyyy-MM-dd HH:mm:ss.fff"),
-            string text => JsonSerializer.Serialize(text),
-            _ => result?.ToString() ?? "null"
-        };
+        var (display, type) = ExampleVerifier.Verify(example, result);
         return new
         {
             formula,
             display,
-            type = result?.GetType().Name ?? "null"
+            type
         };
     }
     catch (Exception error)

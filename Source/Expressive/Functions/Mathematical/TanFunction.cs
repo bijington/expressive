@@ -8,7 +8,7 @@ namespace Expressive.Functions.Mathematical
     /// <syntax>Tan(radians)</syntax>
     /// <argument name="radians" type="Number">The angle in radians. Multiply degrees by PI() / 180 to convert.</argument>
     /// <returns>The trigonometric result as a Double.</returns>
-    /// <example><code>Tan(PI() / 4)</code></example>
+    /// <example><code>Tan(PI() / 4)</code><expected type="Double">0.9999999999999999</expected></example>
     /// <seealso cref="AtanFunction"/>
     internal class TanFunction : TypedFunction
     {

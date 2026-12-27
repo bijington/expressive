@@ -9,7 +9,7 @@ namespace Expressive.Functions.Mathematical
     /// <argument name="ratio" type="Number">The input ratio.</argument>
     /// <returns>The angle in radians as a Double.</returns>
     /// <remarks>The ratio must be between −1 and 1 inclusive for a real result.</remarks>
-    /// <example><code>Acos(0.5)</code></example>
+    /// <example><code>Acos(0.5)</code><expected type="Double">1.0471975511965976</expected></example>
     /// <seealso cref="CosFunction"/>
     internal class AcosFunction : TypedFunction
     {

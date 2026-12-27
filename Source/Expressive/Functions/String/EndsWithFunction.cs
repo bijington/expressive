@@ -9,7 +9,7 @@ namespace Expressive.Functions.String
     /// <argument name="suffix" type="String">The text to look for at the end.</argument>
     /// <returns>True when the suffix matches. A null input returns false.</returns>
     /// <remarks>The context’s equality comparison controls case matching.</remarks>
-    /// <example><code>EndsWith('report.csv', '.csv')</code></example>
+    /// <example><code>EndsWith('report.csv', '.csv')</code><expected type="Boolean">True</expected></example>
     /// <seealso cref="StartsWithFunction"/>
     /// <seealso cref="ContainsFunction"/>
     /// <seealso cref="IndexOfFunction"/>

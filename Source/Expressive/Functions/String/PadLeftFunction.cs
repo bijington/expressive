@@ -10,7 +10,7 @@ namespace Expressive.Functions.String
     /// <argument name="character" type="String">Nonempty text whose first character supplies the padding.</argument>
     /// <returns>The padded String, or null if the text or width is null.</returns>
     /// <remarks>Width includes the original text. Shorter widths leave it unchanged.</remarks>
-    /// <example><code>PadLeft('42', 5, '0')</code></example>
+    /// <example><code>PadLeft('42', 5, '0')</code><expected type="String">"00042"</expected></example>
     /// <seealso cref="PadRightFunction"/>
     internal class PadLeftFunction : TypedFunction
     {
