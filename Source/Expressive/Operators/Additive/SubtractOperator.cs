@@ -7,6 +7,17 @@ using System.Linq;
 
 namespace Expressive.Operators.Additive
 {
+    /// <summary>Subtracts the right operand from the left.</summary>
+    /// <syntax>left - right</syntax>
+    /// <argument name="left" type="Number">The starting value.</argument>
+    /// <argument name="right" type="Number">The amount to remove.</argument>
+    /// <returns>The difference between the two numbers.</returns>
+    /// <remarks>A leading minus negates a single operand. Parentheses let you negate an entire expression.</remarks>
+    /// <example><code>7 - 3</code></example>
+    /// <example><code>7 − 3</code></example>
+    /// <example><code>-5</code></example>
+    /// <example><code>-(2 + 3)</code></example>
+    /// <seealso cref="PlusOperator"/>
     internal class SubtractOperator : OperatorBase
     {
         #region IOperator Members

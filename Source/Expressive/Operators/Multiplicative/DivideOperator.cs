@@ -4,6 +4,17 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Multiplicative
 {
+    /// <summary>Divides the left operand by the right. Integer inputs can give a fractional result.</summary>
+    /// <syntax>left / right</syntax>
+    /// <argument name="left" type="Number">The dividend.</argument>
+    /// <argument name="right" type="Number">The divisor.</argument>
+    /// <returns>The quotient. Dividing two Int32 values produces a Double.</returns>
+    /// <remarks>Use Integer or Truncate explicitly if the fractional part is unwanted. Integer conversion and truncation can differ.</remarks>
+    /// <example><code>5 / 2</code></example>
+    /// <example><code>5 ÷ 2</code></example>
+    /// <example><code>Truncate(5 / 2)</code></example>
+    /// <seealso cref="ModulusOperator"/>
+    /// <seealso cref="MultiplyOperator"/>
     internal class DivideOperator : OperatorBase
     {
         #region OperatorBase Members

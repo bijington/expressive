@@ -54,7 +54,7 @@ def group_id(kind, category):
 
 
 def syntax(item):
-    return esc(item["signature"] if "signature" in item else "  ·  ".join(item["tags"]))
+    return esc(item["signature"] if item["kind"] == "Function" else "  ·  ".join(item["tags"]))
 
 
 counts = [sum(e["kind"] == kind for e in entries) for kind in ("Function", "Operator")]
@@ -102,13 +102,11 @@ for item in entries:
     kind, category = item["kind"], item["category"]
     body = f"""<a href="./#{group_id(kind, category)}">← {esc(category)} {kind.lower()}s</a>
     <h1>{esc(item["title"])}</h1><p>{esc(item["summary"])}</p>
-    <pre>{syntax(item)}</pre>"""
+    <pre>{esc(item["signature"])}</pre>"""
     if kind == "Function":
         body += f'<h2>Arguments · {item["arity"]}</h2>' + arguments(item)
-        body += f'<h2>Returns</h2><p>{esc(item["returns"])}</p>'
-        if item["note"]:
-            body += f'<aside>{esc(item["note"])}</aside>'
     else:
+        body += '<p>Registered forms &nbsp; ' + ' · '.join(f'<code>{esc(tag)}</code>' for tag in item["tags"]) + '</p>'
         rank = item["rank"]
         ranks.append((rank, item, ""))
         body += f'<p>Precedence <strong>{rank}</strong>'
@@ -116,6 +114,11 @@ for item in entries:
             ranks.append((item["prefix"], item, " (prefix)"))
             body += f' between operands, <strong>{item["prefix"]}</strong> as a prefix'
         body += '. <a href="precedence.html">Compare all operators</a></p>'
+        if item["arguments"]:
+            body += "<h2>Operands</h2>" + arguments(item)
+    body += f'<h2>Returns</h2><p>{esc(item["returns"])}</p>'
+    if item["note"]:
+        body += f'<aside>{esc(item["note"])}</aside>'
     body += "<h2>Examples</h2>"
     for i, sample in enumerate(item["examples"]):
         key = f'{item["id"]}-{i}'

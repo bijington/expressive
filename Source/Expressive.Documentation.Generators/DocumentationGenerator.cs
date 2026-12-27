@@ -50,7 +50,7 @@ public sealed class DocumentationGenerator : IIncrementalGenerator
 
             var trivia = declaration.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia));
             var comment = trivia.ToFullString();
-            // Signatures opt implementations in while the existing catalogue is migrated.
+            // Ignore unrelated class comments. The Pages build checks coverage against the registry.
             if (!comment.Contains("<syntax") && !comment.Contains("<argument"))
             {
                 continue;

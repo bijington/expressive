@@ -4,6 +4,19 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Relational
 {
+    /// <summary>Tests whether the left side stays within an inclusive upper limit.</summary>
+    /// <syntax>left &lt;= right</syntax>
+    /// <argument name="left" type="Comparable">The value being tested.</argument>
+    /// <argument name="right" type="Comparable">The value to compare against.</argument>
+    /// <returns>True when the operands are in ascending order or equal.</returns>
+    /// <remarks>For a range test, write two separate comparisons and join them with and.</remarks>
+    /// <example><code>3 &lt;= 3</code></example>
+    /// <example><code>10 &lt;= 9</code></example>
+    /// <seealso cref="EqualOperator"/>
+    /// <seealso cref="GreaterThanOperator"/>
+    /// <seealso cref="GreaterThanOrEqualOperator"/>
+    /// <seealso cref="LessThanOperator"/>
+    /// <seealso cref="NotEqualOperator"/>
     internal class LessThanOrEqualOperator : OperatorBase
     {
         #region OperatorBase Members

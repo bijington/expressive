@@ -4,6 +4,13 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Grouping
 {
+    /// <summary>Starts a group. The enclosed expression is evaluated as a unit.</summary>
+    /// <syntax>(</syntax>
+    /// <returns>The value of the grouped expression.</returns>
+    /// <remarks>An opening parenthesis after a function name starts its argument list. Match it with a closing parenthesis.</remarks>
+    /// <example><code>(2 + 3) * 4</code></example>
+    /// <example><code>2 + 3 * 4</code></example>
+    /// <seealso cref="ParenthesisCloseOperator"/>
     internal class ParenthesisOpenOperator : IOperator
     {
         #region IOperator Members
