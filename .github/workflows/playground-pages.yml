@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Test the XML documentation generator
+        run: dotnet test Source/Expressive.Documentation.Generators.Tests -c Release -p:GeneratePackageOnBuild=false
       - name: Build and verify the homepage, reference and playground
         run: bash eng/build-pages.sh "$RUNNER_TEMP/site/expressive"
       - name: Verify the browser renders the default calculation

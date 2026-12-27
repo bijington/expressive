@@ -4,6 +4,15 @@ using System.Collections.Generic;
 
 namespace Expressive.Operators.Multiplicative
 {
+    /// <summary>Multiplies two numbers.</summary>
+    /// <syntax>left * right</syntax>
+    /// <argument name="left" type="Number">The first factor.</argument>
+    /// <argument name="right" type="Number">The second factor.</argument>
+    /// <returns>The product of the two operands.</returns>
+    /// <remarks>Multiplication binds more tightly than addition.</remarks>
+    /// <example><code>6 * 7</code></example>
+    /// <example><code>2 + 3 × 4</code></example>
+    /// <seealso cref="DivideOperator"/>
     internal class MultiplyOperator : OperatorBase
     {
         #region OperatorBase Members
