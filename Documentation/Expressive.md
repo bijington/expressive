@@ -29,46 +29,24 @@ The supported languages are:
 ### C&#35;
 
 #### Simple Evaluation
-```c
+```csharp
 var expression = new Expression("1+2");
 var result = expression.Evaluate();
 ```
 
 #### Custom options
-```c
-public enum ExpressiveOptions
-{
-    /// <summary>
-    /// Specifies that no options are set.
-    /// </summary>
-    None = 1,
-    /// <summary>
-    /// Specifies case-insensitive matching.
-    /// </summary>
-    IgnoreCase = 2,
-    /// <summary>
-    /// No-cache mode. Ignores any pre-compiled expression in the cache.
-    /// </summary>
-    NoCache = 4,
-    /// <summary>
-    /// When using Round(), if a number is halfway between two others, it is rounded toward the nearest number that is away from zero.
-    /// </summary>
-    RoundAwayFromZero = 8,
-    /// <summary>
-    /// All options are used.
-    /// </summary>
-    All = IgnoreCase | NoCache | RoundAwayFromZero,
-}
 
-// Use in any combination.
-var expression = new Expression("1+2", ExpressiveOptions.IgnoreCase | ExpressiveOptions.NoCache);
+Use [ExpressiveOptions](../Source/Expressive/ExpressiveOptions.cs) to select parsing, comparison and caching behaviour. For typed variable lookup, see the [migration guide](TypedMigration.md).
+
+```csharp
+var expression = new Expression("sum(1,2,3)", ExpressiveOptions.IgnoreCaseForParsing | ExpressiveOptions.NoCache);
 var result = expression.Evaluate();
 ```
 
 #### Variables
 ```c#
 var expression = new Expression("1 * [variable]");
-var result = expression.Evaluate(new Dictionary<string, object> { ["variable"] = 2);
+var result = expression.Evaluate(new Dictionary<string, object> { ["variable"] = 2 });
 ```
 
 #### Built-in Functions
@@ -127,7 +105,7 @@ var variables = expression.ReferencedVariables;
 
 #### Asynchronous evaluation
 Useful for when an evaluation might take a long time (i.e. a function that deals with a  long running background tasks such as loading from the database).
-```c
+```csharp
 var expression = new Expression("1+2");
 expression.EvaluateAsync((r) =>
 {

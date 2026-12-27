@@ -8,7 +8,7 @@ See [Choosing an evaluation API](Documentation/TypedMigration.md) for migration 
 
 ## Usage Example
 
-```c
+```csharp
 var expression = new Expression("1+2");
 var result = expression.Evaluate();
 ```
@@ -34,7 +34,9 @@ Append `--verify-no-changes` to each command to check without editing files. The
 
 ## Releases
 
-Expressive is available via:
+See the [release and compatibility plan](Documentation/ReleasePlan.md) for the proposed typed evaluation preview.
+
+Published versions are available from
 
 * [GitHub releases](https://github.com/bijington/expressive/releases/latest)
 * [NuGet package](https://www.nuget.org/packages/ExpressiveParser/)

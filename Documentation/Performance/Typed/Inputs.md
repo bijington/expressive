@@ -3,6 +3,10 @@
 Use a dictionary when the set of names is determined at runtime. The dictionary controls case sensitivity.
 
 ```csharp
+using Expressive;
+using Expressive.Typed;
+using System.Collections.Generic;
+
 var values = new Dictionary<string, ExpressiveValue>
 {
     ["Price"] = 10m,
@@ -15,7 +19,7 @@ values["Quantity"] = 4;
 decimal second = total.Evaluate(values); // 36
 ```
 
-Supported scalar inputs are bool, int, long, double, decimal, DateTime and string. Use default(ExpressiveValue) for null. For a result whose type can vary, use Expression<ExpressiveValue>, check IsNull and call Get<T>() with the actual result type. A mismatched numeric type fails a cast.
+Supported scalar inputs are bool, int, long, double, decimal, DateTime and string. Use default(ExpressiveValue) for null. For a result whose type can vary, use Expression<ExpressiveValue>, use `TryGet<T>` for an exact scalar match or check `IsNull` before calling `Get<T>()`. A mismatched numeric type fails a cast.
 
 The allocation test updates a dictionary and evaluates the cached expression on each of 1,000 iterations after warm-up. Construction, concurrent calls, legacy extension callbacks and non-scalar results can allocate. The original Expression API remains available.
 

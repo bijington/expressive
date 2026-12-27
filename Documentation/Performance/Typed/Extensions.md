@@ -5,6 +5,7 @@ Register callbacks on a shared context before compiling your expressions. This e
 ```csharp
 using Expressive;
 using Expressive.Operators;
+using Expressive.Typed;
 using System.Collections.Generic;
 
 var context = new Context(ExpressiveOptions.None);
