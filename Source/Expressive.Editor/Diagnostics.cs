@@ -59,9 +59,19 @@ public sealed partial class FormulaLanguage
                 var function = parts[frame.Index - 1];
                 var name = text[function.Start..function.End];
                 int count = i == frame.Index + 1 ? 0 : frame.Commas + 1;
-                if (Parameters.TryGetValue(name, out var args) && args.Length != count)
+                if (this.overrides.Contains(name) || !Functions.TryGetValue(name, out var guide))
                 {
-                    issues.Add(new(function.Start, function.Length, $"{name} expects {args.Length} arguments, found {count}.", true));
+                    continue;
+                }
+                var args = guide.Arguments;
+                var minimum = args.Count(a => !a.Optional);
+                var repeat = args.Length > 0 && args[^1].Repeatable;
+                if (count < minimum || (!repeat && count > args.Length))
+                {
+                    var expected = repeat ? $"at least {minimum}" :
+                        minimum == args.Length ? minimum.ToString() : $"{minimum} to {args.Length}";
+                    var noun = expected == "1" ? "argument" : "arguments";
+                    issues.Add(new(function.Start, function.Length, $"{name} expects {expected} {noun}, found {count}.", true));
                 }
             }
         }

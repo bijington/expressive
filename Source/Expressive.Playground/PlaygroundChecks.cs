@@ -31,6 +31,10 @@ namespace Expressive.Playground
             var help = language.Assist(edit.Text, edit.Caret);
             var payload = JsonSerializer.Serialize(new Highlight(edit.Id, help), EditorJson.Default.Highlight);
             Check(payload.Contains("[Price]") && payload.Contains("Variable") && help.Issues.Count == 2, "Editor bridge");
+            var catalogue = JsonSerializer.Serialize(language.Help, EditorJson.Default.Help);
+            Check(catalogue.Contains("Pow(base, exponent)") && language.Help["×"] == language.Help["*"], "Generated tooltips");
+            var power = language.Assist("Pow(2, ", 7);
+            Check(power.ParameterHelp?.Contains("power") == true, "Generated parameter help");
             var session = new FormulaSession();
             var sample = Variable.Example();
             Check(session.Evaluate(Total, sample).StartsWith("27", StringComparison.Ordinal), "Editor total");

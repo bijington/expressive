@@ -19,10 +19,18 @@ public sealed partial class FormulaLanguage
     private readonly HashSet<string> variables;
 
     public FormulaLanguage(Context context, IEnumerable<string> variableNames)
+        : this(context, variableNames, [])
     {
+    }
+
+    /// <summary>List built-in names replaced by custom callbacks to suppress their original documentation and arity checks.</summary>
+    public FormulaLanguage(Context context, IEnumerable<string> variableNames, IEnumerable<string> overriddenFunctions)
+    {
+        this.overrides = overriddenFunctions.ToHashSet(StringComparer.Ordinal);
         this.functions = context.RegisteredFunctions.Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
         this.operators = context.RegisteredOperators.SelectMany(op => op.Tags)
             .Where(tag => !string.IsNullOrEmpty(tag)).Distinct().OrderByDescending(tag => tag.Length).ToArray();
+        Help = CreateHelp(context);
         this.variables = variableNames.ToHashSet(StringComparer.Ordinal);
     }
 

@@ -58,7 +58,7 @@ The site generator checks that the documented symbol is registered for the opera
 
 ## Build and validation
 
-The [shared MSBuild import](../../Source/Expressive.Documentation.Generators/Documentation.targets) supplies function and operator sources as additional files to a Roslyn incremental generator. It emits an internal `Expressive.Documentation.BuiltInDocumentation.Entries` catalogue in the consuming project. The documentation tool and generator tests import it. Consumers require no XML parser at runtime.
+The [shared MSBuild import](../../Source/Expressive.Documentation.Generators/Documentation.targets) supplies function and operator sources as additional files to a Roslyn incremental generator. It emits an internal `Expressive.Documentation.BuiltInDocumentation.Entries` catalogue in the consuming project. The documentation tool, editor and generator tests import it. Both playgrounds use the editor catalogue for suggestions and parameter guidance. Consumers require no XML parser at runtime.
 
 - **EXPDOC001** reports malformed XML, missing descriptions or examples, invalid argument declarations and signature mismatches.
 - **EXPDOC002** reports duplicate implementation names.

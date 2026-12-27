@@ -23,6 +23,9 @@ internal static partial class Program
     internal static string Example() => JsonSerializer.Serialize(Variable.Example(), WebJson.Default.VariableArray);
 
     [JSExport]
+    internal static string Help() => JsonSerializer.Serialize(language.Help, WebJson.Default.Help);
+
+    [JSExport]
     internal static string Types() => JsonSerializer.Serialize(Variable.Types, WebJson.Default.StringArray);
 
     [JSExport]
@@ -56,5 +59,6 @@ internal static partial class Program
 [JsonSourceGenerationOptions(UseStringEnumConverter = true)]
 [JsonSerializable(typeof(Variable[]))]
 [JsonSerializable(typeof(string[]))]
+[JsonSerializable(typeof(IReadOnlyDictionary<string, EditorHelp>), TypeInfoPropertyName = "Help")]
 [JsonSerializable(typeof(Assistance))]
 internal partial class WebJson : JsonSerializerContext;

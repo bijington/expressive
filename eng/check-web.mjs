@@ -15,6 +15,10 @@ assert.match(api.Evaluate('[Price]*[Quantity]+[Shipping]', JSON.stringify(variab
 assert.ok(JSON.parse(api.Assist('[Sh', 3)).Suggestions.some(s => s.Label === '[Shipping]'));
 assert.ok(JSON.parse(api.Assist('[Missing]', 9)).Issues.length);
 assert.match(api.Evaluate('[Price]', JSON.stringify([...variables, variables[0]])), /Duplicate/);
+const help = JSON.parse(api.Help());
+assert.equal(help['Pow()'].Syntax, 'Pow(base, exponent)');
+assert.deepEqual(help['×'], help['*']);
+assert.match(JSON.parse(api.Assist('Pow(2, ', 7)).ParameterHelp, /power/);
 console.log('WebAssembly playground checks passed');
 
 if (process.argv[3]) {

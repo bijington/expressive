@@ -57,6 +57,7 @@ try {
     const runtime = await dotnet.create();
     const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
     api = exports.Expressive.Web.Program;
+    window.formulaHelp = JSON.parse(api.Help());
     window.formulaHost = (text, caret) => {
         const help = JSON.parse(api.Assist(text, caret));
         const issue = help.Issues[0];
