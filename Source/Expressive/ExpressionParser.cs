@@ -1,6 +1,8 @@
 using Expressive.Exceptions;
 using Expressive.Expressions;
 using Expressive.Operators;
+using Expressive.Operators.Additive;
+using Expressive.Operators.Logical;
 using Expressive.Tokenisation;
 using System;
 using System.Collections.Generic;
@@ -114,7 +116,8 @@ namespace Expressive
                     // A prefix operator can start an operand even when the enclosing operator
                     // has the same precedence, as in two consecutive negations.
                     if (precedence > minimumPrecedence ||
-                        (leftHandSide is null && op is CallbackOperator prefix && prefix.IsPrefix))
+                        (leftHandSide is null && (op is PlusOperator || op is SubtractOperator ||
+                            op is NotOperator || (op is CallbackOperator prefix && prefix.IsPrefix))))
                     {
                         tokens.Dequeue();
 
