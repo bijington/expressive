@@ -3,6 +3,7 @@
 <p>Open the <a href="../playground/">playground</a> and leave the example variables in place. Replace the expression with the following formula.</p>
 <pre>[Price] * [Quantity]</pre>
 <p>The square brackets read a variable by name. Price is a decimal with value 10 and Quantity is an integer with value 3. The product is the decimal 30. Change Quantity to 4 and the result becomes 40.</p>
+<p>Enter the variable name as it appears in your data. Inside a formula, escape brackets and backslashes with a backslash. For a variable named <code>[a]</code>, use <code>[\[a\]]</code>. Autocomplete inserts these escapes for you.</p>
 <h2>Choose a branch</h2>
 <pre>If([Discounted], [Price] * 0.9, [Price]) * [Quantity]</pre>
 <p>With the original quantity of 3, the result is 27 when Discounted is true and 30 when it is false. <a href="function-if.html">If</a> evaluates only the selected branch. A missing variable in a branch that runs raises an error. A variable explicitly set to null is present and can use the <a href="operator-nullcoalescing.html">?? fallback operator</a>.</p>
