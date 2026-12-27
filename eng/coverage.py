@@ -16,8 +16,9 @@ def collect(root, output, tool):
     for project in PROJECTS:
         tests = Path("Source") / (project + ".Tests")
         dll = tests / "bin/Release/net10.0" / (project + ".Tests.dll")
+        # Keep local PDB paths for Coverlet. Release CI builds otherwise map sources to /_/.
         subprocess.run(["dotnet", "build", tests, "-c", "Release", "-f", "net10.0",
-                        "-p:GeneratePackageOnBuild=false"], cwd=root, check=True)
+                        "-p:GeneratePackageOnBuild=false", "-p:ContinuousIntegrationBuild=false"], cwd=root, check=True)
         subprocess.run([tool, dll, "--target", "dotnet", "--targetargs", f"vstest {dll}",
                         "--include", f"[{project}]*", "--format", "json",
                         "--output", output / (project + ".json")],
@@ -25,7 +26,10 @@ def collect(root, output, tool):
 
 
 def read(directory, project):
-    files = json.loads((directory / (project + ".json")).read_text())[project + ".dll"]
+    path = directory / (project + ".json")
+    files = json.loads(path.read_text()).get(project + ".dll")
+    if not files:
+        raise ValueError(f"Missing coverage for {project}.dll in {path}. Check PDB source paths.")
     lines, branches, missed = [], [], []
     for name, classes in files.items():
         uncovered, partial = set(), set()
