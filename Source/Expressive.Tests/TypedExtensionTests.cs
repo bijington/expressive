@@ -1,6 +1,7 @@
 using Expressive.Exceptions;
 using Expressive.Functions;
 using Expressive.Operators;
+using Expressive.Typed;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;

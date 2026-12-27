@@ -16,6 +16,7 @@ Start with an existing object dictionary. A generic method gives you a typed res
 
 ```csharp
 using Expressive;
+using Expressive.Typed;
 using System.Collections.Generic;
 
 const string formula = "[Price] * [Quantity]";
@@ -40,6 +41,6 @@ Reuse the expression across evaluations. For reflection-free model access, imple
 - **Values.** Supported scalar types are `bool`, `int`, `long`, `decimal`, `double`, `DateTime` and `string`. For a present null, return true from the model with `default(ExpressiveValue)`. Return false for a missing variable. Reading a missing variable raises `ExpressiveException`. An unselected branch of `If` can leave it unread.
 - **Results.** Choose the actual result type. For example, `5/2` returns a double. Asking for an int causes an `ExpressiveException` wrapping an `InvalidCastException`. Check `IsNull` before calling `Get<T>()` on an `ExpressiveValue`. A mismatched cast there throws directly. Returning `object` can reintroduce boxing.
 - **Extensions.** Register functions and operators on a shared `Context` before evaluation and pass it to the constructor. When an object callback receives typed inputs, use `TryGetValue`. The adapter does not support indexing, enumeration or mutation. Keep object inputs for callbacks requiring those operations. See [typed extensions](Performance/Typed/Extensions.md) and [input benchmarks](Performance/Typed/Inputs.md).
-- **LINQ expression trees.** Importing both namespaces makes unqualified `Expression<T>` ambiguous. Alias the LINQ namespace with `using Linq = System.Linq.Expressions;` and write `Linq.Expression<Func<int, int>>` for a tree.
+- **LINQ expression trees.** Importing both `Expressive.Typed` and `System.Linq.Expressions` makes unqualified `Expression<T>` ambiguous. Alias the LINQ namespace with `using Linq = System.Linq.Expressions;` and write `Linq.Expression<Func<int, int>>` for a tree.
 
 See the [public API review](PublicApiReview.md) for compatibility evidence and open decisions.

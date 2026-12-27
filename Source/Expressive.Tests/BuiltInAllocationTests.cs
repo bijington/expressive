@@ -1,3 +1,4 @@
+using Expressive.Typed;
 #if NETCOREAPP
 using NUnit.Framework;
 using System;

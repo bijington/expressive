@@ -1,5 +1,6 @@
 using Expressive.Exceptions;
 using Expressive.Operators;
+using Expressive.Typed;
 using System;
 using System.Collections.Generic;
 using System.Linq;
