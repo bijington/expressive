@@ -1,12 +1,18 @@
 # Expressive Playground
 
-The .NET 11 MAUI app lets you edit a formula, unit price, quantity and discount flag. The result updates after 300 ms of inactivity. Select **Evaluate** for an immediate check of the result, scalar type and referenced variables. Try `[Price] * [Quantity]`, `[Quantity] > 2` or `[Ordered]`. Prices use the device number format. **Reset example** restores the discounted order.
+The .NET 11 MAUI app lets you edit a formula and a list of typed variables. The result updates after 300 ms of inactivity. Select **Evaluate** for an immediate check of the result, scalar type and referenced variables. Try `[Price] * [Quantity]`, `[Quantity] > 2` or `[Ordered]`. Numbers use the device number format. **Reset example** restores the discounted order.
 
 **Run evaluation checks** exercises scalar dictionaries, a [source-generated](../Expressive.Generators/README.md) order model, short-circuiting, missing variables, numeric operations and the legacy API. The old WPF editor is available in Git history.
 
+## Variables
+
+Select **+ Add variable**, enter `Shipping` as the name, choose **Decimal** and enter `5`. Try `[Price] * [Quantity] + [Shipping]` for a result of 35. Add, rename or remove rows to update suggestions and diagnostics. Names are case-sensitive. Renaming a variable leaves the expression untouched.
+
+Choose Decimal, Int, Long, Double, Bool, String, Date or Null. Use `true` or `false` for Bool and `yyyy-MM-dd` or `yyyy-MM-dd HH:mm:ss` for Date. String values need no quotes. Null represents a present variable with no value. Removing all rows allows a formula with no inputs. Edits are held in memory.
+
 ## Formula editor
 
-The app bundles a local MAUI HybridWebView editor. No external scripts or network requests are needed. The editable textarea retains native selection and composition. A separate, screen-reader-hidden layer highlights the formula. The [language service](../Expressive.Editor/README.md) processes changes without compiling the formula. Changing only order inputs reuses the last expression.
+The app bundles a local MAUI HybridWebView editor. No external scripts or network requests are needed. The editable textarea retains native selection and composition. A separate, screen-reader-hidden layer highlights the formula. The [language service](../Expressive.Editor/README.md) processes changes without compiling the formula. Changing only variable inputs reuses the last expression.
 
 - Type `Ro`, press Down and Enter, or tap **Round()**. The caret should land inside the parentheses. Escape dismisses suggestions.
 - Enter `If([Pri` and select **[Price]**. Complete the expression with ` > 0, Round([Price], 2), 0)`. Check that signature help follows the innermost call.

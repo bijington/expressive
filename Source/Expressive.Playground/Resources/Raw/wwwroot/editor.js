@@ -39,6 +39,7 @@ function highlight({ Id, Assistance: { Parts, Suggestions, Signature, Issues } }
     syncScroll();
 }
 window.addEventListener('HybridWebViewMessageReceived', ({ detail }) => {
+    if (detail.message === 'refresh') { update(); return; }
     if (detail.message.startsWith('set:')) {
         field.value = detail.message.slice(4);
         update();

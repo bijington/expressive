@@ -31,11 +31,26 @@ namespace Expressive.Playground
             var help = language.Assist(edit.Text, edit.Caret);
             var payload = JsonSerializer.Serialize(new Highlight(edit.Id, help), EditorJson.Default.Highlight);
             Check(payload.Contains("[Price]") && payload.Contains("Variable") && help.Issues.Count == 2, "Editor bridge");
-            var session = new Session();
-            Check(session.Evaluate(Total, "10", "3", true).StartsWith("27", StringComparison.Ordinal), "Editor total");
-            Check(session.Evaluate(Total, "10", "4", false).StartsWith("40", StringComparison.Ordinal), "Editor reuse");
-            Check(session.Evaluate("[Quantity] > 0", "10", "3", false).StartsWith("True", StringComparison.Ordinal), "Editor boolean");
-            Check(session.Evaluate("null", "10", "3", false).StartsWith("null", StringComparison.Ordinal), "Editor null");
+            var session = new FormulaSession();
+            var sample = Variable.Example();
+            Check(session.Evaluate(Total, sample).StartsWith("27", StringComparison.Ordinal), "Editor total");
+            sample[1] = new("Quantity", "Int", "4");
+            sample[2] = new("Discounted", "Bool", "false");
+            Check(session.Evaluate(Total, sample).StartsWith("40", StringComparison.Ordinal), "Editor reuse");
+            Check(session.Evaluate("[Quantity] > 0", sample).StartsWith("True", StringComparison.Ordinal), "Editor boolean");
+            Check(session.Evaluate("[Fee] + [Price]", [.. sample, new("Fee", "Decimal", "7")]).StartsWith("17", StringComparison.Ordinal), "Extra variable");
+            Check(session.Evaluate("[Note]", [new("Note", "Null", "")]).StartsWith("null", StringComparison.Ordinal), "Editor null");
+            Check(session.Evaluate("[Greeting]", [new("Greeting", "String", "Hello")]).StartsWith("Hello", StringComparison.Ordinal), "Editor string");
+            Check(session.Evaluate("1+2", []).StartsWith("3", StringComparison.Ordinal), "No variables");
+            try
+            {
+                session.Evaluate("[Price]", [.. sample, sample[0]]);
+                throw new InvalidOperationException("Accepted duplicate name");
+            }
+            catch (FormatException)
+            {
+                // Expected for duplicate variables.
+            }
             var total = new Expression<Order, decimal>(Total);
             var order = new Order(10m, 3, true);
             Check(total.Evaluate(order) == 27m, "Discounted model total");
