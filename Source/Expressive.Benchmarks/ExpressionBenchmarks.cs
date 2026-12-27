@@ -2,9 +2,9 @@ using BenchmarkDotNet.Attributes;
 using Expressive.Expressions;
 using Expressive.Functions;
 using Expressive.Operators;
+using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
-// CI also compiles these benchmarks against the pre-namespace library.
 namespace Expressive.Typed.Benchmarks;
 
 [ExpressiveModel]
@@ -13,8 +13,12 @@ internal readonly partial record struct Order(decimal Price, int Quantity, bool 
 [MemoryDiagnoser]
 public class ExpressionBenchmarks
 {
-    private const string Manual = "DoublePrice([Price]) ** [Quantity]";
+    private const string CustomFormula = "DoublePrice([Price]) ** [Quantity]";
     private Func<string, IList<string>, IExpression> compileManual = null!;
+    private ServiceProvider provider = null!;
+    private IServiceScope scope = null!;
+    private Func<string, IList<string>, IExpression> compileInjected = null!;
+    private Expression<decimal> injected = null!;
     private Expression<decimal> manual = null!;
 
     private sealed class DoublePriceFunction : ITypedFunction
@@ -66,11 +70,19 @@ public class ExpressionBenchmarks
         var parser = Activator.CreateInstance(parserType, flags, null, new object[] { context }, null)!;
         var scanner = parserType.GetField("tokeniser", flags)!.GetValue(parser)!;
         tokenise = scanner.GetType().GetMethod("Tokenise", flags)!.CreateDelegate<Func<string, IList<Token>>>(scanner);
+        var services = new ServiceCollection();
+        services.AddExpressive().AddFunction<DoublePriceFunction>().AddOperator<MultiplyOperator>();
+        provider = services.BuildServiceProvider();
+        scope = provider.CreateScope();
+        var resolved = scope.ServiceProvider.GetRequiredService<Context>();
+        injected = new(CustomFormula, resolved);
+        var injectedParser = Activator.CreateInstance(parserType, flags, null, new object[] { resolved }, null)!;
         var custom = CreateContextWithCustomExtensions();
         var customParser = Activator.CreateInstance(parserType, flags, null, new object[] { custom }, null)!;
-        manual = new(Manual, custom);
+        manual = new(CustomFormula, custom);
         var compileMethod = parserType.GetMethod("CompileExpression", flags, new[] { typeof(string), typeof(IList<string>) })!;
         compile = compileMethod.CreateDelegate<Func<string, IList<string>, IExpression>>(parser);
+        compileInjected = compileMethod.CreateDelegate<Func<string, IList<string>, IExpression>>(injectedParser);
         compileManual = compileMethod.CreateDelegate<Func<string, IList<string>, IExpression>>(customParser);
 
         context.RegisterTypedFunction("Cost", args => args.Evaluate<decimal>(0) * args.Evaluate<int>(1));
@@ -80,6 +92,7 @@ public class ExpressionBenchmarks
         legacy = new(Total, context);
 
         if (CachedManualContext() != 60m || !Equals(CompileManualContext().Evaluate(legacyValues), 60m) ||
+            CachedDIContext() != 60m || !Equals(CompileDIContext().Evaluate(legacyValues), 60m) ||
             TokeniseShort().Count != 5 || TokeniseChain().Count != 63 ||
             !Equals(CompileShort().Evaluate(null), 7) || !Equals(CompileChain().Evaluate(null), 32) ||
             FirstSharedContext() != 27m || FirstFreshContext() != 27m || CachedDictionary() != 27m ||
@@ -89,6 +102,22 @@ public class ExpressionBenchmarks
         }
     }
 
+    [GlobalCleanup]
+    public void Cleanup()
+    {
+        scope.Dispose();
+        provider.Dispose();
+    }
+
+    [Benchmark]
+    public void ResolveDIContext()
+    {
+        using var fresh = provider.CreateScope();
+        fresh.ServiceProvider.GetRequiredService<Context>();
+    }
+
+    [Benchmark] public IExpression CompileDIContext() => compileInjected(CustomFormula, new List<string>());
+    [Benchmark] public decimal CachedDIContext() => injected.Evaluate(values);
     [Benchmark] public Context CreateContext() => new(ExpressiveOptions.None);
 
     [Benchmark]
@@ -100,7 +129,7 @@ public class ExpressionBenchmarks
         return custom;
     }
 
-    [Benchmark] public IExpression CompileManualContext() => compileManual(Manual, new List<string>());
+    [Benchmark] public IExpression CompileManualContext() => compileManual(CustomFormula, new List<string>());
     [Benchmark] public decimal CachedManualContext() => manual.Evaluate(values);
     [Benchmark] public IList<Token> TokeniseShort() => tokenise(Short);
     [Benchmark] public IList<Token> TokeniseChain() => tokenise(chain);

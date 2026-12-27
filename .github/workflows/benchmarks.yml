@@ -2,7 +2,6 @@ name: Performance regression checks
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -48,6 +47,10 @@ jobs:
               mv base/Source/Expressive.Benchmarks "$RUNNER_TEMP/previous-benchmarks"
             fi
             cp -R candidate/Source/Expressive.Benchmarks base/Source/
+            # For a stacked PR whose base predates DI, use the same adapter on both cores.
+            if [ ! -d base/Source/Expressive.DependencyInjection ]; then
+              cp -R candidate/Source/Expressive.DependencyInjection base/Source/
+            fi
             run_benchmarks base
           fi
           run_benchmarks candidate
