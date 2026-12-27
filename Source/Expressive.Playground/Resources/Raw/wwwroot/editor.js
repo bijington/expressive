@@ -12,6 +12,10 @@ function update() {
     active = -1;
     paint.textContent = '';
     field.classList.remove('painted');
+    if (window.formulaHost) {
+        highlight({ Id: ++revision, Assistance: window.formulaHost(field.value, field.selectionStart) });
+        return;
+    }
     if (!window.HybridWebView) return;
     window.HybridWebView.SendRawMessage(JSON.stringify({
         Id: ++revision, Text: field.value, Caret: field.selectionStart
@@ -50,6 +54,7 @@ window.addEventListener('HybridWebViewMessageReceived', ({ detail }) => {
 field.addEventListener('scroll', syncScroll);
 field.addEventListener('input', update);
 function connect() {
+    if (window.formulaHost) return;
     if (window.HybridWebView) window.HybridWebView.SendRawMessage('ready');
     else setTimeout(connect, 50);
 }

@@ -1,0 +1,55 @@
+name: Playground Pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the homepage and playground together
+        run: bash eng/build-pages.sh "$RUNNER_TEMP/site/expressive"
+      - name: Verify the browser renders the default calculation
+        run: |
+          python3 -m http.server 8172 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8172/expressive/ >/dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=30000 --dump-dom \
+            http://127.0.0.1:8172/expressive/playground/ > "$RUNNER_TEMP/rendered.html"
+          grep -Eq '<output [^>]*>27([.,]0+)? \(decimal\)' "$RUNNER_TEMP/rendered.html"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/site/expressive
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

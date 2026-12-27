@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expressive · Playground</title>
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div><b><i>ƒₓ</i> Expressive</b><nav><a href="https://github.com/bijington/expressive/wiki">Documentation</a><a href="https://github.com/bijington/expressive">GitHub ↗</a></nav></div></header>
+<main>
+  <h1>Expression playground</h1>
+  <p>Write a formula and change its inputs. Everything runs locally in your browser.</p>
+  <p id="loading" role="status">Loading Expressive…</p>
+  <noscript>Enable JavaScript to run this playground.</noscript>
+  <div id="workspace" hidden>
+    <section>
+      <div class="row"><label for="formula">Expression</label><button id="reset">Reset example</button></div>
+      <div class="surface">
+        <pre aria-hidden="true" id="paint"></pre>
+        <textarea id="formula" aria-describedby="instructions signature" aria-controls="choices" maxlength="512" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      </div>
+      <div id="signature" role="status"></div>
+      <span class="hidden" id="instructions">Use arrow keys to select suggestions, Enter to insert, Escape to dismiss.</span>
+      <div class="hidden" id="status" role="status" aria-live="polite"></div>
+      <div role="group" id="choices" aria-label="Formula suggestions"></div>
+      <div id="problem"></div>
+      <div class="row answer"><div><small>Result</small><output id="result" for="formula"></output></div><button id="run">Evaluate</button></div>
+    </section>
+    <section>
+      <div class="row"><h2>Variables</h2><button id="add">+ Add variable</button></div>
+      <p>Enter names without brackets. Type <code>[</code> in the expression for suggestions.</p>
+      <div id="variables"></div>
+    </section>
+  </div>
+</main>
+<template id="variable">
+  <div class="variable">
+    <input aria-label="Variable name" placeholder="Name" maxlength="100" spellcheck="false">
+    <select aria-label="Type"></select>
+    <input aria-label="Value" placeholder="Value">
+    <button aria-label="Remove variable" title="Remove variable">×</button>
+  </div>
+</template>
+<script type="module" src="main.js"></script>
+</body>
+</html>

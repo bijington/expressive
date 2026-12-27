@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Expressive.Editor/Expressive.Editor.csproj" />
+    <Compile Include="../Expressive.Playground/FormulaSession.cs" />
+    <Content Include="../Expressive.Playground/Resources/Raw/wwwroot/editor.*" Link="wwwroot/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
