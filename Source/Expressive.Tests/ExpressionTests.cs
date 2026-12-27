@@ -706,46 +706,6 @@ namespace Expressive.Tests
 
         #region General
 
-        //[Test]
-        //public void TestAsync()
-        //{
-        //    Expression expression = new Expression("1+3");
-
-        //    AutoResetEvent waitHandle = new AutoResetEvent(false);
-
-        //    object result = null;
-
-        //    expression.EvaluateAsync((m, r) =>
-        //    {
-        //        Assert.IsNull(m);
-        //        result = r;
-        //        waitHandle.Set();
-        //    });
-
-        //    waitHandle.WaitOne();
-        //    Assert.AreEqual(4, result);
-        //}
-
-        //[Test]
-        //public void TestAsyncSafety()
-        //{
-        //    Expression expression = new Expression("1+3+[abc]");
-
-        //    AutoResetEvent waitHandle = new AutoResetEvent(false);
-
-        //    object result = null;
-
-        //    expression.EvaluateAsync((m, r) =>
-        //    {
-        //        Assert.AreEqual(m, "The variable 'abc' has not been supplied.");
-        //        result = r;
-        //        waitHandle.Set();
-        //    });
-
-        //    waitHandle.WaitOne();
-        //    Assert.IsNull(result);
-        //}
-
         [Test]
         public void ShouldIdentifyParenthesisMismatch()
         {
