@@ -13,9 +13,11 @@ bash eng/build-pages.sh "$preview/expressive"
 python3 -m http.server 8172 --bind 127.0.0.1 --directory "$preview"
 ```
 
+Browse [the generated language reference](http://127.0.0.1:8172/expressive/docs/) and follow **Try in playground** on any example. See [authoring reference pages](../../Documentation/Generator/README.md) for how to maintain the guides.
+
 Open [the local playground](http://127.0.0.1:8172/expressive/playground/). The initial expression should return 27. Add a Decimal variable named Shipping with value 5 and enter `[Price] * [Quantity] + [Shipping]` to get 35. Try typing `[Sh` to check completion.
 
-The build script expects a fresh destination. It copies the existing homepage from the remote-tracking `gh-pages` branch and adds a link in the published copy. The branch itself stays untouched. The WebAssembly checks run against the release output. For the playground alone, publish `Source/Expressive.Web` and serve its published `wwwroot` folder.
+The build script expects a fresh destination. It copies the existing homepage from the remote-tracking `gh-pages` branch and adds a link in the published copy. The branch itself stays untouched. The WebAssembly checks run against the release output. Serve the combined site to use the documentation links and example picker.
 
 ## Publish
 

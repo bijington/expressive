@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Build the homepage and playground together
+      - name: Build and verify the homepage, reference and playground
         run: bash eng/build-pages.sh "$RUNNER_TEMP/site/expressive"
       - name: Verify the browser renders the default calculation
         run: |
@@ -34,6 +34,9 @@ jobs:
           google-chrome --headless --disable-gpu --virtual-time-budget=30000 --dump-dom \
             http://127.0.0.1:8172/expressive/playground/ > "$RUNNER_TEMP/rendered.html"
           grep -Eq '<output [^>]*>27([.,]0+)? \(decimal\)' "$RUNNER_TEMP/rendered.html"
+          google-chrome --headless --disable-gpu --virtual-time-budget=30000 --dump-dom \
+            'http://127.0.0.1:8172/expressive/playground/?example=function-pow-0' > "$RUNNER_TEMP/example.html"
+          grep -Eq '<output [^>]*>256 \(double\)' "$RUNNER_TEMP/example.html"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

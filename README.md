@@ -2,7 +2,7 @@
 
 Expressive is a cross-platform expression parsing and evaluation framework. The cross-platform nature is achieved through compiling for `.NET Standard` so it will run on practically any platform.
 
-Documentation on how to use the framework can be found [here](https://github.com/bijington/expressive/wiki).
+Explore the [language reference](https://bijington.github.io/expressive/docs/) or the [original wiki](https://github.com/bijington/expressive/wiki). The [documentation generator](Documentation/Generator/README.md) builds the reference from the current library and checks the examples.
 
 See [Choosing an evaluation API](Documentation/TypedMigration.md) for migration examples and compatibility notes.
 

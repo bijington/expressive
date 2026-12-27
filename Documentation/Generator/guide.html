@@ -1,0 +1,37 @@
+<p class="eyebrow">Getting started</p>
+<h1>From a formula to a result</h1>
+<p>Open the <a href="../playground/">playground</a> and leave the example variables in place. Replace the expression with the following formula.</p>
+<pre>[Price] * [Quantity]</pre>
+<p>The square brackets read a variable by name. Price is a decimal with value 10 and Quantity is an integer with value 3. The product is the decimal 30. Change Quantity to 4 and the result becomes 40.</p>
+<h2>Choose a branch</h2>
+<pre>If([Discounted], [Price] * 0.9, [Price]) * [Quantity]</pre>
+<p>With the original quantity of 3, the result is 27 when Discounted is true and 30 when it is false. <a href="function-if.html">If</a> evaluates only the selected branch. A missing variable in a branch that runs raises an error. A variable explicitly set to null is present and can use the <a href="operator-nullcoalescing.html">?? fallback operator</a>.</p>
+<h2>Write literal values</h2>
+<dl>
+<dt>Numbers</dt><dd>Use 42, 0.75 or 1.5e2. A leading minus negates the number.</dd>
+<dt>Text</dt><dd>Use single or double quotes, as in <code>Contains('invoice', 'voice')</code>.</dd>
+<dt>Dates</dt><dd>Surround dates with # characters. Try <code>AddDays(#2024-02-28#, 1)</code>. Use <a href="function-date.html">Date</a> with a format string for ambiguous text.</dd>
+<dt>Logical values</dt><dd>Use true, false and null without quotes. The string 'false' is text.</dd>
+</dl>
+<h2>Read a signature</h2>
+<p>In the reference, square brackets around a parameter mark an optional argument. For <a href="function-indexof.html">IndexOf(text, value, [start])</a>, write <code>IndexOf('banana', 'na', 3)</code>. In a running expression, brackets always refer to a variable. An ellipsis marks a repeatable argument, as in <code>Sum(1, 2, 3)</code>.</p>
+<h2>Use the library in C#</h2>
+<p>The <a href="https://www.nuget.org/packages/ExpressiveParser/">ExpressiveParser package</a> provides the original evaluation API.</p>
+<pre>using Expressive;
+using System.Collections.Generic;
+
+var formula = new Expression("[Price] * [Quantity]");
+var inputs = new Dictionary&lt;string, object&gt;
+{
+    ["Price"] = 10m,
+    ["Quantity"] = 3
+};
+decimal result = formula.Evaluate&lt;decimal&gt;(inputs);</pre>
+<p>When inputs change, reuse the expression to avoid parsing it again. The development branch also offers typed dictionaries and generated models. Check the <a href="https://github.com/bijington/expressive/blob/main/Documentation/TypedMigration.md">migration guide</a> before choosing an API for a published package.</p>
+<h2>Diagnose a surprising result</h2>
+<ul>
+<li>Use the exact spelling of function and variable names. The typed dictionary’s comparer controls variable lookup.</li>
+<li>Check the result type shown with each example. Generic evaluation expects the actual type. For instance, <code>5 / 2</code> produces a Double. Use a conversion function if you need a different type.</li>
+<li>Check <a href="precedence.html">precedence</a> and add parentheses. Use <a href="function-pow.html">Pow</a> for powers and <a href="operator-bitwiseexclusiveor.html">^</a> for bitwise XOR.</li>
+</ul>
+<a href="./">Browse all functions and operators →</a>

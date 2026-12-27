@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,3 +16,17 @@ assert.ok(JSON.parse(api.Assist('[Sh', 3)).Suggestions.some(s => s.Label === '[S
 assert.ok(JSON.parse(api.Assist('[Missing]', 9)).Issues.length);
 assert.match(api.Evaluate('[Price]', JSON.stringify([...variables, variables[0]])), /Duplicate/);
 console.log('WebAssembly playground checks passed');
+
+if (process.argv[3]) {
+    const entries = JSON.parse(await readFile(process.argv[3], 'utf8'));
+    const formulas = JSON.parse(await readFile(resolve(root, '../docs/examples.json'), 'utf8'));
+    for (const entry of entries) {
+        for (const [index, sample] of entry.examples.entries()) {
+            const key = `${entry.kind}-${entry.name}-${index}`.toLowerCase();
+            assert.equal(formulas[key], sample.formula);
+            const actual = api.Evaluate(formulas[key], api.Example());
+            assert.ok(actual.includes('\nReferenced variables:'), `${sample.formula} failed: ${actual}`);
+        }
+    }
+    console.log('Verified documentation examples in WebAssembly');
+}
