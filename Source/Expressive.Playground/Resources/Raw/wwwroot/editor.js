@@ -7,10 +7,12 @@ function syncScroll() {
 }
 function update() {
     lastCaret = field.selectionStart;
+    lastEnd = field.selectionEnd;
     choices.replaceChildren();
     active = -1;
     paint.textContent = '';
     field.classList.remove('painted');
+    if (!window.HybridWebView) return;
     window.HybridWebView.SendRawMessage(JSON.stringify({
         Id: ++revision, Text: field.value, Caret: field.selectionStart
     }));
@@ -50,10 +52,12 @@ function connect() {
     if (window.HybridWebView) window.HybridWebView.SendRawMessage('ready');
     else setTimeout(connect, 50);
 }
+const live = document.querySelector('#status');
 const choices = document.querySelector('#choices');
 const signature = document.querySelector('#signature');
 let active = -1;
 let lastCaret = -1;
+let lastEnd = -1;
 function showChoices(items, hint) {
     signature.textContent = hint || '';
     choices.replaceChildren();
@@ -73,6 +77,7 @@ function showChoices(items, hint) {
         choices.append(button);
     }
     choices.scrollLeft = 0;
+    live.textContent = choices.childElementCount ? choices.childElementCount + ' suggestions' : '';
 }
 field.addEventListener('keydown', e => {
     if (e.isComposing || !choices.childElementCount) return;
@@ -89,11 +94,12 @@ field.addEventListener('keydown', e => {
             : (active + (e.key === 'ArrowDown' ? 1 : -1) + count) % count;
         const button = choices.children[active];
         button.classList.add('active');
+        live.textContent = button.textContent + ', ' + (active + 1) + ' of ' + count;
         button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
 });
 field.addEventListener('focus', update);
 document.addEventListener('selectionchange', () => {
-    if (document.activeElement === field && field.selectionStart !== lastCaret) update();
+    if (document.activeElement === field && (field.selectionStart !== lastCaret || field.selectionEnd !== lastEnd)) update();
 });
 connect();

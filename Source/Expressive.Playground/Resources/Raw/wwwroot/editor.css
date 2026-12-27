@@ -30,3 +30,9 @@ textarea.painted { color: transparent; -webkit-text-fill-color: transparent; }
 button { flex: none; font: inherit; border-radius: 8px; border: 1px solid var(--accent);
   color: var(--accent); background: var(--paper); min-height: 44px; padding: 0 12px; }
 button.active { color: var(--paper); background: var(--accent); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (forced-colors: active) {
+  pre { display: none; }
+  textarea.painted { color: CanvasText; -webkit-text-fill-color: CanvasText; }
+  button.active { outline: 2px solid Highlight; }
+}

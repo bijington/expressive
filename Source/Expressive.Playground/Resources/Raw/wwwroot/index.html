@@ -5,10 +5,13 @@
 <link rel="stylesheet" href="editor.css">
 <div class="surface">
   <pre aria-hidden="true" id="paint"></pre>
-  <textarea id="formula" aria-label="Expression" maxlength="512" spellcheck="false"
+  <textarea id="formula" aria-label="Expression" aria-describedby="instructions signature" aria-controls="choices" maxlength="512" spellcheck="false"
             autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
 </div>
 <div id="signature" role="status"></div>
-<div id="choices" aria-label="Formula suggestions"></div>
+<span class="hidden" id="instructions">Use up and down arrows to select suggestions, Enter to insert, Escape to dismiss.</span>
+<div class="hidden" id="status" role="status" aria-live="polite"></div>
+<div role="group" id="choices" aria-label="Formula suggestions"></div>
+<script src="_framework/hybridwebview.js"></script>
 <script src="editor.js"></script>
 </html>

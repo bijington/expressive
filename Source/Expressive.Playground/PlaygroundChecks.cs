@@ -1,9 +1,11 @@
+using Expressive.Editor;
 using Expressive.Exceptions;
 using Expressive.Operators;
 using Expressive.Typed;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace Expressive.Playground
 {
@@ -24,6 +26,11 @@ namespace Expressive.Playground
 
         internal static string Run()
         {
+            var language = new FormulaLanguage(new Context(ExpressiveOptions.None), new[] { "Price" });
+            var edit = JsonSerializer.Deserialize("""{"Id":1,"Text":"If([Pri","Caret":7}""", EditorJson.Default.Edit)!;
+            var help = language.Assist(edit.Text, edit.Caret);
+            var payload = JsonSerializer.Serialize(new Highlight(edit.Id, help), EditorJson.Default.Highlight);
+            Check(payload.Contains("[Price]") && payload.Contains("Variable") && help.Issues.Count == 2, "Editor bridge");
             var session = new Session();
             Check(session.Evaluate(Total, "10", "3", true).StartsWith("27", StringComparison.Ordinal), "Editor total");
             Check(session.Evaluate(Total, "10", "4", false).StartsWith("40", StringComparison.Ordinal), "Editor reuse");
