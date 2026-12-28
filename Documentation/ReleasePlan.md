@@ -24,15 +24,24 @@ No new warnings or removals are proposed. A future proposal should identify affe
 
 1. Confirm formatting, tests, package validation against 3.0.1, benchmark budgets and both playground publish jobs on the merged commit. Review timing changes on the same runner.
 2. Run `bash eng/check-packages.sh` and check the generator is loaded only by the compiler. Verify an existing client can recompile with its original LINQ imports.
-3. Confirm NuGet ownership or first-publish permission for `ExpressiveParser.Generators` and `ExpressiveParser.DependencyInjection` and API key access to all three IDs. Verify the intended tag and package versions before pushing a tag. The tag workflow publishes live packages.
+3. Confirm NuGet ownership or first-publish permission for `ExpressiveParser.Generators` and `ExpressiveParser.DependencyInjection` under the same Trusted Publishing owner as `ExpressiveParser`. Verify the intended tag and package versions before pushing a tag. The tag workflow publishes live packages.
 4. After preview publication, install all three matching packages from NuGet in a clean consumer. Check generated model diagnostics, manual bindings, object-based extensions and a trimmed or native deployment. If a push partially succeeds, inspect the published artifacts before retrying missing ones.
 5. Review preview feedback before approving stable publication. Update the compatibility baseline after the stable package is available.
 
 A local rehearsal produced the preview core package, symbols, optional analyser and DI adapter. A package-only consumer evaluated its generated order model and a discounted order using injected extensions. This rehearsal did not publish a release.
 
+## Configure Trusted Publishing once
+
+1. In [GitHub Environments](https://github.com/bijington/expressive/settings/environments), create `nuget`. Under **Selected branches and tags**, add a **Tag** rule for `v*` only. Restrict release tag creation to maintainers using a repository ruleset. Consider adding a required reviewer for releases.
+2. Add an environment secret named `NUGET_USER` containing the personal NuGet profile name that creates the policy (currently expected to be `bijington`). Use the username, not an email address or API key.
+3. In [NuGet Trusted Publishing](https://www.nuget.org/account/trustedpublishing), create a GitHub Actions policy. Select the NuGet owner of `ExpressiveParser`. The policy applies to all packages for that owner. Enter repository owner `bijington`, repository `expressive`, workflow file `nuget-release.yml` (filename only) and environment `nuget`. Check that the policy is active before tagging.
+4. After the first successful release, remove the old GitHub `NUGET_API_KEY` secret and revoke its NuGet key if no other workflow uses it.
+
+The [release workflow](../.github/workflows/nuget-release.yml) builds packages without publishing permissions. Only the publish job can request a GitHub OIDC token. [NuGet/login](https://github.com/NuGet/login) exchanges it for a temporary key before uploading the three packages and core symbols. See [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for policy activation and ownership details.
+
 ## Publish from main
 
-The [NuGet workflow](../.github/workflows/nuget-release.yml) runs when a matching tag is pushed. A merge updates GitHub Pages independently. Before tagging, check the repository Actions secret `NUGET_API_KEY` and its [NuGet permissions](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys). First publication of a new ID requires permission to push new packages. Check the key has not expired.
+The workflow runs on stable tags such as `v3.1.0` and preview tags such as `v3.1.0-preview1`. The preview number follows `preview` directly. Merging to main updates GitHub Pages independently.
 
 From a clean checkout, verify the release commit and rehearse the packages locally.
 
