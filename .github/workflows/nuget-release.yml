@@ -1,62 +1,79 @@
-name: Create a (Pre)release on NuGet
+name: Publish to NuGet
 
 on:
   push:
     tags:
-    - "v[0-9]+.[0-9]+.[0-9]+"
-    - "v[0-9]+.[0-9]+.[0-9]+-preview[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-preview[0-9]+"
+
+permissions:
+  contents: read
+
 jobs:
-  release-nuget:
-  
-    runs-on: windows-latest
-
+  pack:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: Verify commit exists in origin/main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release commit and tag
         run: |
-          git fetch --no-tags --prune --depth=1 origin +refs/heads/*:refs/remotes/origin/*
-          git branch --remote --contains | grep origin/main
+          git merge-base --is-ancestor HEAD origin/main
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview[0-9]+)?$ ]]
 
-      - name: Get version information from tag
-        id: get_version
-        uses: battila7/get-version-action@v2
-
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore dependencies
-        run: dotnet restore .\Source\Expressive\Expressive.csproj
-
-      - name: Determine numeric assembly version
+      - name: Pack release
         run: |
-          $version = "${{ steps.get_version.outputs.version-without-v }}"
-          "ASSEMBLY_VERSION=$($version.Split('-')[0]).0" >> $env:GITHUB_ENV
+          version=${GITHUB_REF_NAME#v}
+          assembly=${version%%-*}.0
+          for project in Expressive Expressive.Generators Expressive.DependencyInjection; do
+            dotnet pack "Source/$project" -c Release -o packages \
+              -p:GeneratePackageOnBuild=false -p:Version="$version" \
+              -p:AssemblyVersion="$assembly" -p:FileVersion="$assembly"
+          done
+          for id in ExpressiveParser ExpressiveParser.Generators ExpressiveParser.DependencyInjection; do
+            test -s "packages/$id.$version.nupkg"
+          done
+          test -s "packages/ExpressiveParser.$version.snupkg"
 
-      - name: Build
-        run: dotnet build --configuration Release --no-restore .\Source\Expressive\Expressive.csproj /p:Version=${{ steps.get_version.outputs.version-without-v }} /p:AssemblyVersion=${{ env.ASSEMBLY_VERSION }} /p:FileVersion=${{ env.ASSEMBLY_VERSION }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-packages
+          path: packages/*nupkg
+          if-no-files-found: error
 
-      - name: Pack
-        run: dotnet pack .\Source\Expressive\Expressive.csproj -c Release /p:Version=${{ steps.get_version.outputs.version-without-v }} --no-build --output .
-        
-      - name: Pack optional model generator
-        run: dotnet pack Source/Expressive.Generators -c Release -p:Version=${{ steps.get_version.outputs.version-without-v }} --output .
-
-      - name: Pack optional dependency injection integration
-        run: dotnet pack Source/Expressive.DependencyInjection -c Release -p:GeneratePackageOnBuild=false -p:Version=${{ steps.get_version.outputs.version-without-v }} --output .
-
-      - name: Push
-        run: dotnet nuget push ExpressiveParser.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-packages
+          path: packages
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Exchange GitHub identity for a temporary NuGet key
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish packages and core symbols
         env:
-          GITHUB_TOKEN: ${{ secrets.NUGET_API_KEY }}
-
-      - name: Push symbols
-        run: dotnet nuget push ExpressiveParser.${{ steps.get_version.outputs.version-without-v }}.snupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.NUGET_API_KEY }}
-
-      - name: Push optional model generator
-        run: dotnet nuget push ExpressiveParser.Generators.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
-
-      - name: Push optional dependency injection integration
-        run: dotnet nuget push ExpressiveParser.DependencyInjection.${{ steps.get_version.outputs.version-without-v }}.nupkg -s https://api.nuget.org/v3/index.json -k ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for id in ExpressiveParser ExpressiveParser.Generators ExpressiveParser.DependencyInjection; do
+            dotnet nuget push "packages/$id.$version.nupkg" --no-symbols \
+              --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+          done
+          dotnet nuget push "packages/ExpressiveParser.$version.snupkg" \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
